@@ -38,13 +38,13 @@ Write no resource argument, block, or attribute from memory. Provider schemas ch
 
 Before you change anything that exists, decide what the plan should show. Then make the code produce exactly that plan.
 
-| Failure            | Rule                                                                                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity churn     | A rename, a `count` to `for_each` switch, or a move into a module changes resource addresses, and Terraform destroys and recreates. Add a `moved` block for every changed address. Use `import` and `removed` blocks, not `state` commands. |
-| Secrets in state   | State stores every argument and data source result in plain text. Keep secrets out: provider managed secrets, write-only `_wo` arguments, or `ephemeral` resources. `sensitive = true` hides output and stores the value anyway.            |
-| Blast radius       | One state per environment and per lifecycle. A change to a shared root needs a plan for every consumer. Don't add resources to a root that other teams apply.                                                                               |
-| Forced replacement | Check the schema for arguments that force a new resource before you change them. When replacement is the point, say so, and add `create_before_destroy` when the old one serves traffic.                                                    |
-| Drift and pins     | Pin providers with `~>`, pin registry modules with `~> <major>.0`, such as `~> 6.0`, and commit `.terraform.lock.hcl`. Don't bump a pin in the same change as a behavior change.                                                            |
+| Failure            | Rule                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Identity churn     | A rename, a `count` to `for_each` switch, or a move into a module changes resource addresses, and Terraform destroys and recreates. Add a `moved` block for every changed address. Use `import` and `removed` blocks, not `state` commands.      |
+| Secrets in state   | State stores every argument and data source result in plain text. Keep secrets out: provider managed secrets, write-only `_wo` arguments, or `ephemeral` resources. `sensitive = true` hides output and stores the value anyway.                 |
+| Blast radius       | One state per environment and per lifecycle. A change to a shared root needs a plan for every consumer. Don't add resources to a root that other teams apply.                                                                                    |
+| Forced replacement | Check the schema for arguments that force a new resource before you change them. When replacement is the point, say so, and add `create_before_destroy` when the old one serves traffic.                                                         |
+| Drift and pins     | Pin providers with `~>`. Pin a registry module in a `module` block with `~> <major>.0`, such as `~> 6.0`, and a Terragrunt source to an exact tag. Don't commit `.terraform.lock.hcl`. Don't bump a pin in the same change as a behavior change. |
 
 [references/state.md](references/state.md) has the patterns for moves, imports, removals, and state layout. [references/security.md](references/security.md) has secret handling and scanning.
 
@@ -54,7 +54,8 @@ Before you change anything that exists, decide what the plan should show. Then m
 - Save the plan you show: `terraform plan -out=tfplan`, then `terraform show -no-color tfplan`.
 - Read the plan before you report it. Count adds, changes, and destroys, and name every replacement (`-/+`) and destroy. A destroy you didn't intend is a bug in your change, so fix the code. Don't explain it away.
 - Without credentials or a backend, stop at `init -backend=false` and `validate`, and say the plan didn't run.
-- Never write credentials, account secrets, or state into the repo, chat, or a plan file you commit.
+- Never write credentials or account secrets into the repo, chat, or a plan file you commit.
+- Never commit state, such as `terraform.tfstate` or `*.tfstate.backup`, unless the user explicitly asks. State holds every secret in plain text. Keep both patterns in `.gitignore`, and when you find a state file in the working tree, leave it unstaged and tell the user.
 
 ## Readable first
 
@@ -64,19 +65,19 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 - One function per expression, two at most. Break nested `merge(flatten([for ...]))` chains into named locals, one step each, or remove the need for them.
 - Keep business logic out of `for` expressions. When a `local` needs a comment to explain what it builds, simplify it or write the result out literally.
 - Put defaults in the variable's type with `optional()`, not in `main.tf`. An object variable with `optional(<type>, <default>)` attributes lets `main.tf` read `var.logging.retention_days` directly, with no `lookup()`, `try()`, or `coalesce()`.
-- No `dynamic` block unless the block's count really varies by input. A fixed set of nested blocks is written out.
+- Use a `dynamic` block for a nested block that repeats once per item of an input. Write out a nested block that always appears once.
 - Put `count` or `for_each` first in its block, followed by a blank line. This applies to `resource`, `data`, `module`, and `dynamic` blocks.
-- Toggle a single resource or module with `lifecycle { enabled = var.enable_x }` on OpenTofu 1.11 and later, and `count = var.enable_x ? 1 : 0` on Terraform. Skip ternary chains, and `try()` calls that hide a missing value.
+- Toggle a single resource with `lifecycle { enabled = var.create_x }` on OpenTofu 1.11 and later, and `count = var.create_x ? 1 : 0` on Terraform. Read a `count` toggled resource in outputs with `try(aws_x.this[0].id, null)`. Don't use `try()` anywhere else, and don't chain ternaries.
 - When you touch hard-to-read code, offer to simplify it. Keep the plan identical, with `moved` blocks where addresses change.
 
 ## Write the code
 
 - Never nest modules. A module holds only resources and data sources, with no `module` block, local or external. Compose modules only in a root or Terragrunt unit, and pass outputs to inputs. The rule overrides the repo's pattern. When the repo already nests, add no more, and name each nested call in the report.
 - A module does one job. Keep environment values in the root, not in the module.
-- Every AWS module takes `var.aws_region` and `var.tags`, and reads them directly instead of using data sources or `for` logic. Tags come from `default_tags` on the root's provider. Set `tags = var.tags` only on a resource that `default_tags` doesn't reach, such as `aws_autoscaling_group` and `awscc_*` resources. See [references/code.md](references/code.md#tags-and-region).
+- Every AWS module configures its own `aws` provider in `versions.tf`, with `region = var.aws_region`, `default_tags { tags = var.tags }`, and no credentials. Read the two variables directly, not through data sources or `for` logic. Set `tags = var.tags` only on a resource that `default_tags` doesn't reach, such as `aws_autoscaling_group` and `awscc_*` resources. See [references/code.md](references/code.md#tags-and-region).
 - Every variable and output gets a `description` and an explicit `type`. Required inputs have no `default`. Validate inputs whose bad values would fail late, at apply time.
 - Use `for_each` with stable keys for anything that might change in number.
-- Keep `main.tf`, `variables.tf`, `outputs.tf`, and `versions.tf`, and split by concern when `main.tf` grows past one screen of resources.
+- Keep `main.tf`, `variables.tf`, `outputs.tf`, and `versions.tf`. Locals and data sources stay in `main.tf`, with no `locals.tf` or `data.tf`. Split resources by concern when `main.tf` grows past one screen of them.
 - A comment says why: a workaround, a constraint, or a ticket. Never what a block does.
 - A module's `README.md` holds a short description and plenty of examples, each as plain Terraform and as a Terragrunt unit, plus an inputs and outputs reference generated by `terraform-docs`. Add an `examples/` directory only when the repo's other modules have one.
 
@@ -92,7 +93,7 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 | Variable validation, conditionals, output shape | `terraform test` with `command = plan` and mocks             |
 | AWS behavior, computed values, computed sets    | `terraform test` with `command = apply` against AWS Emulator |
 
-Write the failing test first with `agent-tools:testing`. For AWS, run apply tests against [AWS Emulator](https://github.com/aws/aws-emulator). It returns what AWS would, and creates nothing real. Test against a real account only when the user names a sandbox account. [references/testing.md](references/testing.md) has the test file shape, mocks, set-type assertions, and assertions that can't fail. Start new test files from `templates/`.
+Write the failing test first with `agent-tools:testing`. For AWS, run apply tests against [AWS Emulator](https://github.com/aws/aws-emulator). It returns what AWS would, and creates nothing real. Test against a real account only when the user names a sandbox account. [references/testing.md](references/testing.md) has the test file shape, mocks, set-type assertions, and assertions that can't fail. Start new test files from `templates/`, named `tests/unit.tftest.hcl` and `tests/integration.tftest.hcl`.
 
 ## Check
 

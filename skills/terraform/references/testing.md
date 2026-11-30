@@ -4,7 +4,7 @@ Use `terraform test` (or `tofu test`) for module logic. Static checks catch synt
 
 ## Test file
 
-Tests live in `tests/<name>.tftest.hcl`. Each `run` block plans or applies the module and asserts on the result:
+Plan tests with mocks live in `tests/unit.tftest.hcl`, and apply tests against the emulator in `tests/integration.tftest.hcl`. Keep those exact names, because test wrappers pick files by name, and a file named anything else may never run. Each `run` block plans or applies the module and asserts on the result:
 
 ```hcl
 mock_provider "aws" {}
@@ -15,6 +15,14 @@ variables {
 
 run "rejects_an_uppercase_name_unit_plan" {
   command = plan
+
+  providers = {
+    aws = aws
+  }
+
+  plan_options {
+    refresh = false
+  }
 
   variables {
     name = "Billing"
@@ -36,6 +44,7 @@ run "turns_on_versioning_by_default_unit_plan" {
 - Name each `run` in snake case for the behavior it proves, and end the name with its kind: `_unit_plan` for a `command = plan` run with mocks, and `_integration_apply` for a `command = apply` run against the emulator. The test output then shows which kind failed, without opening the file.
 - Test a validation rule with `expect_failures`, pointing at the variable. Break one rule per run, so a failure names the rule.
 - Put shared inputs in a `variables` block at the top of the file, and override per run.
+- Give every `run` block `providers = { aws = aws }` and `plan_options { refresh = false }`, as in the example. It's house style. Every run then names its provider and skips the refresh.
 - Assert on what the module builds: resources, `local.*`, and `output.*`. An assertion on a `var.*` input only proves Terraform read the input.
 - Start from the templates: `cp <this skill dir>/templates/unit.tftest.hcl tests/` for plan tests, and `templates/integration.tftest.hcl` for emulator tests. Replace the example SNS resources with the module's own.
 - Write the test first and watch it fail, with `agent-tools:testing`.
@@ -148,6 +157,8 @@ run "picks_the_newest_version_unit_plan" {
 Add a run where the fixture lacks the value the module looks for, to prove the missing case. When a test needs real AWS behavior, use the emulator instead of more overrides.
 
 When the module uses more than one provider, such as `aws` and `awscc`, declare a `mock_provider` for each.
+
+When a repo's Google Cloud plan tests use the real `google` provider with `access_token = "placeholder"`, keep that instead of `mock_provider`. A mock returns no plan time defaults for computed attributes.
 
 ## Set-type blocks
 

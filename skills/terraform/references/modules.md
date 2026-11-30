@@ -32,7 +32,8 @@ modules/<name>/
   variables.tf
   outputs.tf
   tests/
-    <name>.tftest.hcl
+    unit.tftest.hcl
+    integration.tftest.hcl
 ```
 
 Add an `examples/` directory only when the repo's other modules have one. Otherwise the examples live in `README.md`.
@@ -51,8 +52,16 @@ The variables and outputs are the module's API. Treat a change to them like an A
 | Change a resource address without a `moved` block                                | Breaking, and destructive | Don't. Add the `moved` block       |
 
 - Add a feature as an optional variable that defaults to today's behavior, so existing callers see no plan change.
-- Every AWS module takes `aws_region`, which defaults to `"us-west-2"`, and `tags`, which defaults to `{}`. Tags still come from the root's `default_tags`, and `var.tags` goes only on resources that `default_tags` doesn't reach. See [Tags and region](code.md#tags-and-region).
+- Every AWS module takes `aws_region`, which defaults to `"us-west-2"`, and `tags`, which defaults to `{}`. The module's own provider applies them. See [Tags and region](code.md#tags-and-region).
 - Accept a `create` or `enable_<feature>` boolean only when callers need to switch the module or the feature off.
+
+## Releases
+
+A repo of modules releases them together, with one version, from its commit history:
+
+- Write Conventional Commits, with the module name as the scope: `feat(backup): add restore settings`. The type sets the bump: `fix` is a patch, `feat` is a minor, and `!` or a `BREAKING CHANGE:` footer is a major.
+- Pick the type from the [Interface](#interface) table, not from the size of the diff.
+- Don't edit `CHANGELOG.md` or tags by hand. The release job writes them.
 
 ## Docs
 
@@ -68,7 +77,7 @@ A module's `README.md` has two parts: prose and examples you write, and an input
 
 ```hcl
 module "exports" {
-  source = "git::https://github.com/acme/infra-modules.git//modules/bucket?ref=v2.3.0"
+  source = "git::git@github.com:acme/infra-modules.git//modules/bucket?ref=v2.3.0"
 
   name = "billing-exports"
   logging = {
@@ -82,7 +91,7 @@ With Terragrunt:
 
 ```hcl
 terraform {
-  source = "git::https://github.com/acme/infra-modules.git//modules/bucket?ref=v2.3.0"
+  source = "git::git@github.com:acme/infra-modules.git//modules/bucket?ref=v2.3.0"
 }
 
 inputs = {
@@ -108,7 +117,7 @@ terraform-docs markdown table --output-file README.md --output-mode inject .
 - Use the repo's `.terraform-docs.yml` when it has one, and its settings win. In a repo of many modules, `terraform-docs markdown table --recursive --recursive-path modules --output-file README.md .` updates every module's README.
 - Run it after every change to variables or outputs, and commit the result. A README whose table doesn't match `variables.tf` is wrong.
 - Don't edit between the markers by hand. The next run overwrites it.
-- Write the prose and examples with `agent-tools:docs`. Pin every example `source` to a real tag, and use the module's real variable names, so each example works when copied.
+- Write the prose and examples with `agent-tools:docs`. Write each example `source` in the form the repo's units use, SSH when unsure. Pin it to a real tag, and use the module's real variable names, so each example works when copied.
 
 ## Reference modules
 
@@ -121,8 +130,9 @@ When you write a module, read the closest module in the reference set for its cl
 
 - Read the reference module at a released tag, not `master`.
 - Copy the interface, not every feature. Add an input only when a caller needs it.
-- Keep the `tags` input name from terraform-aws-modules, but don't apply it to every resource. Follow [Tags and region](code.md#tags-and-region).
-- Where a reference module disagrees with these rules, such as a deeply nested local or a `dynamic` block, keep the interface and write the body plainly.
+- Keep the `tags` input name from terraform-aws-modules, but apply it through `default_tags`, not on every resource. Follow [Tags and region](code.md#tags-and-region).
+- Where a reference module disagrees with these rules, such as a deeply nested local, keep the interface and write the body plainly.
+- A vendored copy of a reference module, such as Fabric synced from upstream, keeps upstream's layout, names, and pins. Don't restyle it, so the next sync stays a clean diff.
 
 ## Registry modules
 

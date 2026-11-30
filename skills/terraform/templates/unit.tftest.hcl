@@ -24,6 +24,14 @@ variables {
 run "creates_topic_with_defaults_unit_plan" {
   command = plan
 
+  providers = {
+    aws = aws
+  }
+
+  plan_options {
+    refresh = false
+  }
+
   assert {
     condition     = aws_sns_topic.this.name == "example"
     error_message = "Topic name should come from var.name."
@@ -34,6 +42,14 @@ run "creates_topic_with_defaults_unit_plan" {
 run "policy_off_by_default_unit_plan" {
   command = plan
 
+  providers = {
+    aws = aws
+  }
+
+  plan_options {
+    refresh = false
+  }
+
   assert {
     condition     = length(aws_sns_topic_policy.this) == 0
     error_message = "No topic policy should be created unless publisher ARNs are given."
@@ -42,6 +58,14 @@ run "policy_off_by_default_unit_plan" {
 
 run "policy_on_with_publishers_unit_plan" {
   command = plan
+
+  providers = {
+    aws = aws
+  }
+
+  plan_options {
+    refresh = false
+  }
 
   variables {
     publisher_arns = ["arn:aws:iam::222222222222:root"]
@@ -65,6 +89,14 @@ run "policy_on_with_publishers_unit_plan" {
 run "uses_caller_account_in_output_unit_plan" {
   command = plan
 
+  providers = {
+    aws = aws
+  }
+
+  plan_options {
+    refresh = false
+  }
+
   override_data {
     target = data.aws_caller_identity.current
     values = {
@@ -82,6 +114,14 @@ run "uses_caller_account_in_output_unit_plan" {
 run "rejects_uppercase_name_unit_plan" {
   command = plan
 
+  providers = {
+    aws = aws
+  }
+
+  plan_options {
+    refresh = false
+  }
+
   variables {
     name = "Example"
   }
@@ -91,6 +131,14 @@ run "rejects_uppercase_name_unit_plan" {
 
 run "rejects_malformed_publisher_arn_unit_plan" {
   command = plan
+
+  providers = {
+    aws = aws
+  }
+
+  plan_options {
+    refresh = false
+  }
 
   variables {
     publisher_arns = ["222222222222"]

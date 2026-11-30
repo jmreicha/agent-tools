@@ -12,17 +12,16 @@ House rules for HCL, for repos that don't have their own. Match the repo's exist
 
 ## Files
 
-| File           | Holds                                                          |
-| -------------- | -------------------------------------------------------------- |
-| `versions.tf`  | `terraform` block: `required_version` and `required_providers` |
-| `providers.tf` | Provider configuration, in a root module only                  |
-| `main.tf`      | Resources, and module calls in a root only                     |
-| `variables.tf` | Inputs                                                         |
-| `outputs.tf`   | Outputs                                                        |
-| `locals.tf`    | Locals, when there are more than a few                         |
-| `moved.tf`     | `moved`, `import`, and `removed` blocks during a migration     |
+| File           | Holds                                                      |
+| -------------- | ---------------------------------------------------------- |
+| `versions.tf`  | `provider` blocks, then the `terraform` block              |
+| `main.tf`      | Locals at the top, then data sources and resources         |
+| `variables.tf` | Inputs                                                     |
+| `outputs.tf`   | Outputs                                                    |
+| `moved.tf`     | `moved`, `import`, and `removed` blocks during a migration |
 
-Split `main.tf` by concern, such as `iam.tf` or `dns.tf`, when it grows past one screen of resources. A reusable module never configures a provider.
+- Keep locals and data sources in `main.tf`. Don't create `locals.tf`, `data.tf`, or `providers.tf`.
+- Split resources by concern, such as `iam.tf` or `dns.tf`, when `main.tf` grows past one screen of them.
 
 ## Block order
 
@@ -65,9 +64,31 @@ dynamic "string_equals" {
 
 ## Tags and region
 
-On AWS, tags live in one place: `default_tags` on the root's `aws` provider. A tag set again on a resource is a second copy to keep in sync, and a reviewer can't tell which copy wins.
+On AWS, a module configures its own `aws` provider in `versions.tf`. The provider takes the Region and the tags from the module's inputs, so the module is self contained and the caller only passes values. Credentials come from the environment at run time, so the block sets none:
 
-Every AWS module takes the same two inputs, so callers never have to look them up:
+```hcl
+# We set the credentials via env var at runtime
+provider "aws" {
+  region = var.aws_region
+
+  default_tags {
+    tags = var.tags
+  }
+}
+
+terraform {
+  required_version = ">= 1.9"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
+```
+
+Every AWS module takes the same two inputs:
 
 ```hcl
 variable "aws_region" {
@@ -77,14 +98,14 @@ variable "aws_region" {
 }
 
 variable "tags" {
-  description = "Tags for resources that the provider's default_tags doesn't reach"
+  description = "Tags for every resource, applied through the provider's default_tags"
   type        = map(string)
   default     = {}
 }
 ```
 
-- The root passes the same tags it sets in `default_tags`.
-- Don't set `tags` on an `aws_*` resource. `default_tags` reaches every one that supports tags.
+- The caller, such as a Terragrunt unit, builds the tags and passes them as `tags`.
+- Don't set `tags` on an `aws_*` resource. `default_tags` reaches every one that supports tags, and a second copy on the resource is one more place to keep in sync.
 - Set `tags = var.tags` only on a resource that `default_tags` doesn't reach. Read the variable directly, not a data source or a reshaping `for` loop.
 - `aws_autoscaling_group` ignores `default_tags`. Pass `var.tags` in a `dynamic "tag"` block with `propagate_at_launch = true`.
 - `awscc_*` resources get no provider level tags, because the `awscc` provider has no `default_tags`. Pass `var.tags` as is when the schema takes a map. When it takes a list of `{ key, value }` objects, convert it in one expression:
@@ -97,6 +118,7 @@ resource "awscc_s3_bucket" "this" {
 ```
 
 - Use `var.aws_region` wherever the module needs the Region, such as in an ARN or a name. Don't look it up with `data "aws_region"`. Don't set the `region` argument on resources.
+- A module with its own provider block can't be called with `count`, `for_each`, or `depends_on`. Toggle resources inside the module instead.
 
 Other providers handle default tags differently. Use the provider level setting when the provider has one, such as `default_labels` on `google`. Otherwise follow the repo.
 
@@ -165,7 +187,7 @@ Without `optional()`, the same default ends up in `main.tf` as `lookup(var.loggi
 
 | Case                                    | OpenTofu 1.11 and later                | Terraform                      |
 | --------------------------------------- | -------------------------------------- | ------------------------------ |
-| Create one resource or module, or not   | `lifecycle { enabled = var.enable_x }` | `count = var.enable_x ? 1 : 0` |
+| Create one resource or module, or not   | `lifecycle { enabled = var.create_x }` | `count = var.create_x ? 1 : 0` |
 | A set of things that may grow or shrink | `for_each` over a set or map           | Same                           |
 | A set of things referenced by name      | `for_each` over a map                  | Same                           |
 
@@ -189,7 +211,16 @@ output "nat_gateway_id" {
 
 - `enabled` can't be combined with `count` or `for_each`, and its value must be known at plan time, not sensitive, and not null.
 - Switching a resource from `count = x ? 1 : 0` to `enabled` needs no `moved` block: OpenTofu moves `[0]` to the plain address itself. A module still needs `moved { from = module.x[0]  to = module.x }`.
-- Terraform has no `enabled` argument. Keep `count` there.
+- Terraform has no `enabled` argument. Keep `count` there, and read the resource in outputs with `try()`, which returns `null` when the toggle is off:
+
+```hcl
+output "nat_gateway_id" {
+  description = "NAT gateway ID, or null when it's off"
+  value       = try(aws_nat_gateway.this[0].id, null)
+}
+```
+
+Use `try()` only for this. Anywhere else it hides a missing value.
 
 With `count` over a list, removing the second item renumbers every item after it, and Terraform destroys and recreates them. `for_each` keys stay put.
 
@@ -212,13 +243,15 @@ terraform {
 }
 ```
 
-| Pin                            | Rule                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------ |
-| `required_version` in a module | A floor (`>= 1.9`), so callers aren't forced onto one version                  |
-| `required_version` in a root   | The version CI runs, with `~>` or exact                                        |
-| Providers                      | `~> <major>.<minor>` or `~> <major>.0`. Commit `.terraform.lock.hcl` for roots |
-| Registry modules               | `~> <major>.0`, such as `~> 6.0`. Renovate bumps the major                     |
-| Git modules                    | `?ref=` a tag or a commit SHA, not a branch                                    |
+| Pin                            | Rule                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `required_version` in a module | A floor (`>= 1.9`), so callers aren't forced onto one version                               |
+| `required_version` in a root   | The version CI runs, with `~>` or exact                                                     |
+| Providers                      | `~> <major>.<minor>` or `~> <major>.0`                                                      |
+| Registry modules               | `~> <major>.0` in a `module` block. A Terragrunt `tfr://` source takes an exact `?version=` |
+| Git modules                    | `?ref=` a tag or a commit SHA, not a branch                                                 |
+
+Don't commit `.terraform.lock.hcl`, and keep it in `.gitignore`. Terragrunt copies the lockfile between the unit and `.terragrunt-cache`, so a committed copy churns on every run. Without a lockfile, `init` picks the newest provider version inside the `~>` pin, so keep the pin tight.
 
 Run `terraform init -upgrade` only to change a pin on purpose, and in its own change.
 

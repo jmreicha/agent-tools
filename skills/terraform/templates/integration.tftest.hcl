@@ -45,6 +45,10 @@ run "source_integration_apply" {
   command   = apply
   state_key = "source"
 
+  providers = {
+    aws = aws
+  }
+
   variables {
     name           = "emu-source"
     publisher_arns = ["arn:aws:iam::222222222222:root"]

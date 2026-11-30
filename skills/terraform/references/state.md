@@ -57,7 +57,7 @@ removed {
 - One state per environment and per lifecycle. Networking, data stores, and apps change at different rates and carry different risk, so they don't share a state.
 - Split a state when reviewers stop reading its whole plan. A plan nobody reads is an unreviewed apply.
 - Pass values between states with outputs and data sources, or the orchestrator's dependency wiring, such as Terragrunt `dependency` blocks. Don't reach into another team's state with `terraform_remote_state` without their agreement.
-- Use a remote backend with locking and versioning, such as S3 with `use_lockfile = true`, or GCS or azurerm. Never commit state or a `*.tfstate.backup`.
+- Use a remote backend with locking and versioning, such as S3 with `use_lockfile = true`, or GCS or azurerm. Never commit `terraform.tfstate` or a `*.tfstate.backup` unless the user explicitly asks, and keep both in `.gitignore`.
 - Restrict state read access like secrets, because state holds every argument in plain text.
 
 ## What a human runs
