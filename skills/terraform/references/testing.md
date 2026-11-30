@@ -13,7 +13,7 @@ variables {
   name = "billing"
 }
 
-run "rejects_an_uppercase_name" {
+run "rejects_an_uppercase_name_unit_plan" {
   command = plan
 
   variables {
@@ -23,7 +23,7 @@ run "rejects_an_uppercase_name" {
   expect_failures = [var.name]
 }
 
-run "turns_on_versioning_by_default" {
+run "turns_on_versioning_by_default_unit_plan" {
   command = plan
 
   assert {
@@ -33,9 +33,11 @@ run "turns_on_versioning_by_default" {
 }
 ```
 
-- Name each `run` for the behavior it proves.
-- Test a validation rule with `expect_failures`, pointing at the variable.
+- Name each `run` in snake case for the behavior it proves, and end the name with its kind: `_unit_plan` for a `command = plan` run with mocks, and `_integration_apply` for a `command = apply` run against the emulator. The test output then shows which kind failed, without opening the file.
+- Test a validation rule with `expect_failures`, pointing at the variable. Break one rule per run, so a failure names the rule.
 - Put shared inputs in a `variables` block at the top of the file, and override per run.
+- Assert on what the module builds: resources, `local.*`, and `output.*`. An assertion on a `var.*` input only proves Terraform read the input.
+- Start from the templates: `cp <this skill dir>/templates/unit.tftest.hcl tests/` for plan tests, and `templates/integration.tftest.hcl` for emulator tests. Replace the example SNS resources with the module's own.
 - Write the test first and watch it fail, with `agent-tools:testing`.
 
 ## Pick the backend for the test
@@ -76,9 +78,32 @@ terraform test
 
 3. Unset every variable that supplies real credentials, as in the last line. Environment credentials win over the credentials file, so a leftover key signs requests for your real account, and the emulator rejects them.
 
+### Run it in Docker
+
+On macOS, add `emulator build|up|down|status|env` subcommands to `script/setup`, and create `script/setup` if the repo has none:
+
+- **build:** upstream publishes no image, only an RPM at `latest`. Build from a Dockerfile on stdin, so no build context is needed. Use `docker build --pull` and `ADD https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator-<aarch64|x86_64>.rpm`, picking the file by `TARGETARCH`. Run as a non-root user with `HOME` set, and use the entrypoint `aws-emulator -b 0.0.0.0 --auth off --telemetry off`.
+- **up:** remove any old container first, because state lives only in memory. Run with `-p 127.0.0.1:9297:9297`. The CA is regenerated on every start, so poll until `docker cp <name>:$HOME/.aws/emulator/9297/ca.pem` and `curl --cacert <ca> https://127.0.0.1:9297/__admin/health` both succeed. On timeout, remove the container, so `status` doesn't report a half-started one.
+- **status:** exit 0 when the container is running.
+- **env:** print exports for the caller to `eval`. Unset `AWS_PROFILE`, `AWS_SESSION_TOKEN`, and `AWS_VAULT`, set `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` to `/dev/null`, and set `AWS_ACCESS_KEY_ID=test` and `AWS_SECRET_ACCESS_KEY=test`, which `--auth off` accepts. Then set `AWS_EC2_METADATA_DISABLED=true`, `AWS_ENDPOINT_URL`, and `AWS_CA_BUNDLE`. Quote paths with `printf %q`.
+
+In `script/test`, start the emulator only when an integration file is selected. Reuse one that's already running, and stop only one you started:
+
+```bash
+if ! script/setup emulator status; then
+  script/setup emulator up
+  trap 'script/setup emulator down' EXIT
+fi
+eval "$(script/setup emulator env)"
+```
+
 - Wrap these steps in the repo's test entry point, such as `script/test`, so CI and people run them the same way.
-- Use one Region per emulator. To test two Regions, run two emulators on different ports.
-- Check the emulator's fidelity scores on its [releases page](https://github.com/aws/aws-emulator/releases) for each service the module uses. A service it doesn't support yet goes to `mock_provider` or a sandbox account.
+- Set `access_key = "test"` and `secret_key = "test"` on the providers in integration files. A run outside the entry point then fails auth, and never reaches a real account.
+- Use literal ARNs in a `variables` block at the top of the file for things the module only references, such as KMS keys and SNS topics. The emulator doesn't check that most of them exist, so a setup module adds nothing.
+- Use `state_key` to apply the module more than once in a file, such as a source and a destination. Pass values between runs with `run.<name>.<output>`.
+- Break the module once for each new assertion, and watch the test fail.
+- One emulator serves every Region. Set the Region on each provider block, with an alias for each extra Region, and keep one endpoint.
+- Probe each service the module uses: create its resources and call the operations the test needs. Rebuild the emulator from the latest release first, because a stale local image reports gaps that newer releases fixed. The [releases page](https://github.com/aws/aws-emulator/releases) fidelity scores are a starting point. A service it doesn't support yet goes to `mock_provider` or a sandbox account.
 - Keep `127.0.0.1` in the endpoint, not `localhost`, so S3 requests put the bucket in the path. S3 Control requests don't reach the emulator.
 - Its docs say it isn't for security testing. Don't use it to prove that a policy denies something.
 - The emulated resources live only as long as the emulator process. Restart it for a clean run.
@@ -97,7 +122,32 @@ mock_provider "aws" {
 }
 ```
 
-Use `override_resource` or `override_data` inside a `run` block to fix a value for that run only. When a test needs real AWS behavior, use the emulator instead of more overrides.
+Use `mock_data` defaults for data sources that most runs read, such as `aws_caller_identity`. Give an attribute that must parse a valid value, such as JSON for `aws_iam_policy_document.json`.
+
+Use `override_resource` or `override_data` inside a `run` block to fix a value for that run only. A data source fixture tests the logic that reads it, such as a lookup or filter:
+
+```hcl
+run "picks_the_newest_version_unit_plan" {
+  command = plan
+
+  override_data {
+    target = data.aws_ssm_parameters_by_path.versions
+    values = {
+      names  = ["/app/v1", "/app/v3", "/app/v2"]
+      values = ["1", "3", "2"]
+    }
+  }
+
+  assert {
+    condition     = local.latest_version == "3"
+    error_message = "The newest version should win."
+  }
+}
+```
+
+Add a run where the fixture lacks the value the module looks for, to prove the missing case. When a test needs real AWS behavior, use the emulator instead of more overrides.
+
+When the module uses more than one provider, such as `aws` and `awscc`, declare a `mock_provider` for each.
 
 ## Set-type blocks
 
@@ -113,7 +163,18 @@ assert {
 }
 ```
 
-A set's members are known only after apply, so this needs `command = apply`, against the emulator.
+A set built only from inputs is known at plan, so `length()` and `for` checks work with mocks. A set whose members include a computed value, such as an ARN, is unknown at plan, so that check needs `command = apply`, against the emulator.
+
+To find one block in a list or set without depending on order, filter on a field: `[for s in data.aws_iam_policy_document.this.statement : s.actions if s.sid == "AllowPublish"]`.
+
+## Assertions that can't fail
+
+Each of these passes no matter what the module does:
+
+- `aws_x.this["key"] != null`. A missing key is an error, not `false`. Use `contains(keys(aws_x.this), "key")` or `length()`.
+- `var.enabled ? <check> : true`. The run sets `var.enabled`, so only one branch ever runs. Write a run for each branch.
+- An assertion on `var.*` alone, which only proves the input was read.
+- A check on a value the mock made up. Set it with `mock_resource` or `override_*`, or move the test to the emulator.
 
 ## Beyond `terraform test`
 

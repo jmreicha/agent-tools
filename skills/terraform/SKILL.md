@@ -88,9 +88,9 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 | Lint and provider rules                         | `tflint`                                                     |
 | Misconfigurations                               | `trivy config .`                                             |
 | Variable validation, conditionals, output shape | `terraform test` with `command = plan` and mocks             |
-| AWS behavior, computed values, set blocks       | `terraform test` with `command = apply` against AWS Emulator |
+| AWS behavior, computed values, computed sets    | `terraform test` with `command = apply` against AWS Emulator |
 
-Write the failing test first with `agent-tools:testing`. For AWS, run apply tests against [AWS Emulator](https://github.com/aws/aws-emulator). It returns what AWS would, and creates nothing real. Test against a real account only when the user names a sandbox account. [references/testing.md](references/testing.md) has the test file shape, mocks, and set-type assertions.
+Write the failing test first with `agent-tools:testing`. For AWS, run apply tests against [AWS Emulator](https://github.com/aws/aws-emulator). It returns what AWS would, and creates nothing real. Test against a real account only when the user names a sandbox account. [references/testing.md](references/testing.md) has the test file shape, mocks, set-type assertions, and assertions that can't fail. Start new test files from `templates/`.
 
 ## Check
 
