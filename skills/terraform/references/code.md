@@ -31,7 +31,7 @@ Resource arguments, in this order:
 1. `count` or `for_each`, then a blank line
 2. Required arguments
 3. Optional arguments and nested blocks
-4. `tags`
+4. `tags`, only on a resource that `default_tags` doesn't reach. See [Tags and region](#tags-and-region).
 5. `depends_on`, only for a dependency Terraform can't see
 6. `lifecycle`
 
@@ -41,8 +41,6 @@ resource "aws_nat_gateway" "this" {
 
   allocation_id = aws_eip.nat[0].id
   subnet_id     = aws_subnet.public["us-east-1a"].id
-
-  tags = var.tags
 
   depends_on = [aws_internet_gateway.this]
 
@@ -64,6 +62,43 @@ dynamic "string_equals" {
   }
 }
 ```
+
+## Tags and region
+
+On AWS, tags live in one place: `default_tags` on the root's `aws` provider. A tag set again on a resource is a second copy to keep in sync, and a reviewer can't tell which copy wins.
+
+Every AWS module takes the same two inputs, so callers never have to look them up:
+
+```hcl
+variable "aws_region" {
+  description = "AWS Region the module's resources are in"
+  type        = string
+  default     = "us-west-2"
+}
+
+variable "tags" {
+  description = "Tags for resources that the provider's default_tags doesn't reach"
+  type        = map(string)
+  default     = {}
+}
+```
+
+- The root passes the same tags it sets in `default_tags`.
+- Don't set `tags` on an `aws_*` resource. `default_tags` reaches every one that supports tags.
+- Set `tags = var.tags` only on a resource that `default_tags` doesn't reach. Read the variable directly, not a data source or a reshaping `for` loop.
+- `aws_autoscaling_group` ignores `default_tags`. Pass `var.tags` in a `dynamic "tag"` block with `propagate_at_launch = true`.
+- `awscc_*` resources get no provider level tags, because the `awscc` provider has no `default_tags`. Pass `var.tags` as is when the schema takes a map. When it takes a list of `{ key, value }` objects, convert it in one expression:
+
+```hcl
+resource "awscc_s3_bucket" "this" {
+  bucket_name = var.name
+  tags        = [for k, v in var.tags : { key = k, value = v }]
+}
+```
+
+- Use `var.aws_region` wherever the module needs the Region, such as in an ARN or a name. Don't look it up with `data "aws_region"`. Don't set the `region` argument on resources.
+
+Other providers handle default tags differently. Use the provider level setting when the provider has one, such as `default_labels` on `google`. Otherwise follow the repo.
 
 Variable arguments: `description`, `type`, `default`, `sensitive`, `nullable`, then `validation`.
 

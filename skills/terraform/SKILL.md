@@ -73,6 +73,7 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 
 - Never nest modules. A module holds only resources and data sources, with no `module` block, local or external. Compose modules only in a root or Terragrunt unit, and pass outputs to inputs. The rule overrides the repo's pattern. When the repo already nests, add no more, and name each nested call in the report.
 - A module does one job. Keep environment values in the root, not in the module.
+- Every AWS module takes `var.aws_region` and `var.tags`, and reads them directly instead of using data sources or `for` logic. Tags come from `default_tags` on the root's provider. Set `tags = var.tags` only on a resource that `default_tags` doesn't reach, such as `aws_autoscaling_group` and `awscc_*` resources. See [references/code.md](references/code.md#tags-and-region).
 - Every variable and output gets a `description` and an explicit `type`. Required inputs have no `default`. Validate inputs whose bad values would fail late, at apply time.
 - Use `for_each` with stable keys for anything that might change in number.
 - Keep `main.tf`, `variables.tf`, `outputs.tf`, and `versions.tf`, and split by concern when `main.tf` grows past one screen of resources.

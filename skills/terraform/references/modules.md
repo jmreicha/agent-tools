@@ -51,7 +51,7 @@ The variables and outputs are the module's API. Treat a change to them like an A
 | Change a resource address without a `moved` block                                | Breaking, and destructive | Don't. Add the `moved` block       |
 
 - Add a feature as an optional variable that defaults to today's behavior, so existing callers see no plan change.
-- Take `tags` as a `map(string)` input and apply it to every resource that supports tags.
+- Every AWS module takes `aws_region`, which defaults to `"us-west-2"`, and `tags`, which defaults to `{}`. Tags still come from the root's `default_tags`, and `var.tags` goes only on resources that `default_tags` doesn't reach. See [Tags and region](code.md#tags-and-region).
 - Accept a `create` or `enable_<feature>` boolean only when callers need to switch the module or the feature off.
 
 ## Docs
@@ -116,11 +116,12 @@ When you write a module, read the closest module in the reference set for its cl
 
 | Cloud        | Reference                                                                                                                            | Copy                                                                                                                                                                                                                             |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AWS          | [terraform-aws-modules](https://github.com/terraform-aws-modules), such as `terraform-aws-vpc`                                       | A `create_<resource>` boolean, a `tags` map applied everywhere, inputs named after the provider arguments, and outputs named `<resource>_<attribute>`, such as `vpc_id` or `db_instance_arn`                                     |
+| AWS          | [terraform-aws-modules](https://github.com/terraform-aws-modules), such as `terraform-aws-vpc`                                       | A `create_<resource>` boolean, inputs named after the provider arguments, and outputs named `<resource>_<attribute>`, such as `vpc_id` or `db_instance_arn`                                                                      |
 | Google Cloud | [Cloud Foundation Fabric](https://github.com/GoogleCloudPlatform/cloud-foundation-fabric/tree/master/modules), such as `modules/gcs` | Inputs that stay close to the provider resource, `project_id` and `name` up front, and IAM in the same module, through an `iam` map in `{ROLE => [MEMBERS]}` form, with `iam_bindings_additive` for roles the module doesn't own |
 
 - Read the reference module at a released tag, not `master`.
 - Copy the interface, not every feature. Add an input only when a caller needs it.
+- Keep the `tags` input name from terraform-aws-modules, but don't apply it to every resource. Follow [Tags and region](code.md#tags-and-region).
 - Where a reference module disagrees with these rules, such as a deeply nested local or a `dynamic` block, keep the interface and write the body plainly.
 
 ## Registry modules
