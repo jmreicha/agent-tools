@@ -23,7 +23,7 @@ git ls-files | rg '\.tf$|\.tftest\.hcl$|(^|/)(terragrunt|root)\.hcl$|terragrunt\
 - Use the binary the repo uses. `.opentofu-version`, a `tofu` call in CI, or `encryption` blocks mean OpenTofu.
 - `terragrunt.hcl` or `root.hcl` means Terragrunt drives the runs. Follow [references/terragrunt.md](references/terragrunt.md).
 - Copy the naming, file split, and module shape of the nearest existing module. The house rules in [references/code.md](references/code.md) apply only where the repo has no answer.
-- When a registry module covers the resource, do what the repo does. In a repo with no pattern, offer the module once, and write raw resources unless the user picks the module.
+- When a registry module covers the resource, do what the repo does in its roots. In a repo with no pattern, offer the module once, and write raw resources unless the user picks the module.
 - When you write a module of your own, model its interface on the reference set for the cloud: [terraform-aws-modules](https://github.com/terraform-aws-modules) for AWS, and [Cloud Foundation Fabric](https://github.com/GoogleCloudPlatform/cloud-foundation-fabric/tree/master/modules) for Google Cloud. Read the closest module there before you design inputs. See [references/modules.md](references/modules.md).
 
 ## Look up the schema first
@@ -44,7 +44,7 @@ Before you change anything that exists, decide what the plan should show. Then m
 | Secrets in state   | State stores every argument and data source result in plain text. Keep secrets out: provider managed secrets, write-only `_wo` arguments, or `ephemeral` resources. `sensitive = true` hides output and stores the value anyway.            |
 | Blast radius       | One state per environment and per lifecycle. A change to a shared root needs a plan for every consumer. Don't add resources to a root that other teams apply.                                                                               |
 | Forced replacement | Check the schema for arguments that force a new resource before you change them. When replacement is the point, say so, and add `create_before_destroy` when the old one serves traffic.                                                    |
-| Drift and pins     | Pin providers with `~>` and commit `.terraform.lock.hcl`. Pin modules to an exact version. Don't bump a pin in the same change as a behavior change.                                                                                        |
+| Drift and pins     | Pin providers with `~>`, pin registry modules with `~> <major>.0`, such as `~> 6.0`, and commit `.terraform.lock.hcl`. Don't bump a pin in the same change as a behavior change.                                                            |
 
 [references/state.md](references/state.md) has the patterns for moves, imports, removals, and state layout. [references/security.md](references/security.md) has secret handling and scanning.
 
@@ -70,7 +70,8 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 
 ## Write the code
 
-- One resource module does one job. Compose modules in the root, and keep environment values in the root, not in the module.
+- Never nest modules. A module holds only resources and data sources, with no `module` block, local or external. Compose modules only in a root or Terragrunt unit, and pass outputs to inputs. The rule overrides the repo's pattern. When the repo already nests, add no more, and name each nested call in the report.
+- A module does one job. Keep environment values in the root, not in the module.
 - Every variable and output gets a `description` and an explicit `type`. Required inputs have no `default`. Validate inputs whose bad values would fail late, at apply time.
 - Use `for_each` with stable keys for anything that might change in number.
 - Keep `main.tf`, `variables.tf`, `outputs.tf`, and `versions.tf`, and split by concern when `main.tf` grows past one screen of resources.

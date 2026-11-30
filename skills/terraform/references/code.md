@@ -16,7 +16,7 @@ House rules for HCL, for repos that don't have their own. Match the repo's exist
 | -------------- | -------------------------------------------------------------- |
 | `versions.tf`  | `terraform` block: `required_version` and `required_providers` |
 | `providers.tf` | Provider configuration, in a root module only                  |
-| `main.tf`      | Resources and module calls                                     |
+| `main.tf`      | Resources, and module calls in a root only                     |
 | `variables.tf` | Inputs                                                         |
 | `outputs.tf`   | Outputs                                                        |
 | `locals.tf`    | Locals, when there are more than a few                         |
@@ -169,7 +169,7 @@ terraform {
 | `required_version` in a module | A floor (`>= 1.9`), so callers aren't forced onto one version                  |
 | `required_version` in a root   | The version CI runs, with `~>` or exact                                        |
 | Providers                      | `~> <major>.<minor>` or `~> <major>.0`. Commit `.terraform.lock.hcl` for roots |
-| Registry modules               | An exact version. Renovate bumps it                                            |
+| Registry modules               | `~> <major>.0`, such as `~> 6.0`. Renovate bumps the major                     |
 | Git modules                    | `?ref=` a tag or a commit SHA, not a branch                                    |
 
 Run `terraform init -upgrade` only to change a pin on purpose, and in its own change.

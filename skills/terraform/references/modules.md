@@ -2,16 +2,25 @@
 
 ## Kinds
 
-| Kind            | Does                                                     | Example                            |
-| --------------- | -------------------------------------------------------- | ---------------------------------- |
-| Resource module | One job, built from closely tied resources               | A VPC with its subnets and routes  |
-| Service module  | Composes resource modules into one product               | An app's ALB, ECS service, and DNS |
-| Root            | Calls modules with one environment's values, holds state | `live/prod/orders`                 |
+| Kind   | Does                                                     | Example                           |
+| ------ | -------------------------------------------------------- | --------------------------------- |
+| Module | One job, built from closely tied resources               | A VPC with its subnets and routes |
+| Root   | Calls modules with one environment's values, holds state | `live/prod/orders`                |
 
 - A module that needs a paragraph to describe its job is two modules.
 - Environment values live in the root. A module takes them as inputs, and never branches on `var.environment` to pick sizes or counts.
 - A root holds no resource logic worth reusing. Move it into a module once a second root needs it.
 - Don't wrap a single resource in a module unless the module adds real defaults, such as encryption and public access blocking around a bucket.
+
+## No nesting
+
+A module never calls another module. Nesting hides resources behind two layers of inputs, so a reviewer can't predict the plan, and a change to the inner module silently changes every caller of the outer one.
+
+- No `module` block in a module, whether its `source` is local (`../bucket`), a registry, or git.
+- When a module needs something another module creates, take it as an input, such as `bucket_arn`, and wire the two together in the root or Terragrunt unit.
+- When the shared piece is small, write its resources directly in the module.
+- Build a product made of several modules, such as an app's ALB, ECS service, and DNS, as a root or a Terragrunt stack.
+- When the repo already nests, don't add more. Name each nested call in the report, and offer to flatten it with `moved` blocks.
 
 ## Layout
 
@@ -103,7 +112,7 @@ terraform-docs markdown table --output-file README.md --output-mode inject .
 
 ## Reference modules
 
-When you write a module, read the closest module in the reference set for its cloud, and copy its interface: input names, input shapes, defaults, and outputs. Callers who know these sets then know your module. Write the resources yourself. Call these modules only when the repo already does or the user asks.
+When you write a module, read the closest module in the reference set for its cloud, and copy its interface: input names, input shapes, defaults, and outputs. Callers who know these sets then know your module. Write the resources yourself. Call these modules only from a root, and only when the repo already does or the user asks.
 
 | Cloud        | Reference                                                                                                                            | Copy                                                                                                                                                                                                                             |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -116,6 +125,7 @@ When you write a module, read the closest module in the reference set for its cl
 
 ## Registry modules
 
-- Pin an exact version: `version = "6.0.1"`.
+- Call one only from a root or Terragrunt unit.
+- Pin to the major version: `version = "~> 6.0"`. Minor and patch releases come in on `init -upgrade`, and a major bump is its own change.
 - Read the module's inputs for the pinned version before you call it, the same as a provider schema.
 - Read its changelog before a major bump. Its upgrade notes usually include the `moved` blocks you need, or say it ships them.
