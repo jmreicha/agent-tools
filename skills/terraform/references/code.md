@@ -52,6 +52,19 @@ resource "aws_nat_gateway" "this" {
 }
 ```
 
+Every block that takes `count` or `for_each` puts it first, followed by a blank line: `resource`, `data`, `module`, and `dynamic`. The blank line separates how many from what, so a reviewer sees the repeat before the body:
+
+```hcl
+dynamic "string_equals" {
+  for_each = each.value.target_tags
+
+  content {
+    key   = "aws:ResourceTag/${string_equals.key}"
+    value = string_equals.value
+  }
+}
+```
+
 Variable arguments: `description`, `type`, `default`, `sensitive`, `nullable`, then `validation`.
 
 ## Readable over clever

@@ -65,6 +65,7 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 - Keep business logic out of `for` expressions. When a `local` needs a comment to explain what it builds, simplify it or write the result out literally.
 - Put defaults in the variable's type with `optional()`, not in `main.tf`. An object variable with `optional(<type>, <default>)` attributes lets `main.tf` read `var.logging.retention_days` directly, with no `lookup()`, `try()`, or `coalesce()`.
 - No `dynamic` block unless the block's count really varies by input. A fixed set of nested blocks is written out.
+- Put `count` or `for_each` first in its block, followed by a blank line. This applies to `resource`, `data`, `module`, and `dynamic` blocks.
 - Toggle a single resource or module with `lifecycle { enabled = var.enable_x }` on OpenTofu 1.11 and later, and `count = var.enable_x ? 1 : 0` on Terraform. Skip ternary chains, and `try()` calls that hide a missing value.
 - When you touch hard-to-read code, offer to simplify it. Keep the plan identical, with `moved` blocks where addresses change.
 
