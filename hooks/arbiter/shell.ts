@@ -21,6 +21,30 @@ type At = Span | null;
 // Pipeline ids, unique within one parse() call.
 let pipes = 0;
 
+// Shell variables seen during one parse() call, for resolving `$var` args.
+type Binding = { value: string; inFn: boolean };
+type Scope = {
+  vars: Map<string, Binding[]>;
+  unknown: Set<string>;
+  fns: Set<string>;
+  // One entry per open `{`: whether it opened a function body.
+  braces: boolean[];
+  pendingFn: boolean;
+  inFn: WeakSet<SubCommand>;
+};
+let scope: Scope;
+const newScope = (): Scope => ({
+  vars: new Map(),
+  unknown: new Set(),
+  fns: new Set(),
+  braces: [],
+  pendingFn: false,
+  inFn: new WeakSet(),
+});
+// Variants of one sub-command point back to it, so rewrites splice the text as written.
+const origins = new WeakMap<SubCommand, SubCommand>();
+export const original = (s: SubCommand): SubCommand => origins.get(s) ?? s;
+
 // What one simple command's words yield besides the words themselves.
 type Extras = { redirects: string[]; herestrings: string[]; outputs: SubCommand[] };
 
@@ -42,6 +66,7 @@ const RESERVED = new Set([
 ]);
 const SHELLS = new Set(["bash", "sh", "zsh"]);
 const STOP = new Set([" ", "\t", "\n", ";", "&", "|", "<", ">", "(", ")"]);
+const FN_PARENS = /\(\s*\)/y;
 const REDIRECT = /&>>|&>|<<<|<<-|<<|>>|>&|<&|<>|>\||>|</y;
 
 // Number of leading words a wrapper consumes, or null when it isn't acting as a wrapper.
@@ -97,10 +122,12 @@ const WRAPPERS: Record<string, Unwrap> = {
   },
 };
 
-export function parse(command: string): SubCommand[] {
+export function parse(command: string, opts: { expand?: boolean } = {}): SubCommand[] {
   pipes = 0;
+  scope = newScope();
   try {
-    return new Lexer(command, 0).list(false, []);
+    const out = new Lexer(command, 0).list(false, []);
+    return opts.expand === false ? out : expand(out);
   } catch {
     return [
       {
@@ -142,6 +169,16 @@ class Lexer {
       const x: Extras = { redirects: [], herestrings: [], outputs: [] };
       const fed = out.length;
       this.words(words, at, out, wrappers, x);
+      FN_PARENS.lastIndex = this.i;
+      // `name() {` defines a function; the name alone is not a command.
+      if (words.length === 1 && /^[A-Za-z_][\w-]*$/.test(words[0]) && FN_PARENS.test(this.s)) {
+        scope.fns.add(words[0]);
+        scope.pendingFn = true;
+        words.length = 0;
+      }
+      // `p=(a b)` is an array; its value isn't tracked.
+      const arr = /^([A-Za-z_]\w*)=$/.exec(words.at(-1) ?? "");
+      if (arr && this.s[this.i] === "(") scope.unknown.add(arr[1]);
       feed(out.slice(fed), pipe, stage);
       out.push(...x.outputs);
       const built = build(words, at, this.s.slice(start, this.i).trim(), wrappers);
@@ -313,7 +350,20 @@ class Lexer {
 
 function build(words: string[], at: At[], raw: string, wrappers: string[]): SubCommand[] {
   let i = 0;
-  while (i < words.length && RESERVED.has(words[i])) i++;
+  const def = words[0] === "function" && words.length > 1;
+  if (def) {
+    scope.fns.add(words[1].replace(/\(\)$/, ""));
+    scope.pendingFn = true;
+    i = 2;
+  }
+  for (; i < words.length && RESERVED.has(words[i]); i++) {
+    if (words[i] === "{") {
+      scope.braces.push(scope.pendingFn);
+      scope.pendingFn = false;
+    } else if (words[i] === "}") scope.braces.pop();
+  }
+  // A body that isn't `{…}` (e.g. a subshell) isn't tracked as a function.
+  if (!def && i < words.length) scope.pendingFn = false;
   const env: Record<string, string> = {};
   const envAt: Record<string, At> = {};
   for (; i < words.length; i++) {
@@ -322,7 +372,11 @@ function build(words: string[], at: At[], raw: string, wrappers: string[]): SubC
     env[m[1]] = m[2];
     envAt[m[1]] = at[i];
   }
-  if (i >= words.length) return [];
+  if (i >= words.length) {
+    // A bare `p=value` sets a shell variable.
+    for (const [k, v] of Object.entries(env)) bind(k, v, inFunction());
+    return [];
+  }
   // A substitution in command position isn't a path; keep it whole.
   const cmd = /[$`]/.test(words[i]) ? words[i] : words[i].split("/").pop()!;
   const rest = words.slice(i + 1);
@@ -387,7 +441,7 @@ function make(
     else if (!positional && w.length > 1 && w.startsWith("-")) flags.push(w.split("=")[0]);
     else args.push(w);
   }
-  return {
+  const sub: SubCommand = {
     raw,
     cmd,
     args,
@@ -400,6 +454,112 @@ function make(
     redirects: [],
     spans,
   };
+  if (inFunction()) scope.inFn.add(sub);
+  return sub;
+}
+
+const inFunction = () => scope.braces.includes(true);
+
+function bind(name: string, value: string, inFn: boolean) {
+  const b = scope.vars.get(name) ?? [];
+  b.push({ value, inFn });
+  scope.vars.set(name, b);
+}
+
+// Most variants one sub-command may expand to; past this, it stays as written.
+const MAX_VARIANTS = 32;
+const DECLARE = new Set(["export", "local", "declare", "typeset", "readonly"]);
+const READS = new Set(["read", "getopts", "mapfile", "readarray", "select"]);
+const REF = /\$(?:\{([A-Za-z_]\w*|\d+)\}|([A-Za-z_]\w*|\d))/g;
+
+// Replace each sub-command whose `$var` words all resolve with one copy per value.
+// Flow-insensitive: a variable can take any value assigned anywhere in the command.
+function expand(subs: SubCommand[]): SubCommand[] {
+  const calls: SubCommand[] = [];
+  for (const s of subs) {
+    const inFn = scope.inFn.has(s);
+    if (scope.fns.has(s.cmd)) calls.push(s);
+    if (DECLARE.has(s.cmd))
+      for (const a of s.args) {
+        const m = /^([A-Za-z_]\w*)=(.*)$/s.exec(a);
+        if (m) bind(m[1], m[2], inFn);
+      }
+    if (READS.has(s.cmd) || (s.cmd === "printf" && s.flags.includes("-v")))
+      for (const a of s.args) scope.unknown.add(a);
+    if (s.cmd === "for" && s.args.length) {
+      const [name, kw, ...items] = s.args;
+      // `$x` or globs in the list word-split or expand at run time.
+      if (kw !== "in" || items.some((w) => /[$`*?[]/.test(w))) scope.unknown.add(name);
+      else for (const w of items) bind(name, w, inFn);
+    }
+  }
+
+  const resolve = (ref: string, inFn: boolean, depth: number): string[] | null => {
+    if (depth > 5) return null;
+    if (/^\d+$/.test(ref)) {
+      const n = Number(ref);
+      if (!inFn || n === 0 || !calls.length) return null;
+      const out: string[] = [];
+      for (const c of calls) {
+        if (c.words.length < n) return null;
+        const v = text(c.words[n - 1], scope.inFn.has(c), depth + 1);
+        if (!v) return null;
+        out.push(...v);
+      }
+      return out;
+    }
+    const bs = scope.vars.get(ref);
+    if (!bs || scope.unknown.has(ref)) return null;
+    const out: string[] = [];
+    for (const b of bs) {
+      const v = text(b.value, b.inFn, depth + 1);
+      if (!v) return null;
+      out.push(...v);
+    }
+    return out;
+  };
+
+  // Every value a word can take, or null when any part of it is unknown.
+  const text = (w: string, inFn: boolean, depth: number): string[] | null => {
+    if (/[$`]/.test(w.replace(REF, ""))) return null;
+    let out = [""];
+    let last = 0;
+    for (const m of w.matchAll(REF)) {
+      const vs = resolve(m[1] ?? m[2], inFn, depth);
+      if (!vs) return null;
+      const lit = w.slice(last, m.index);
+      out = out.flatMap((o) => [...new Set(vs)].map((v) => o + lit + v));
+      if (out.length > MAX_VARIANTS) return null;
+      last = m.index! + m[0].length;
+    }
+    return [...new Set(out.map((o) => o + w.slice(last)))];
+  };
+
+  return subs.flatMap((s) => {
+    const inFn = scope.inFn.has(s);
+    const envKeys = Object.keys(s.env);
+    const parts = [...s.words, ...envKeys.map((k) => s.env[k])];
+    if (!parts.some((p) => p.includes("$"))) return [s];
+    // One choice list per word; the variants are their cross product.
+    const choices = parts.map((p) => (p.includes("$") ? text(p, inFn, 0) : [p]));
+    if (choices.some((c) => !c)) return [s];
+    const total = choices.reduce((n, c) => n * c!.length, 1);
+    if (total > MAX_VARIANTS) return [s];
+    let combos: string[][] = [[]];
+    for (const c of choices) combos = combos.flatMap((p) => c!.map((v) => [...p, v]));
+    return combos.map((vals) => {
+      const words = vals.slice(0, s.words.length);
+      const env = Object.fromEntries(envKeys.map((k, j) => [k, vals[s.words.length + j]]));
+      const v = {
+        ...make(s.raw, s.cmd, words, env, s.wrappers, s.spans),
+        pipe: s.pipe,
+        stage: s.stage,
+      };
+      v.redirects = s.redirects;
+      origins.set(v, s);
+      return v;
+    });
+  });
 }
 
 // Spans only when every word maps to the input.

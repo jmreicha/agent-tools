@@ -262,3 +262,64 @@ test("uv run is a wrapper", () => {
   ]);
   expect(cmds("uv pip install x")).toEqual(["uv"]);
 });
+
+// Variable resolution: a $var arg becomes one sub-command per value it can take.
+const argsOf = (s: string, cmd: string) =>
+  parse(s)
+    .filter((c) => c.cmd === cmd)
+    .map((c) => c.args);
+
+test("resolves plain assignments", () => {
+  expect(argsOf("p=dev/lytxread; aws-vault exec $p -- aws s3 ls", "aws-vault")).toEqual([
+    ["exec", "dev/lytxread"],
+  ]);
+  expect(argsOf('p=a; q="${p}-x"; echo "$q" $p', "echo")).toEqual([["a-x", "a"]]);
+  expect(argsOf("export P=a; local Q=b; echo $P $Q", "echo")).toEqual([["a", "b"]]);
+});
+
+test("one sub-command per possible value", () => {
+  expect(argsOf("p=a; p=b; echo $p", "echo")).toEqual([["a"], ["b"]]);
+  expect(argsOf("for p in a b; do echo $p; done", "echo")).toEqual([["a"], ["b"]]);
+});
+
+test("resolves function parameters from every call", () => {
+  const s =
+    "run() { p=$1; d=$2; ( cd $d && aws-vault exec $p -- terragrunt plan ); }; run x/lytxread d1; run y/lytxread d2";
+  expect(argsOf(s, "aws-vault")).toEqual([
+    ["exec", "x/lytxread"],
+    ["exec", "y/lytxread"],
+  ]);
+  expect(argsOf(s, "run")).toEqual([
+    ["x/lytxread", "d1"],
+    ["y/lytxread", "d2"],
+  ]);
+  expect(argsOf("function f { echo $1; }; f a", "echo")).toEqual([["a"]]);
+});
+
+test("leaves a sub-command alone when any value is unknown", () => {
+  for (const s of [
+    "echo $p",
+    "p=$(whoami); echo $p",
+    "read p; p=a; echo $p",
+    "p=a; echo $p $q",
+    "p=a; echo ${p:-b}",
+    "echo $1",
+    "f() { echo $1; }; f",
+    'f() { echo "$@"; }; f a',
+    "p=(a b); echo $p",
+    "for p; do echo $p; done",
+  ])
+    expect(argsOf(s, "echo").length).toBe(1);
+  expect(argsOf("p=$(whoami); echo $p", "echo")).toEqual([["$p"]]);
+  // $1 outside a function is the script's own argument.
+  expect(argsOf("f() { echo $1; }; f a; echo $1", "echo")).toEqual([["a"], ["$1"]]);
+});
+
+test("caps the number of variants", () => {
+  const s = "for a in 1 2 3 4 5 6 7 8; do for b in 1 2 3 4 5 6 7 8; do echo $a $b; done; done";
+  expect(argsOf(s, "echo")).toEqual([["$a", "$b"]]);
+});
+
+test("expand: false keeps variables as written", () => {
+  expect(parse("p=a; echo $p", { expand: false }).map((c) => c.args)).toEqual([["$p"]]);
+});

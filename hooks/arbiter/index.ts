@@ -161,7 +161,7 @@ const histDir = () => `${home}/.claude/arbiter/history`;
 // Redacted target: Bash keeps names and up to two plain leading words, never other args.
 function target(e: any): string | undefined {
   if (e.tool === "Bash")
-    return parse(String(e.command ?? ""))
+    return parse(String(e.command ?? ""), { expand: false })
       .map((s) => {
         const words = [s.cmd];
         for (const w of s.words) {

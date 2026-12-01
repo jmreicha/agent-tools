@@ -276,6 +276,8 @@ failing test or skipped file (handy in CI, but it needs a signed-in `claude`).
   `timeout`, `xargs`, `watch`, `exec`, `command`, `builtin`, `aws-vault exec`, and `op run`.
 - `repeat` counts every tool call in the session, subagents' included, in one window that
   resets with the session.
+- `$var` resolution is flow-insensitive: a variable may take any value assigned anywhere in the
+  command, and values from your environment (`.envrc`, earlier calls) are unknown.
 - Heredoc bodies are treated as data, even unquoted ones that would expand `$(...)`.
 - `rewrite` can't edit commands inside `bash -c '…'` or `eval`; those are denied instead.
 - For tools other than Bash and the file tools (`Grep`, MCP tools), a rule can only cover every

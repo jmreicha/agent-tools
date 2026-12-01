@@ -1,5 +1,5 @@
 // Verdict for one tool call. Spec: engine.yass.yaml
-import { parse, type SubCommand } from "./shell.ts";
+import { original, parse, type SubCommand } from "./shell.ts";
 import type { Matcher, Outcome, Rule, Step } from "./rules.ts";
 
 export type Verdict = { action: Outcome; fired: Rule[]; message: string };
@@ -336,7 +336,8 @@ export function rewrite(command: string, v: Verdict, home: string): Rewritten {
   const subs = parse(command);
   const edits: Edit[] = [];
   for (const r of v.fired.filter((r) => r.action === "rewrite"))
-    for (const s of subs.filter((s) => firesOn(r, s, subs))) {
+    // Edit each sub-command as written once, however many variants of it fired.
+    for (const s of new Set(subs.filter((s) => firesOn(r, s, subs)).map(original))) {
       if (!s.spans) return { error: "the command is too complex to rewrite safely" };
       const e = editsFor(r, s, command);
       if ("error" in e) return e;

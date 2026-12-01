@@ -435,3 +435,24 @@ passes them to `evaluate`. Tests are call sequences. No classifier.
 fuzzier judgment is needed, the counter is the gate in front of the planned `judge:` field, so a
 model is only consulted after the cheap signal trips. Subagents share one window until the call
 event exposes an agent id. Plan: [plan-warn-repeat.md](plan-warn-repeat.md).
+
+---
+
+## Resolve `$var` arguments within one command
+
+**Status:** accepted · 2026-12-01
+
+**Context.** Claude often writes shell functions and loops, such as
+`run() { aws-vault exec $p -- …; }; run a/lytxread …`. Rules saw the literal `$p`, so
+`unless: { args: [exec, "*/lytxread"] }` never excused them and every call asked.
+
+**Decision.** After parsing, each sub-command with `$var` words becomes one copy per value the
+variables can take, gathered flow-insensitively from assignments, `export`/`local`, `for … in`,
+and function call sites. A rule fires if it fires on any copy, so a command is excused only when
+every value is. Anything unresolved keeps the literal word, as before. Rewrites splice the
+original sub-command, once.
+
+**Consequences.** Resolution can only turn a false ask or deny into an allow when every possible
+value passes, and it can make a rule fire on a value it couldn't see before. A variable set in a
+subshell or used before its assignment can be misjudged, which is fine for a guardrail. Variables
+in command names and redirect targets stay unresolved.

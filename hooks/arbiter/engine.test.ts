@@ -389,3 +389,38 @@ test("runRuleTests runs repeat sequences", () => {
     { expected: "allow", actual: "warn", pass: false },
   ]);
 });
+
+const LYTXREAD = rules(`
+rules:
+  - id: aws/prefer-lytxread
+    match: { cmd: aws-vault, args: [exec] }
+    unless:
+      - { args: [exec, "lytxread*"] }
+      - { args: [exec, "*/lytxread"] }
+    action: ask
+`);
+
+test("a $var profile is judged by every value it can take", () => {
+  const fn = (a: string, b: string) =>
+    `run() { p=$1; d=$2; ( cd $d && timeout 500 aws-vault exec $p -- env X=1 terragrunt plan ) > /tmp/plan-$(basename $d).log 2>&1; rc=$?; }; run ${a} dir1; run ${b} dir2`;
+  expect(bash(fn("microservices-dev/lytxread", "payer/lytxread"), LYTXREAD).action).toBe("allow");
+  expect(bash(fn("microservices-dev/lytxread", "payer/admin"), LYTXREAD).action).toBe("ask");
+  expect(
+    bash("for p in a/lytxread b/lytxread; do aws-vault exec $p -- aws s3 ls; done", LYTXREAD)
+      .action,
+  ).toBe("allow");
+  expect(bash("aws-vault exec $p -- aws s3 ls", LYTXREAD).action).toBe("ask");
+});
+
+test("rewrite splices the command as written, once per sub-command", () => {
+  const c = "for b in x y; do aws s3 ls s3://$b; done";
+  expect(rw(c)).toEqual({
+    command: "for b in x y; do aws-vault exec lytxread -- aws s3 ls s3://$b; done",
+  });
+});
+
+test("rewrite templates take values as written, not resolved", () => {
+  const out = (rw("for p in a b; do aws --profile $p s3 ls; done") as { command: string }).command;
+  expect(out.match(/aws-vault exec/g)?.length).toBe(1);
+  expect(out).toContain("$p");
+});
