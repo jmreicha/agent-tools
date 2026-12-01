@@ -13,5 +13,6 @@ Improve performance with evidence, not guesses.
 
 1. Measure a baseline with the command that reproduces it.
 2. Profile to find the bottleneck.
-3. Change one thing.
-4. Measure again and report the before and after number.
+3. If the bottleneck sits in a dependency or tool, compare the installed version to the latest release, and check whether a newer version fixes or speeds up that path. To plan the upgrade, use `agent-tools:research`.
+4. Change one thing.
+5. Measure again and report the before and after number.

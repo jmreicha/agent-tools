@@ -31,6 +31,7 @@ git ls-files | rg '\.tf$|\.tftest\.hcl$|(^|/)(terragrunt|root)\.hcl$|terragrunt\
 Write no resource argument, block, or attribute from memory. Provider schemas change between major versions. A recalled argument fails `validate`, or passes and means something else.
 
 - Before you write a resource or data source, look it up for the pinned provider version: `ctx7 library <provider>`, then `ctx7 docs <id> "<resource> arguments"`. Fall back to the registry page for that version.
+- On AWS, use the `aws` provider. Use `awscc` only for a resource or argument that `aws` doesn't have at the repo's pinned major, after checking its schema. See [references/code.md](references/code.md#awscc-for-gaps-in-aws).
 - Check whether each nested block is a list or a set. You can't index a set with `[0]`, in code or in tests.
 - When an upgrade guide exists for a provider major version bump, read it before you change the pin: `ctx7 get-upgrade-guide`.
 

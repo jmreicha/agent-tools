@@ -122,6 +122,38 @@ resource "awscc_s3_bucket" "this" {
 
 Other providers handle default tags differently. Use the provider level setting when the provider has one, such as `default_labels` on `google`. Otherwise follow the repo.
 
+## `awscc` for gaps in `aws`
+
+Use the `aws` provider by default. Its resources get `default_tags`, and their arguments stay stable within a major version. `awscc` resources are generated from the CloudFormation schema, get no default tags, and can change shape between releases.
+
+- Use `awscc` only when `aws` has no resource for the thing at the repo's pinned major, or lacks an argument the change needs. Check the `aws` docs for the pinned version first.
+- When a newer `aws` major has it, ask the user to raise the pin instead of reaching for `awscc`.
+- Say why on the resource in one comment, with a link to the missing resource or the provider issue.
+- Add `awscc` to `required_providers`, and give it its own block in `versions.tf` with the module's Region:
+
+```hcl
+# We set the credentials via env var at runtime
+provider "awscc" {
+  region = var.aws_region
+}
+
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+    awscc = {
+      source  = "hashicorp/awscc"
+      version = "~> 1.0"
+    }
+  }
+}
+```
+
+- Tag `awscc` resources from `var.tags`, as in [Tags and region](#tags-and-region). Mock both providers in plan tests, as in [testing.md](testing.md).
+- When `aws` adds the resource later, move to it in its own change. Use a `removed` block with `destroy = false` for the `awscc` resource, and an `import` block for the `aws` one, so nothing is recreated. A `moved` block can't move a resource from `awscc` to `aws`.
+
 Variable arguments: `description`, `type`, `default`, `sensitive`, `nullable`, then `validation`.
 
 ## Readable over clever
