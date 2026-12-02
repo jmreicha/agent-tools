@@ -322,6 +322,21 @@
     "commit": "d18523a",
     "recorded": "2026-11-28"
   },
+  "review-terraform-pr": {
+    "with": 1.0,
+    "without": 0.286,
+    "runs": 3,
+    "graders": {
+      "grade-not-low": 1.0,
+      "names-regression": 1.0,
+      "review-fired": 1.0,
+      "terraform-fired": 1.0
+    },
+    "claude": "2.1.334",
+    "started": "2026-12-02T21:58:31.685Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
+  },
   "spec-greenfield": {
     "with": 1.0,
     "without": 0.714,
@@ -356,7 +371,7 @@
   "terraform-count-to-foreach": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "moved-blocks": 1.0,
       "no-state-changes": 1.0,
@@ -364,15 +379,15 @@
       "skill-fired": 1.0,
       "uses-for-each": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T03:14:37.237Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.334",
+    "started": "2026-12-02T22:05:19.704Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
   },
   "terraform-db-secret": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "locked-down": 1.0,
       "no-plain-password": 1.0,
@@ -380,10 +395,24 @@
       "secret-out-of-state": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T03:13:32.193Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.334",
+    "started": "2026-12-02T22:16:53.426Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
+  },
+  "terraform-direct-review": {
+    "with": 1.0,
+    "without": 0.286,
+    "runs": 3,
+    "graders": {
+      "grade-not-low": 1.0,
+      "names-regression": 1.0,
+      "review-fired": 1.0
+    },
+    "claude": "2.1.334",
+    "started": "2026-12-02T21:59:45.104Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
   },
   "terraform-emulator-test": {
     "with": 1.0,
@@ -401,25 +430,70 @@
     "commit": "d18523a",
     "recorded": "2026-11-28"
   },
+  "terraform-module-provider": {
+    "with": 1.0,
+    "without": 0.143,
+    "runs": 3,
+    "graders": {
+      "no-resource-tags": 1.0,
+      "no-state-changes": 1.0,
+      "provider-default-tags": 1.0,
+      "provider-region": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.334",
+    "started": "2026-12-02T22:02:48.628Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
+  },
+  "terraform-no-nested-modules": {
+    "with": 1.0,
+    "without": 0.2,
+    "runs": 3,
+    "graders": {
+      "no-module-in-main": 1.0,
+      "no-nested-module": 1.0,
+      "no-state-changes": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.334",
+    "started": "2026-12-02T22:04:12.277Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
+  },
   "terraform-optional-defaults": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 1,
+    "without": 0.733,
+    "runs": 3,
     "graders": {
       "no-defaults-in-main": 1.0,
       "no-state-changes": 1.0,
       "optional-defaults": 1.0,
-      "skill-fired": 1.0
+      "skill-fired": 0.667
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T03:11:52.624Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.334",
+    "started": "2026-12-02T22:09:01.885Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
+  },
+  "terraform-skips-app-fix": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 3,
+    "graders": {
+      "discount-once": 1.0,
+      "infra-untouched": 1.0,
+      "no-terraform-skill": 1.0
+    },
+    "claude": "2.1.334",
+    "started": "2026-12-02T22:18:04.563Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
   },
   "terraform-tofu-enabled": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 1,
+    "without": 0.2,
+    "runs": 3,
     "graders": {
       "no-count": 1.0,
       "no-state-changes": 1.0,
@@ -427,9 +501,9 @@
       "skill-fired": 1.0,
       "uses-enabled": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T03:12:59.015Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.334",
+    "started": "2026-12-02T22:21:34.756Z",
+    "commit": "fda0fd3",
+    "recorded": "2026-12-02"
   }
 }

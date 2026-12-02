@@ -5,6 +5,9 @@ Usage:
   script/eval-baseline.py record evals/results/<run>.json ...
   script/eval-baseline.py compare evals/results/<run>.json ... [--tolerance 0.1]
 
+compare shows each case's lift over no plugin, now and in the baseline, and exits 1 when a
+case regressed against the baseline or scores below no plugin.
+
 The baseline lives in evals/baseline.json and is committed, so every change is judged
 against the scores the last accepted version earned.
 """
@@ -59,11 +62,23 @@ def record(baseline, results, commit):
     return dict(sorted(baseline.items()))
 
 
+def _lift(summary):
+    # Lift is what the plugin adds over no plugin; A/B runs have no no-plugin arm.
+    if not summary or summary.get("with") is None or summary.get("without") is None:
+        return None
+    return round(summary["with"] - summary["without"], 3)
+
+
+def negative_lift(now):
+    # Lift 0 passes: must-not-fire cases and cases at the ceiling score 1.0 in both arms.
+    return sorted(name for name, summary in now.items() if (_lift(summary) or 0) < 0)
+
+
 def compare(baseline, now, tolerance):
     rows, regressed = [], []
     for name in sorted(now):
         cur, base = now[name], baseline.get(name)
-        row = {"case": name, "with": cur["with"], "without": cur["without"], "baseline": None, "delta": None, "lost": []}
+        row = {"case": name, "with": cur["with"], "without": cur["without"], "lift": _lift(cur), "baseline": None, "base_lift": _lift(base), "delta": None, "lost": []}
         if base and cur["with"] is not None:
             row["baseline"] = base["with"]
             row["delta"] = round(cur["with"] - base["with"], 3)
@@ -76,6 +91,10 @@ def compare(baseline, now, tolerance):
 
 def _fmt(x):
     return "-" if x is None else f"{x:.2f}"
+
+
+def _signed(x):
+    return "-" if x is None else f"{x:+.2f}"
 
 
 def main():
@@ -99,13 +118,19 @@ def main():
     for result in sorted(results, key=lambda r: r.get("startedAt") or ""):
         now.update(summarize(result))
     rows, regressed = compare(baseline, now, args.tolerance)
-    print(f"{'case':34} {'base':>5} {'now':>5} {'delta':>6} {'w/o':>5}  lost graders")
+    hurts = negative_lift(now)
+    print(f"{'case':34} {'w/o':>5} {'now':>5} {'lift':>6} {'base':>5} {'b-lift':>6} {'delta':>6}  lost graders")
     for r in rows:
-        delta = "new" if r["baseline"] is None else f"{r['delta']:+.2f}"
-        print(f"{r['case']:34} {_fmt(r['baseline']):>5} {_fmt(r['with']):>5} {delta:>6} {_fmt(r['without']):>5}  {', '.join(r['lost'])}")
+        delta = "new" if r["baseline"] is None else _signed(r["delta"])
+        print(
+            f"{r['case']:34} {_fmt(r['without']):>5} {_fmt(r['with']):>5} {_signed(r['lift']):>6} "
+            f"{_fmt(r['baseline']):>5} {_signed(r['base_lift']):>6} {delta:>6}  {', '.join(r['lost'])}"
+        )
+    if hurts:
+        print(f"Scores below no plugin: {', '.join(hurts)}")
     if regressed:
         print(f"Regressed past {args.tolerance}: {', '.join(regressed)}")
-    return 1 if regressed else 0
+    return 1 if regressed or hurts else 0
 
 
 if __name__ == "__main__":

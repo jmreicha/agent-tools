@@ -8,14 +8,20 @@ evals/baseline.json. Accept the new scores with script/eval-baseline.py record.
 """
 
 import argparse
+import os
 import re
 import subprocess
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).parent.parent
 EVALS = REPO / "evals"
+
+# The eval sandbox refuses Bash runs when ~/.aws holds a credential_process (aws-vault), so runs
+# get a home with only the Claude login: config, keychain, and git identity.
+HOME_LINKS = (".claude", ".claude.json", ".gitconfig", "Library")
 
 
 def parse_tags(text):
@@ -54,6 +60,17 @@ def build_cmd(case, runs, max_cost, concurrency, out, extra):
     ]
 
 
+def eval_home(real_home, home):
+    for name in HOME_LINKS:
+        if (real_home / name).exists():
+            (home / name).symlink_to(real_home / name)
+    return home
+
+
+def eval_env(home):
+    return {**os.environ, "HOME": str(home)}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default="main", help="Git ref to compare against (default: main)")
@@ -70,13 +87,17 @@ def main():
         print(f"No eval cases cover the changes since {args.base}.")
         return 0
 
+    # Only symlinks live here, so cleanup never touches the real files.
+    home_dir = tempfile.TemporaryDirectory(prefix="eval-home-")
+    env = eval_env(eval_home(Path.home(), Path(home_dir.name)))
+
     def run(case):
         out = EVALS / "results" / f"{case}.json"
         cmd = build_cmd(case, args.runs, args.max_cost_usd, args.concurrency, out, extra)
         if args.dry_run:
             return case, "+ " + " ".join(cmd), True, None
         # Capture output so parallel cases don't interleave their logs.
-        proc = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
+        proc = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True)
         return case, "+ " + " ".join(cmd) + "\n" + proc.stdout + proc.stderr, proc.returncode == 0, out if out.exists() else None
 
     # Every run shares one account rate limit, so keep jobs x concurrency modest.

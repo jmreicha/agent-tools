@@ -14,6 +14,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,6 +26,12 @@ _spec = importlib.util.spec_from_file_location("eval_baseline", Path(__file__).p
 assert _spec and _spec.loader
 eb = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(eb)
+
+# Reuse eval-changed's eval home, so Bash runs work on machines that use aws-vault.
+_spec = importlib.util.spec_from_file_location("eval_changed", Path(__file__).parent / "eval-changed.py")
+assert _spec and _spec.loader
+ec = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ec)
 
 
 def build_cmd(plugin, case, runs, concurrency, out, extra):
@@ -68,10 +75,13 @@ def main():
         for i, case in enumerate(args.case):
             out = out_dir / f"{name}-{i}.json"
             cmd = build_cmd(plugin.resolve(), case, args.runs, args.concurrency, out, extra)
-            log = subprocess.run(cmd, cwd=plugin, capture_output=True, text=True)
+            log = subprocess.run(cmd, cwd=plugin, env=env, capture_output=True, text=True)
             (out_dir / f"{name}-{i}.log").write_text(log.stdout + log.stderr)
             outs.append(out)
         return outs
+
+    home_dir = tempfile.TemporaryDirectory(prefix="eval-home-")
+    env = ec.eval_env(ec.eval_home(Path.home(), Path(home_dir.name)))
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         a_out, b_out = pool.map(lambda x: arm(*x), [("a", args.a), ("b", args.variant)])

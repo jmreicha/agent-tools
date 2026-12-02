@@ -1,7 +1,7 @@
 ---
 name: terraform
-description: House standard for Terraform, OpenTofu, and Terragrunt, built around the ways IaC changes go wrong in production, such as recreated resources, secrets in state, oversize blast radius, and unreviewed applies. Matches the repo's existing layout, tool, and module style first. Use whenever writing, changing, reviewing, refactoring, testing, or debugging .tf, .tftest.hcl, Terragrunt files (terragrunt.hcl, root.hcl), creating modules, moving resources between addresses or state, upgrading providers, or setting up IaC checks and pipelines.
-version: 2.0.0
+description: House standard for Terraform, OpenTofu, and Terragrunt, built around the ways IaC changes go wrong in production, such as recreated resources, secrets in state, oversize blast radius, and unreviewed applies. Matches the repo's existing layout, tool, and module style first. Use whenever writing, changing, reviewing, refactoring, testing, or debugging .tf, .tftest.hcl, Terragrunt files (terragrunt.hcl, root.hcl), creating modules, moving resources between addresses or state, upgrading providers, or setting up IaC checks and pipelines. Load it before you edit or test any .tf file, even when the request names only the resource, such as a NAT gateway or a bucket, and never says Terraform.
+version: 2.1.0
 tags: [infrastructure, terraform, opentofu, terragrunt, iac]
 ---
 
@@ -11,16 +11,20 @@ Write infrastructure code whose plan a reviewer can trust. The costly Terraform 
 
 The rules cover Terraform and OpenTofu alike. Where they differ, use the repo's binary: `terraform` or `tofu`.
 
+## Reviewing a change
+
+When asked to review a PR, a branch, or a diff, invoke `agent-tools:review` with the Skill tool first. It grades merge risk and proves each finding. This skill supplies the Terraform rules it checks against.
+
 ## Match the repo first
 
-Find what the repo already does before you write anything:
+Find what the repo already does before you write anything. Run this command, because Glob skips dotfiles such as `.opentofu-version`:
 
 ```bash
-git ls-files | rg '\.tf$|\.tftest\.hcl$|(^|/)(terragrunt|root)\.hcl$|terragrunt\.stack\.hcl$|\.terraform\.lock\.hcl$|\.tflint\.hcl$|\.terraform-version$|\.opentofu-version$|mise\.toml$'
+{ git ls-files 2>/dev/null || find . -not -path '*/.terraform/*' -type f; } | rg '\.tf$|\.tftest\.hcl$|(^|/)(terragrunt|root)\.hcl$|terragrunt\.stack\.hcl$|\.terraform\.lock\.hcl$|\.tflint\.hcl$|\.terraform-version$|\.opentofu-version$|mise\.toml$'
 ```
 
 - Read `required_version`, the provider pins, and the backend, and write for those versions. A feature newer than the floor needs the floor raised first, and the user's OK.
-- Use the binary the repo uses. `.opentofu-version`, a `tofu` call in CI, or `encryption` blocks mean OpenTofu.
+- Use the binary the repo uses. `.opentofu-version`, a `tofu` call in CI, or `encryption` blocks mean OpenTofu. A `required_version` alone doesn't decide it, because Terraform and OpenTofu share version numbers.
 - `terragrunt.hcl` or `root.hcl` means Terragrunt drives the runs. Follow [references/terragrunt.md](references/terragrunt.md).
 - Copy the naming, file split, and module shape of the nearest existing module. The house rules in [references/code.md](references/code.md) apply only where the repo has no answer.
 - When a registry module covers the resource, do what the repo does in its roots. In a repo with no pattern, offer the module once, and write raw resources unless the user picks the module.

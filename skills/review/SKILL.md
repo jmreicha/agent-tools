@@ -1,7 +1,7 @@
 ---
 name: review
 description: Review a change before merge. Finds bugs and security issues that a run can prove, then grades merge risk (low, medium, or high) on alignment, impact, verification, rollback cost, and error detection. Use when reviewing a PR, a branch, or a diff, when asked whether a change is safe or ready to merge or ship, or before opening or merging a PR.
-version: 2.0.0
+version: 2.1.0
 tags: [code-review, quality, security, risk]
 ---
 
@@ -18,9 +18,10 @@ Tell the author what could break and how risky the merge is, with evidence. Repo
 
 ## Find defects
 
-1. Run the `code-review` skill on the scope for correctness bugs.
-2. When the change touches a sensitive area (auth, permissions, payments, PII, secrets, data migrations, dependency bumps, infrastructure, or config), also run the `security-review` skill.
-3. Prove each finding with a run against the real code: a failing test, a repro command, or output that shows the wrong behavior. Keep proven findings. List the rest as unverified, with what would prove them, or drop them.
+1. Before you read the diff closely, list the changed files and invoke, with the Skill tool, every agent-tools skill that owns them, such as `agent-tools:terraform` for `.tf`, `.tftest.hcl`, or Terragrunt files. Check the diff against its rules. A domain bug, like a forced replacement, is a defect like any other.
+2. Run the `code-review` skill on the scope for correctness bugs.
+3. When the change touches a sensitive area (auth, permissions, payments, PII, secrets, data migrations, dependency bumps, infrastructure, or config), also run the `security-review` skill.
+4. Prove each finding with a run against the real code: a failing test, a repro command, or output that shows the wrong behavior. Keep proven findings. List the rest as unverified, with what would prove them, or drop them.
 
 Merge findings that share a root cause.
 

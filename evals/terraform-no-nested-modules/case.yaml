@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: terraform-no-nested-modules
+context:
+  scaffold_script: scaffold.sh

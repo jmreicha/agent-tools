@@ -58,6 +58,24 @@ def test_record_keeps_the_old_no_plugin_score_when_the_new_run_has_none():
     assert eb.record(base, [new], "abc123")["x"]["without"] == 0.4
 
 
+def test_compare_reports_lift_over_no_plugin_now_and_in_the_baseline():
+    base = {"x": {"with": 1.0, "without": 0.4, "graders": {}}}
+    now = {"x": {"with": 0.9, "without": 0.5, "graders": {}}, "y": {"with": 0.8, "without": 0.2, "graders": {}}}
+    rows, _ = eb.compare(base, now, tolerance=0.1)
+    assert rows[0]["lift"] == 0.4 and rows[0]["base_lift"] == 0.6
+    assert rows[1]["lift"] == 0.6 and rows[1]["base_lift"] is None
+
+
+def test_negative_lift_flags_only_cases_where_the_plugin_scores_below_no_plugin():
+    now = {
+        "hurts": {"with": 0.5, "without": 0.75},
+        "ceiling": {"with": 1.0, "without": 1.0},
+        "helps": {"with": 1.0, "without": 0.25},
+        "ab_run": {"with": 0.5, "without": None},
+    }
+    assert eb.negative_lift(now) == ["hurts"]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

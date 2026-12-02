@@ -1,4 +1,5 @@
 import importlib.util
+import tempfile
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("ec", Path(__file__).parent / "eval-changed.py")
@@ -34,10 +35,25 @@ def test_command_runs_both_arms_at_once_and_writes_its_result():
     assert cmd[cmd.index("--concurrency") + 1] == "2"
     assert cmd[cmd.index("--json") + 1] == "evals/results/docs-readme.json"
 
+
+def test_eval_home_links_claude_login_but_not_cloud_credentials():
+    real = Path(tempfile.mkdtemp())
+    for name in (".claude", ".aws", ".config", "Library"):
+        (real / name).mkdir()
+    (real / ".claude.json").write_text("{}")
+    home = Path(tempfile.mkdtemp())
+    ec.eval_home(real, home)
+    assert sorted(p.name for p in home.iterdir()) == [".claude", ".claude.json", "Library"]
+    assert all((home / n).is_symlink() for n in (".claude", ".claude.json", "Library"))
+
+
+def test_eval_env_points_home_at_the_eval_home():
+    env = ec.eval_env(Path("/tmp/eval-home"))
+    assert env["HOME"] == "/tmp/eval-home" and "PATH" in env
+
+
 if __name__ == "__main__":
-    test_skill_change_selects_cases_tagged_with_it()
-    test_case_change_selects_only_that_case()
-    test_unrelated_change_selects_nothing()
-    test_tags_parse_from_prompt_frontmatter()
-    test_command_runs_both_arms_at_once_and_writes_its_result()
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
     print("ok")
