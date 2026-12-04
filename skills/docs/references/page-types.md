@@ -231,4 +231,45 @@ A PR description is a briefing a reviewer reads in under a minute. Aim for about
 
 - Link issues, logs, and benchmarks. Don't paste them.
 
+## Issue
+
+An issue is a work order someone picks up cold, possibly months later. It must say why the work matters, not just what to do. Write it like a PR description: terse, about 150 words for a child issue and 200 at most, with each fact once. Use the same sections in the same order on every issue, and leave out an optional one rather than renaming it. When the repo has an issue form or template (`.github/ISSUE_TEMPLATE/`), or the tracker has required fields, fill those in instead and map these sections onto them.
+
+```markdown
+## Why
+
+<The problem or the goal this serves, with evidence: a number, an error, a date, a finding. What breaks, or stays blocked, without it. Two or three sentences.>
+
+## Changes
+
+- <One change>, because <the reason for this change>.
+
+## Done when
+
+- <A checkable outcome: a command that passes, a plan with no changes, a metric under a threshold.>
+
+## Risks and rollback
+
+<Optional: what can go wrong while rolling it out, and how to undo it.>
+
+## Links
+
+<Optional: the design, ADR, diagram, dashboard, runbook, logs, and related issues or PRs this issue relies on.>
+
+## Notes
+
+<Optional: findings and constraints that fit nowhere above.>
+```
+
+- When Changes has more than one bullet, every bullet carries its own reason, in the same bullet, even if Why already covers it. A reader drops or defers changes one at a time, and a bare task can't be judged. A single change can rely on Why.
+- Keep Why about the problem. Put the plan in Changes.
+- Make Done when checkable by someone other than the author. "Works" or "is improved" isn't checkable.
+- Record order and hierarchy with the tracker's links (parent, blocked by), not prose like "after sub-task 2". Prose order goes stale when tickets get renumbered or split.
+- Title: an outcome, not an activity. For a numbered series, use `<Series> <n>: <outcome>`.
+- Link sources, don't paste them. Each issue links what its reader needs for that issue, not the whole set. Use repo paths or permanent URLs, not links that expire.
+- When the change has a shape, such as a request path or a cutover, link the diagram. When none exists and prose describes the shape badly, make one with `agent-tools:diagram` and commit it next to the design. Attach an exported image when the tracker renders it.
+- Leave out Risks unless the rollout can break something, and any section that would only say "None" or repeat another.
+
+For splitting a plan into issues and the tracker-specific fields, see `agent-tools:planning`.
+
 For reference pages, see [reference.md](reference.md).
