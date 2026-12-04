@@ -1,7 +1,7 @@
 ---
 name: review
 description: Review a change before merge. Finds bugs and security issues that a run can prove, then grades merge risk (low, medium, or high) on alignment, impact, verification, rollback cost, and error detection. Use when reviewing a PR, a branch, or a diff, when asked whether a change is safe or ready to merge or ship, or before opening or merging a PR.
-version: 2.1.0
+version: 2.2.0
 tags: [code-review, quality, security, risk]
 ---
 
@@ -22,6 +22,7 @@ Tell the author what could break and how risky the merge is, with evidence. Repo
 2. Run the `code-review` skill on the scope for correctness bugs.
 3. When the change touches a sensitive area (auth, permissions, payments, PII, secrets, data migrations, dependency bumps, infrastructure, or config), also run the `security-review` skill.
 4. Prove each finding with a run against the real code: a failing test, a repro command, or output that shows the wrong behavior. Keep proven findings. List the rest as unverified, with what would prove them, or drop them.
+5. Look for comments the change made untrue, in the diff and wherever it touches callers, docs, or config. Flag commented-out code the diff adds. Git history keeps the old version.
 
 Merge findings that share a root cause.
 

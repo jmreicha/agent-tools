@@ -1,7 +1,7 @@
 ---
 name: refactor
 description: Change the structure of code without changing its behavior. Pins current behavior with tests first, deletes before it adds, moves in small steps that keep the tests green, and reports any bug it finds instead of fixing it. Use when asked to refactor, clean up, restructure, simplify, deduplicate, extract, split, rename, or reorganize code, or to remove duplication or dead code.
-version: 1.0.0
+version: 1.1.0
 tags: [refactoring, quality, tdd]
 ---
 
@@ -29,7 +29,7 @@ Keep boring code that's already clear and local. A reshape must remove branches,
 
 ## Change it in rounds
 
-1. **Delete first.** Remove dead code, one-caller wrappers, redundant checks, and stale references before you build the new shape.
+1. **Delete first.** Remove dead code, commented-out code, comments that describe removed behavior, one-caller wrappers, redundant checks, and stale references before you build the new shape.
 2. **One change per round.** Make it, then run the tests. Go on only when they're green.
 3. **A red test means the round changed behavior.** Undo the round and take a smaller step. Don't edit the test to match.
 4. **Change an API in one wave.** Migrate every caller and delete the old API in the same change. Leave no compatibility shims or parallel paths.
