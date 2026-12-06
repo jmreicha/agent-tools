@@ -29,7 +29,7 @@ Keep boring code that's already clear and local. A reshape must remove branches,
 
 ## Change it in rounds
 
-1. **Delete first.** Remove dead code, commented-out code, comments that describe removed behavior, one-caller wrappers, redundant checks, and stale references before you build the new shape.
+1. **Delete first.** Remove dead code, commented-out code, comments that describe removed behavior, one-caller wrappers, redundant checks, and stale references before you build the new shape. The comments that stay follow `agent-tools:comments`.
 2. **One change per round.** Make it, then run the tests. Go on only when they're green.
 3. **A red test means the round changed behavior.** Undo the round and take a smaller step. Don't edit the test to match.
 4. **Change an API in one wave.** Migrate every caller and delete the old API in the same change. Leave no compatibility shims or parallel paths.

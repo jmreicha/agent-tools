@@ -1,6 +1,6 @@
 ---
 name: docs
-description: Technical-writing standard for engineers, with Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose. Use whenever writing, editing, or reviewing prose for engineers, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, issue bodies, or code comments.
+description: Technical-writing standard for engineers, with Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose. Use whenever writing, editing, or reviewing prose for engineers, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, or issue bodies.
 version: 3.1.0
 tags: [documentation, writing, style]
 ---
@@ -124,7 +124,7 @@ Readers land on one section from search, and agents retrieve one chunk at a time
 
 - PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute, about 150 words. Use the PR outline in [references/page-types.md](references/page-types.md), and keep review findings out of it. Issue and ticket bodies use the Issue outline there, which requires a Why. Don't paste agent logs, SHA lists, or metric tables. Link them.
 - Diagrams: invoke the **diagram** skill (`agent-tools:diagram`) for every diagram, including Mermaid. It owns the house style, when to suggest a diagram, and how to embed one. Don't draw diagrams by hand.
-- Code comments: 1-2 lines, say why, not what.
+- Code comments: invoke the **comments** skill (`agent-tools:comments`). It owns the comment rules.
 - Product UI strings are not documentation. Use the product's copy guidelines for those.
 - Match the repo's existing code snippet indentation. Write real paths. Make every count or tree claim true at the commit that lands it, and include the command that regenerates it.
 

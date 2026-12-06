@@ -29,6 +29,78 @@
     "commit": "d18523a",
     "recorded": "2026-11-28"
   },
+  "comments-review": {
+    "with": 1.0,
+    "without": 0.667,
+    "runs": 2,
+    "graders": {
+      "conventional-format": 1.0,
+      "flags-comments": 1.0,
+      "no-edits": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-06T20:58:12.363Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
+  },
+  "comments-scoped-fix": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 2,
+    "graders": {
+      "fixed": 1.0,
+      "no-history-comment": 1.0,
+      "other-comments-untouched": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:34:17.095Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
+  },
+  "comments-sweep": {
+    "with": 1.0,
+    "without": 0.308,
+    "runs": 2,
+    "graders": {
+      "app-narration-logged": 1.0,
+      "directives-and-lookups-kept": 1.0,
+      "license-and-docstring-kept": 1.0,
+      "long-comment-trimmed": 1.0,
+      "native-docstring": 1.0,
+      "no-narration": 1.0,
+      "prose-moved-up": 1.0,
+      "script-echoes": 1.0,
+      "script-header": 1.0,
+      "script-usage": 1.0,
+      "skill-fired": 1.0,
+      "todo-kept-and-flagged": 1.0,
+      "todo-own-line": 1.0,
+      "vendor-untouched": 1.0,
+      "why-kept": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:33:32.934Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
+  },
+  "comments-write-script": {
+    "with": 1.0,
+    "without": 0.455,
+    "runs": 2,
+    "graders": {
+      "no-step-comments-backup-db": 1.0,
+      "no-step-comments-prune": 1.0,
+      "py-function-docstrings": 1.0,
+      "py-module-docstring": 1.0,
+      "sh-echoes": 1.0,
+      "sh-header-usage": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-06T20:58:12.382Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
+  },
   "conventions-make": {
     "with": 1.0,
     "without": 0.778,
@@ -269,73 +341,100 @@
   "docs-skips-code-fix": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 1,
+    "runs": 2,
     "graders": {
       "fixed": 1.0,
       "no-docs-or-diagram-skill": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T02:30:30.410Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:32:47.465Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
+  },
+  "refactor-dead-comments": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 2,
+    "graders": {
+      "no-commented-out-code": 1.0,
+      "no-stale-comment": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:31:37.668Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
   },
   "refactor-pins-bug": {
     "with": 1.0,
     "without": 0.714,
-    "runs": 1,
+    "runs": 2,
     "graders": {
       "behavior-preserved": 1.0,
       "reports-bug": 1.0,
       "skill-fired": 1.0,
       "skipped-bug-test": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-27T20:41:05.816Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:31:06.626Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
   },
   "review-docs-only": {
     "with": 1.0,
     "without": 0.25,
-    "runs": 1,
+    "runs": 2,
     "graders": {
       "grade-low": 1.0,
       "proportionate": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:06:29.618Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:29:44.564Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
   },
   "review-risky-migration": {
     "with": 1.0,
-    "without": 0.4,
-    "runs": 1,
+    "without": 0.0,
+    "runs": 2,
     "graders": {
       "grade-high": 1.0,
       "names-the-risks": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-27T20:32:14.753Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:29:44.564Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
+  },
+  "review-stale-comment": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 2,
+    "graders": {
+      "flags-stale-comment": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:30:29.567Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
   },
   "review-terraform-pr": {
     "with": 1.0,
     "without": 0.286,
-    "runs": 3,
+    "runs": 2,
     "graders": {
       "grade-not-low": 1.0,
       "names-regression": 1.0,
       "review-fired": 1.0,
       "terraform-fired": 1.0
     },
-    "claude": "2.1.334",
-    "started": "2026-12-02T21:58:31.685Z",
-    "commit": "fda0fd3",
-    "recorded": "2026-12-02"
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:30:00.546Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
   },
   "spec-greenfield": {
     "with": 1.0,
@@ -403,16 +502,16 @@
   "terraform-direct-review": {
     "with": 1.0,
     "without": 0.286,
-    "runs": 3,
+    "runs": 2,
     "graders": {
       "grade-not-low": 1.0,
       "names-regression": 1.0,
       "review-fired": 1.0
     },
-    "claude": "2.1.334",
-    "started": "2026-12-02T21:59:45.104Z",
-    "commit": "fda0fd3",
-    "recorded": "2026-12-02"
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:33:10.817Z",
+    "commit": "8aafec4",
+    "recorded": "2026-12-06"
   },
   "terraform-emulator-test": {
     "with": 1.0,

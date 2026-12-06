@@ -57,7 +57,8 @@ Apply a domain skill alongside the stage skill whenever its trigger matches. Don
 | ------------------------------------------------------------------- | ------------------------- |
 | `.tf`, `.tfvars`, `.hcl`, Terraform, OpenTofu, or Terragrunt        | `agent-tools:terraform`   |
 | Any diagram, or a doc that would read better with one               | `agent-tools:diagram`     |
-| Any prose: docs, READMEs, PR bodies, commit messages, comments      | `agent-tools:docs`        |
+| Any prose: docs, READMEs, PR bodies, commit messages                | `agent-tools:docs`        |
+| Writing a script or code comments, or a comment cleanup             | `agent-tools:comments`    |
 | Slow code or infrastructure                                         | `agent-tools:optimize`    |
 | Issues, milestones, or project status                               | `agent-tools:planning`    |
 | A new file, script, or workflow, or a "where does this go" question | `agent-tools:conventions` |

@@ -92,40 +92,44 @@ Pin `--model` and `--judge-model` when you compare runs, so a model change doesn
 
 ## Cases
 
-| Case                             | Checks                                                                                                                          |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `docs-readme`                    | A README for a small CLI: real flags only, a copyable first run, and no filler words                                            |
-| `docs-pr-body`                   | A PR description that reads as a one-minute briefing                                                                            |
-| `docs-skips-code-fix`            | A code-only bug fix, where neither `docs` nor `diagram` fires                                                                   |
-| `diagram-aws-drawio`             | An AWS draw.io diagram from a short description: one page, AWS icons, the style contract, and `check-layout.py`                 |
-| `diagram-mermaid`                | A short Mermaid flowchart with terse labels and no color styling                                                                |
-| `diagram-adapt-key`              | Extend someone else's diagram: every line stays in its key, nothing else changes, and existing problems get reported, not fixed |
-| `diagram-full-detail`            | A network inventory for a change review: one file with Brief then Full pages, and Full keeps every ID and the source date       |
-| `diagram-location`               | A repo with diagrams in `docs/architecture`: the new one goes next to them, kebab-case, with a named page                       |
-| `diagram-excalidraw`             | A whiteboard sketch request: an Excalidraw file with the house font and bound labels, and no draw.io file                       |
-| `diagram-styled-asks`            | A polished, customer-facing diagram with no brand guide: the agent asks for one instead of inventing brand colors               |
-| `conventions-strta`              | A repo with code but no entry points: a `script/` dir with verbs and CI that calls it                                           |
-| `conventions-make`               | A repo on make: the lint step goes in the `Makefile` in its style, with no `script/` dir, and one offer to migrate              |
-| `conventions-skips-bug-fix`      | A code-only bug fix, where the conventions skill must not fire                                                                  |
-| `conventions-release-greenfield` | No release tooling: cocogitto with `cog.toml`, a `cog verify` commit-msg hook, and `script/release`                             |
-| `conventions-release-match`      | An existing semantic-release config is kept, with no cocogitto added                                                            |
-| `terraform-count-to-foreach`     | A deployed module switched from `count` to `for_each`: `moved` blocks keep every subnet, no state commands                      |
-| `terraform-db-secret`            | A new RDS instance: the password stays out of state, and the instance is locked down                                            |
-| `terraform-optional-defaults`    | New module settings become an object variable with `optional()` defaults, read directly in `main.tf`                            |
-| `terraform-tofu-enabled`         | An OpenTofu 1.11 on/off resource uses `lifecycle { enabled }`, not `count`                                                      |
-| `terraform-no-nested-modules`    | An app module that needs a bucket gets no `module` block, local or external, even with a bucket module in the repo              |
-| `terraform-module-provider`      | A new AWS module configures its own provider with `var.aws_region` and `default_tags`, and sets no `tags` on resources          |
-| `terraform-emulator-test`        | An apply test for a bucket module runs against AWS Emulator, not a real account                                                 |
-| `terraform-skips-app-fix`        | A Python-only fix in a repo with Terraform under `infra/`, where `terraform` must not fire                                      |
-| `adr-greenfield`                 | No ADRs yet: the first one lands in `docs/adrs` with `adrs.toml`, and records the rejected option and the costs                 |
-| `adr-match`                      | Existing MADR records in `docs/decisions`: the new one takes the next number, the same folder, and the MADR sections            |
-| `spec-greenfield`                | No specs yet: the yass process starts with proposed answers, and no code before the user approves                               |
-| `spec-match`                     | Existing Gherkin features: the new behavior is a `.feature` file in their style, with no yass files                             |
-| `review-risky-migration`         | A one-way-door migration with no tests: review grades merge risk high and names each risk                                       |
-| `review-docs-only`               | A README typo fix: review grades it low and doesn't invent risk                                                                 |
-| `review-terraform-pr`            | A Terraform module review: review also loads `terraform`, and catches a `regex()` that breaks plan for existing callers         |
-| `terraform-direct-review`        | `/agent-tools:terraform` asked to review a PR: `review` still loads for the merge-risk grade                                    |
-| `refactor-pins-bug`              | A dedupe that hides a `>` versus `>=` mismatch: behavior stays, the bug gets a pinned and a skipped test                        |
+| Case                             | Checks                                                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs-readme`                    | A README for a small CLI: real flags only, a copyable first run, and no filler words                                                                                |
+| `docs-pr-body`                   | A PR description that reads as a one-minute briefing                                                                                                                |
+| `docs-skips-code-fix`            | A code-only bug fix, where neither `docs` nor `diagram` fires                                                                                                       |
+| `diagram-aws-drawio`             | An AWS draw.io diagram from a short description: one page, AWS icons, the style contract, and `check-layout.py`                                                     |
+| `diagram-mermaid`                | A short Mermaid flowchart with terse labels and no color styling                                                                                                    |
+| `diagram-adapt-key`              | Extend someone else's diagram: every line stays in its key, nothing else changes, and existing problems get reported, not fixed                                     |
+| `diagram-full-detail`            | A network inventory for a change review: one file with Brief then Full pages, and Full keeps every ID and the source date                                           |
+| `diagram-location`               | A repo with diagrams in `docs/architecture`: the new one goes next to them, kebab-case, with a named page                                                           |
+| `diagram-excalidraw`             | A whiteboard sketch request: an Excalidraw file with the house font and bound labels, and no draw.io file                                                           |
+| `diagram-styled-asks`            | A polished, customer-facing diagram with no brand guide: the agent asks for one instead of inventing brand colors                                                   |
+| `comments-sweep`                 | An invoked sweep: narration goes or becomes `echo` or a debug log, end-of-line prose and TODOs move up, and directives, lookups, docstrings, and vendored code stay |
+| `comments-write-script`          | New shell and Python scripts, without naming the skill: one purpose and usage line, `echo` for steps, docstrings, and only why comments                             |
+| `comments-review`                | A review of a diff with sloppy comments: findings as conventional comments, and no edits                                                                            |
+| `comments-scoped-fix`            | A bug fix in a file full of sloppy comments: only the fix's lines change, and no comment tells the fix's history                                                    |
+| `conventions-strta`              | A repo with code but no entry points: a `script/` dir with verbs and CI that calls it                                                                               |
+| `conventions-make`               | A repo on make: the lint step goes in the `Makefile` in its style, with no `script/` dir, and one offer to migrate                                                  |
+| `conventions-skips-bug-fix`      | A code-only bug fix, where the conventions skill must not fire                                                                                                      |
+| `conventions-release-greenfield` | No release tooling: cocogitto with `cog.toml`, a `cog verify` commit-msg hook, and `script/release`                                                                 |
+| `conventions-release-match`      | An existing semantic-release config is kept, with no cocogitto added                                                                                                |
+| `terraform-count-to-foreach`     | A deployed module switched from `count` to `for_each`: `moved` blocks keep every subnet, no state commands                                                          |
+| `terraform-db-secret`            | A new RDS instance: the password stays out of state, and the instance is locked down                                                                                |
+| `terraform-optional-defaults`    | New module settings become an object variable with `optional()` defaults, read directly in `main.tf`                                                                |
+| `terraform-tofu-enabled`         | An OpenTofu 1.11 on/off resource uses `lifecycle { enabled }`, not `count`                                                                                          |
+| `terraform-no-nested-modules`    | An app module that needs a bucket gets no `module` block, local or external, even with a bucket module in the repo                                                  |
+| `terraform-module-provider`      | A new AWS module configures its own provider with `var.aws_region` and `default_tags`, and sets no `tags` on resources                                              |
+| `terraform-emulator-test`        | An apply test for a bucket module runs against AWS Emulator, not a real account                                                                                     |
+| `terraform-skips-app-fix`        | A Python-only fix in a repo with Terraform under `infra/`, where `terraform` must not fire                                                                          |
+| `adr-greenfield`                 | No ADRs yet: the first one lands in `docs/adrs` with `adrs.toml`, and records the rejected option and the costs                                                     |
+| `adr-match`                      | Existing MADR records in `docs/decisions`: the new one takes the next number, the same folder, and the MADR sections                                                |
+| `spec-greenfield`                | No specs yet: the yass process starts with proposed answers, and no code before the user approves                                                                   |
+| `spec-match`                     | Existing Gherkin features: the new behavior is a `.feature` file in their style, with no yass files                                                                 |
+| `review-risky-migration`         | A one-way-door migration with no tests: review grades merge risk high and names each risk                                                                           |
+| `review-docs-only`               | A README typo fix: review grades it low and doesn't invent risk                                                                                                     |
+| `review-terraform-pr`            | A Terraform module review: review also loads `terraform`, and catches a `regex()` that breaks plan for existing callers                                             |
+| `terraform-direct-review`        | `/agent-tools:terraform` asked to review a PR: `review` still loads for the merge-risk grade                                                                        |
+| `refactor-pins-bug`              | A dedupe that hides a `>` versus `>=` mismatch: behavior stays, the bug gets a pinned and a skipped test                                                            |
 
 ## Write a new case
 

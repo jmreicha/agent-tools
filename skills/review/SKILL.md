@@ -22,7 +22,7 @@ Tell the author what could break and how risky the merge is, with evidence. Repo
 2. Run the `code-review` skill on the scope for correctness bugs.
 3. When the change touches a sensitive area (auth, permissions, payments, PII, secrets, data migrations, dependency bumps, infrastructure, or config), also run the `security-review` skill.
 4. Prove each finding with a run against the real code: a failing test, a repro command, or output that shows the wrong behavior. Keep proven findings. List the rest as unverified, with what would prove them, or drop them.
-5. Look for comments the change made untrue, in the diff and wherever it touches callers, docs, or config. Flag commented-out code the diff adds. Git history keeps the old version.
+5. Look for comments the change made untrue, in the diff and wherever it touches callers, docs, or config. Check the diff's comments against `agent-tools:comments`.
 
 Merge findings that share a root cause.
 
@@ -63,7 +63,7 @@ Grade in proportion. A docs or comment change is small, two-way, and needs no mo
 
 <Under each verdict that isn't the best, one short bullet per gap, with a link to the file and line.>
 
-**Findings:** <each proven finding with its command and output, then any unverified ones, labeled. Or "No proven findings.">
+**Findings:** <each proven finding as a conventional comment, `<label> (<blocking | non-blocking>): <subject>`, with its command and output, then any unverified ones, labeled. Or "No proven findings.">
 ```
 
 Put the first two lines in the PR description. They're the merge risk line in the PR outline in `agent-tools:docs`.
