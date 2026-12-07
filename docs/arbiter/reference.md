@@ -160,7 +160,7 @@ tool has run, so the call keeps its real result instead.
   are ignored. A bare `--` ends flags.
 - `$var` arguments are judged by every value they can take in the same command: from
   `name=value`, `export`/`local`/`declare`, `for name in …`, and, inside a function, `$1`-style
-  parameters from each call of a function defined in the command. A command becomes one copy per
+  parameters from each call of a function defined in the command, or from `set -- …` (an unquoted `$var` there splits on whitespace). A command becomes one copy per
   value, and a rule fires if it fires on any copy. If any variable can't be resolved (`$(…)`,
   `read`, outside environment, more than 32 combinations), the command keeps the literal `$var`.
   Variables in the command name and redirect targets aren't resolved. A rewrite edits the command

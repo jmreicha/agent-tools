@@ -127,7 +127,7 @@ export function parse(command: string, opts: { expand?: boolean } = {}): SubComm
   scope = newScope();
   try {
     const out = new Lexer(command, 0).list(false, []);
-    return opts.expand === false ? out : expand(out);
+    return opts.expand === false ? out : expand(out, command);
   } catch {
     return [
       {
@@ -168,7 +168,10 @@ class Lexer {
       const at: At[] = [];
       const x: Extras = { redirects: [], herestrings: [], outputs: [] };
       const fed = out.length;
+      // Substitutions lexed inside these words mustn't consume a pending `name() {`.
+      const pending = scope.pendingFn;
       this.words(words, at, out, wrappers, x);
+      scope.pendingFn = pending;
       FN_PARENS.lastIndex = this.i;
       // `name() {` defines a function; the name alone is not a command.
       if (words.length === 1 && /^[A-Za-z_][\w-]*$/.test(words[0]) && FN_PARENS.test(this.s)) {
@@ -474,11 +477,14 @@ const REF = /\$(?:\{([A-Za-z_]\w*|\d+)\}|([A-Za-z_]\w*|\d))/g;
 
 // Replace each sub-command whose `$var` words all resolve with one copy per value.
 // Flow-insensitive: a variable can take any value assigned anywhere in the command.
-function expand(subs: SubCommand[]): SubCommand[] {
+function expand(subs: SubCommand[], command: string): SubCommand[] {
   const calls: SubCommand[] = [];
+  // `set -- words` replaces $1, $2, ...; keep each one to read its words later.
+  const sets: SubCommand[] = [];
   for (const s of subs) {
     const inFn = scope.inFn.has(s);
     if (scope.fns.has(s.cmd)) calls.push(s);
+    if (s.cmd === "set" && s.words[0] === "--") sets.push(s);
     if (DECLARE.has(s.cmd))
       for (const a of s.args) {
         const m = /^([A-Za-z_]\w*)=(.*)$/s.exec(a);
@@ -498,13 +504,21 @@ function expand(subs: SubCommand[]): SubCommand[] {
     if (depth > 5) return null;
     if (/^\d+$/.test(ref)) {
       const n = Number(ref);
-      if (!inFn || n === 0 || !calls.length) return null;
+      if (n === 0 || (!(inFn && calls.length) && !sets.length)) return null;
       const out: string[] = [];
-      for (const c of calls) {
-        if (c.words.length < n) return null;
-        const v = text(c.words[n - 1], scope.inFn.has(c), depth + 1);
-        if (!v) return null;
-        out.push(...v);
+      if (inFn)
+        for (const c of calls) {
+          if (c.words.length < n) return null;
+          const v = text(c.words[n - 1], scope.inFn.has(c), depth + 1);
+          if (!v) return null;
+          out.push(...v);
+        }
+      for (const lists of sets.map((st) => setLists(st, depth))) {
+        if (!lists) return null;
+        for (const l of lists) {
+          if (l.length < n) return null;
+          out.push(l[n - 1]);
+        }
       }
       return out;
     }
@@ -533,6 +547,21 @@ function expand(subs: SubCommand[]): SubCommand[] {
       last = m.index! + m[0].length;
     }
     return [...new Set(out.map((o) => o + w.slice(last)))];
+  };
+
+  // Every positional list one `set --` can produce. Unquoted words split on whitespace, as the shell does.
+  const setLists = (st: SubCommand, depth: number): string[][] | null => {
+    if (!st.spans) return null;
+    let lists: string[][] = [[]];
+    for (let i = 1; i < st.words.length; i++) {
+      const vals = text(st.words[i], scope.inFn.has(st), depth + 1);
+      if (!vals) return null;
+      const quoted = /["']/.test(command.slice(...st.spans.words[i]));
+      const parts = vals.map((v) => (quoted ? [v] : v.split(/\s+/).filter(Boolean)));
+      lists = lists.flatMap((l) => parts.map((p) => [...l, ...p]));
+      if (lists.length > MAX_VARIANTS) return null;
+    }
+    return lists;
   };
 
   return subs.flatMap((s) => {

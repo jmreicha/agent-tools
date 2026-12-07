@@ -323,3 +323,27 @@ test("caps the number of variants", () => {
 test("expand: false keeps variables as written", () => {
   expect(parse("p=a; echo $p", { expand: false }).map((c) => c.args)).toEqual([["$p"]]);
 });
+
+test("resolves positional parameters from set --", () => {
+  const s =
+    'for u in "a/lytxread dir1" "b/lytxread dir2"; do set -- $u; aws-vault exec $1 -- aws s3 ls; done';
+  expect(argsOf(s, "aws-vault")).toEqual([
+    ["exec", "a/lytxread"],
+    ["exec", "b/lytxread"],
+  ]);
+  // Quoted, the value isn't split: $1 is the whole string.
+  expect(argsOf('u="a b"; set -- "$u"; echo $1', "echo")).toEqual([["a b"]]);
+  expect(argsOf("set -- x y; echo $2", "echo")).toEqual([["y"]]);
+  // Too few words in one value leaves $N unresolved.
+  expect(argsOf('for u in "a b" "c"; do set -- $u; echo $2; done', "echo")).toEqual([["$2"]]);
+  expect(argsOf("set -- $(ls); echo $1", "echo")).toEqual([["$1"]]);
+});
+
+test("a substitution at the start of a function body keeps it a function", () => {
+  const s =
+    "run(){ t=$(mktemp -d); (cd $2 && aws-vault exec $1 -- x); }; run a/lytxread d1; run b/lytxread d2";
+  expect(argsOf(s, "aws-vault")).toEqual([
+    ["exec", "a/lytxread"],
+    ["exec", "b/lytxread"],
+  ]);
+});

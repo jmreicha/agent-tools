@@ -42,7 +42,7 @@ pytest -q
 
 ## Maintenance scripts
 
-Scripts that keep the repo itself running, and aren't entry points for the product, also live in `script/`, named for what they do: `gen-docs.py`, `check-layout.py`. A script that carries logic gets a `test_<name>` companion beside it. Run the companion when you change the script.
+Scripts that keep the repo itself running, and aren't entry points for the product, also live in `script/`, named for what they do: `gen-docs.py`, `check-layout.py`. A script that carries logic gets a test. A Python script gets a `test_<name>` companion beside it. A shell script gets a bats test in `test/`, per [shell.md](shell.md). Run the test when you change the script.
 
 ## What calling them looks like
 

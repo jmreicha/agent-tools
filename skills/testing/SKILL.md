@@ -1,7 +1,7 @@
 ---
 name: testing
 description: Test first development that picks TDD or BDD for each change and runs a fast red, green, refactor loop. Use when adding a feature, fixing a bug or regression, changing behavior, refactoring, adding tests to untested code, or when the user mentions TDD, BDD, a failing test, a regression test, or Given-When-Then.
-version: 2.0.0
+version: 2.1.0
 tags: [testing, tdd, bdd]
 ---
 
@@ -16,7 +16,7 @@ Use TDD to design and verify internal behavior with fast feedback. Use BDD to de
 Before you write a test, find how this repo already tests:
 
 - The test command: `script/test` when the repo has one, else the command from the `Makefile`, `package.json`, CI config, or README.
-- The framework, the helpers, and where tests live.
+- The framework, the helpers, and where tests live. When the repo has none for the language, use the house default: bats for shell scripts, per `agent-tools:conventions`.
 - The closest existing test for the code you're changing. Copy its style.
 
 Run the smallest command that covers your test, not the whole suite.

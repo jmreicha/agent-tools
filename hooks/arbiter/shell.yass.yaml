@@ -51,6 +51,7 @@ RETURN:
   - MUST: "replace a sub-command whose words or `env` values hold `$name`, `${name}`, `$N`, or `${N}` with one copy per combination of values those variables can take, when every one resolves; copies keep the original's `raw`, `pipe`, `stage`, `redirects`, and `spans`"
   - MUST: "resolve a variable to every value given to it anywhere in the input: bare `name=value` commands, `NAME=value` args of `export`, `local`, `declare`, `typeset`, or `readonly`, and the words of `for name in …`"
   - MUST: "resolve `$N` inside a `name() {…}` or `function name {…}` body to the `N`th word of every call of a function defined in the input"
+  - MUST: "resolve `$N` after `set -- words` to the `N`th word of every list those words can produce, splitting each unquoted variable value on whitespace"
   - MUST: "keep a sub-command as written when any variable in it is unresolved: never assigned, assigned a value holding `$(…)`, backticks, or other `$` forms, bound by `read`, `getopts`, `mapfile`, `readarray`, `select`, or `printf -v`, assigned an array, a `for` without `in` or with `$` or glob words, `$N` outside a function body or with a call lacking that word, or more than 32 combinations"
   - MUST: "drop the sub-command for a `name()` function definition's name"
   - MUST-NOT: "resolve variables in `cmd` or `redirects`, or when called with `{ expand: false }`"

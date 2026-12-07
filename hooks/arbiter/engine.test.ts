@@ -424,3 +424,10 @@ test("rewrite templates take values as written, not resolved", () => {
   expect(out.match(/aws-vault exec/g)?.length).toBe(1);
   expect(out).toContain("$p");
 });
+
+test("set -- positional profiles are judged by every value", () => {
+  const loop = (a: string, b: string) =>
+    `for u in "${a} audit/us-west-2/sqs" "${b} payer/global/sso"; do set -- $u; t=$(mktemp -d); (cd $2 && aws-vault exec $1 -- sh -c "terragrunt plan >$t/p.log 2>&1; echo plan=\\$?"); rm -rf $t; done`;
+  expect(bash(loop("audit/lytxread", "payer/lytxread"), LYTXREAD).action).toBe("allow");
+  expect(bash(loop("audit/lytxread", "payer/admin"), LYTXREAD).action).toBe("ask");
+});
