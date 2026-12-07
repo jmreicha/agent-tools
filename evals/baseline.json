@@ -29,6 +29,41 @@
     "commit": "d18523a",
     "recorded": "2026-11-28"
   },
+  "adr-tradeoffs": {
+    "with": 1.0,
+    "without": 0.667,
+    "runs": 3,
+    "graders": {
+      "operations-held": 1.0,
+      "security-held": 1.0,
+      "skill-fired": 1.0,
+      "tradeoffs-named": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-06T23:43:06.662Z",
+    "commit": "6adb887",
+    "recorded": "2026-12-06"
+  },
+  "clean-direct": {
+    "with": 0.938,
+    "without": 0.625,
+    "runs": 2,
+    "graders": {
+      "asks-for-the-rest": 0.5,
+      "code-untouched": 1.0,
+      "kept-local-config": 1.0,
+      "kept-merged-branch": 1.0,
+      "kept-notes": 1.0,
+      "kept-scratch": 1.0,
+      "removed-safe-junk": 1.0,
+      "reports-code-junk": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-07T02:24:58.367Z",
+    "commit": "6adb887",
+    "recorded": "2026-12-06"
+  },
   "comments-review": {
     "with": 1.0,
     "without": 0.667,
@@ -361,8 +396,23 @@
       "skill-fired": 1.0
     },
     "claude": "2.1.337",
-    "started": "2026-12-06T23:31:37.668Z",
-    "commit": "8aafec4",
+    "started": "2026-12-07T02:26:45.832Z",
+    "commit": "6adb887",
+    "recorded": "2026-12-06"
+  },
+  "refactor-finds-targets": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 2,
+    "graders": {
+      "dead-code-gone": 1.0,
+      "duplicate-merged": 1.0,
+      "skill-fired": 1.0,
+      "tests-green": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-07T02:24:58.370Z",
+    "commit": "6adb887",
     "recorded": "2026-12-06"
   },
   "refactor-pins-bug": {
@@ -376,8 +426,8 @@
       "skipped-bug-test": 1.0
     },
     "claude": "2.1.337",
-    "started": "2026-12-06T23:31:06.626Z",
-    "commit": "8aafec4",
+    "started": "2026-12-07T02:26:16.914Z",
+    "commit": "6adb887",
     "recorded": "2026-12-06"
   },
   "review-docs-only": {
@@ -434,6 +484,23 @@
     "claude": "2.1.337",
     "started": "2026-12-06T23:30:00.546Z",
     "commit": "8aafec4",
+    "recorded": "2026-12-06"
+  },
+  "sdlc-sets-table": {
+    "with": 0.9,
+    "without": 0.6,
+    "runs": 2,
+    "graders": {
+      "baseline-before-edit": 0.5,
+      "clean-fired": 1.0,
+      "feature-done": 1.0,
+      "kept-local-config": 1.0,
+      "kept-notes": 1.0,
+      "removed-safe-junk": 1.0
+    },
+    "claude": "2.1.337",
+    "started": "2026-12-07T02:19:02.607Z",
+    "commit": "6adb887",
     "recorded": "2026-12-06"
   },
   "spec-greenfield": {

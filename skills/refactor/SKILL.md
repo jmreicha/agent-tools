@@ -13,6 +13,10 @@ The structure changes. The behavior doesn't. Every caller sees the same results,
 
 A refactor that adds a feature or fixes a bug is two changes. Do the refactor first, against today's behavior, and ship the feature or fix after it with `agent-tools:testing`.
 
+## Find the targets
+
+When the user names no code, or asks you to find duplication or dead code, follow [references/find.md](references/find.md) to list the targets. Refactor the confirmed ones.
+
 ## Pin the behavior
 
 Before you move anything, make sure tests catch a change in what the code does.

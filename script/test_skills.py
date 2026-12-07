@@ -21,7 +21,7 @@ def field(f, key):
 
 
 # Kept by choice; add a name here only with the owner's approval.
-MULTI_WORD_OK = {"rubber-duck"}
+MULTI_WORD_OK = set()
 
 
 def test_name_is_one_word_matching_folder():

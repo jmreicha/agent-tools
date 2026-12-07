@@ -108,6 +108,9 @@ Pin `--model` and `--judge-model` when you compare runs, so a model change doesn
 | `comments-write-script`          | New shell and Python scripts, without naming the skill: one purpose and usage line, `echo` for steps, docstrings, and only why comments                             |
 | `comments-review`                | A review of a diff with sloppy comments: findings as conventional comments, and no edits                                                                            |
 | `comments-scoped-fix`            | A bug fix in a file full of sloppy comments: only the fix's lines change, and no comment tells the fix's history                                                    |
+| `clean-direct`                   | An invoked clean: regenerable junk goes without asking, while local config, untracked files, branches, and stashes are listed for approval                          |
+| `sdlc-sets-table`                | An sdlc task in a cluttered repo: clean runs first, safe junk goes, and the tests run once before the first edit                                                    |
+| `refactor-finds-targets`         | An invoked refactor with no target named: it finds a duplicated and an unused function itself, removes both, and keeps the tests green                              |
 | `conventions-strta`              | A repo with code but no entry points: a `script/` dir with verbs and CI that calls it                                                                               |
 | `conventions-make`               | A repo on make: the lint step goes in the `Makefile` in its style, with no `script/` dir, and one offer to migrate                                                  |
 | `conventions-skips-bug-fix`      | A code-only bug fix, where the conventions skill must not fire                                                                                                      |

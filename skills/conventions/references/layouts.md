@@ -24,7 +24,7 @@ New code goes next to its nearest relative. Read the code that resembles what yo
 
 1. Next to its nearest relative, matching that file's style.
 2. The language idiom, when no relative exists.
-3. Nowhere else. When neither has an answer, the placement is a design decision: think it through with `agent-tools:rubber-duck`, and record the outcome with `agent-tools:adr` when it's hard to reverse.
+3. Nowhere else. When neither has an answer, the placement is a design decision: stress-test it with the `grilling` skill when it's installed, and record the outcome with `agent-tools:adr` when it's hard to reverse.
 
 A test mirrors its source path. If the source moves, the test moves with it, in the same change.
 

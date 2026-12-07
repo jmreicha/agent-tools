@@ -9,7 +9,7 @@ tags: [structure, scripts, cicd, mise]
 
 Where code lives and how the repo runs it: the canonical dirs, the `script/` shell scripts that run everything, the `docs/` tree, tool versions, the local gate, dependency updates, and the CI pipelines that call the scripts.
 
-Placement that follows convention is not a design decision. When something already has a home, put it there and move on. Think through a genuinely new shape with `agent-tools:rubber-duck`, and record a decision that is hard to reverse with `agent-tools:adr`.
+Placement that follows convention is not a design decision. When something already has a home, put it there and move on. Stress-test a genuinely new shape with the `grilling` skill when it's installed, and record a decision that is hard to reverse with `agent-tools:adr`.
 
 This skill owns placement, not content. Prose rules belong to `agent-tools:docs`, behavior contracts to `agent-tools:spec`, and test method to `agent-tools:testing`.
 
