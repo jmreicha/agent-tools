@@ -98,3 +98,7 @@ dotfiles
 [Cc]ommitlint
 azurerm
 [Oo]rchestrator('s)?
+opengrep
+Semgrep
+acli
+pluto
