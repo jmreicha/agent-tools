@@ -64,8 +64,8 @@ GROUPS = {
     "account": "grIcon=mxgraph.aws4.group_account;strokeColor=#CD2264;fillColor=none;fontColor=light-dark(#B81D58,#F06A9A);",
     "region": "grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;fontColor=light-dark(#0F6A9E,#5FB4E8);",
     "vpc": "grIcon=mxgraph.aws4.group_vpc;strokeColor=#8C4FFF;fillColor=none;fontColor=light-dark(#7A3EF0,#B394FF);",
-    "public": "grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#DCEBC6;fillOpacity=40;fontColor=light-dark(#1E6B10,#A6E06A);",
-    "private": "grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#C9E9EE;fillOpacity=40;fontColor=light-dark(#0B5A8A,#8ED3F5);",
+    "public": "grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#DCEBC6;fillOpacity=25;fontColor=light-dark(#1E6B10,#A6E06A);",
+    "private": "grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#C9E9EE;fillOpacity=25;fontColor=light-dark(#0B5A8A,#8ED3F5);",
     "security_group": "grIcon=mxgraph.aws4.group_security_group;strokeColor=light-dark(#CF6F63,#D9776B);fillColor=none;fontColor=light-dark(#A8443A,#F0958A);",  # AWS red, softened so severity chips own bright red
     "asg": "grIcon=mxgraph.aws4.group_auto_scaling_group;strokeColor=#ED7100;fillColor=none;fontColor=light-dark(#B35500,#FF9A3D);",
     "datacenter": "grIcon=mxgraph.aws4.group_corporate_data_center;strokeColor=#7D8998;fillColor=none;fontColor=light-dark(#5A6573,#AEB8C4);",
@@ -375,8 +375,9 @@ class Diagram:
         x, y, w, h = self.geo[id]
         return round((at - y) / h if axis == "y" else (at - x) / w, 4)
 
-    def edge(self, id, src, tgt, style="", label="", exit=(1, 0.5), entry=(0, 0.5), points=(), label_at=0):
-        """label_at moves the label along the edge: -1 = source end, 0 = middle, 1 = target end."""
+    def edge(self, id, src, tgt, style="", label="", exit=(1, 0.5), entry=(0, 0.5), points=(), label_at="auto"):
+        """label_at moves the label along the edge: -1 = source end, 0 = middle, 1 = target end.
+        "auto" centers it on the line's longest clear stretch when the page is written."""
         s = ARROW + style + (f"exitX={exit[0]};exitY={exit[1]};exitDx=0;exitDy=0;"
                              f"entryX={entry[0]};entryY={entry[1]};entryDx=0;entryDy=0;")
         pts = "".join(f'<mxPoint x="{a}" y="{b}"/>' for a, b in points)
@@ -400,8 +401,28 @@ class Diagram:
         for i, s in enumerate(sources):
             self.edge(f"{prefix}{i}", s, tgt, style, entry=(0, entry_y), points=[(trunk_x, self.center(s)[1]), (trunk_x, ty)])
 
+    def _place_labels(self):
+        """Resolve label_at="auto" now that every shape and border is known."""
+        if not any('x="auto"' in c for c in self.cells):
+            return self.cells
+        import importlib.util, os
+        spec = importlib.util.spec_from_file_location("check_layout", os.path.join(os.path.dirname(__file__), "check-layout.py"))
+        cl = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cl)
+        body = "".join(self.cells).replace('x="auto"', 'x="0"')
+        cells = {c.get("id"): c for c in ET.fromstring(f"<root>{body}</root>").iter("mxCell")}
+        geo = cl.geometry(cells)
+        paths = {i: cl.edge_path(c, geo) for i, c in cells.items()
+                 if c.get("edge") == "1" and geo.get(c.get("source")) and geo.get(c.get("target"))}
+        out = []
+        for cell in self.cells:
+            i = re.match(r'<mxCell id="([^"]+)"', cell).group(1)
+            at = cl.best_label_at(cells, geo, paths, i) if 'x="auto"' in cell and i in paths and cells[i].get("value") else 0
+            out.append(cell.replace('x="auto"', f'x="{at}"'))
+        return out
+
     def xml(self, w, h, name=None, page_id="p1"):
-        body = "\n".join(self.cells)
+        body = "\n".join(self._place_labels())
         name = escape(name or self.name, {'"': "&quot;"})
         return (f'<diagram name="{name}" id="{page_id}"><mxGraphModel grid="1" gridSize="10" page="1" '
                 f'pageWidth="{w}" pageHeight="{h}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>\n'

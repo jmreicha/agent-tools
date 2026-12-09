@@ -74,8 +74,8 @@ d.edge("ok", "a", "b", label="poll")
 d.vertex("out", "Out", aws_service("sqs", "#E7157B"), 1240, 420, 60, 60)
 d.vertex("c", "C", aws_service("sqs", "#E7157B"), 600, 420, 60, 60, "aws")
 d.edge("edge", "c", "out", label="sends", label_at=0.86)
-d.edge("l1", "bus", "a", label="first label", exit=(1, 0.25), entry=(0, 0.25))
-d.edge("l2", "bus", "a", label="second label", exit=(1, 0.3), entry=(0, 0.3))
+d.edge("l1", "bus", "a", label="first label", exit=(1, 0.25), entry=(0, 0.25), label_at=0)
+d.edge("l2", "bus", "a", label="second label", exit=(1, 0.3), entry=(0, 0.3), label_at=0)
 d.vertex("side", "a long side label", label_at(aws_service("sqs", "#E7157B"), "right"), 400, 600, 60, 60, "aws")
 d.vertex("far", "Far", aws_service("sqs", "#E7157B"), 800, 600, 60, 60, "aws")
 d.edge("thru", "side", "far")
@@ -83,7 +83,7 @@ found = problems(d)
 assert has(found, "thru: line crosses side's label"), found
 assert has(found, "up: line crosses bus's label"), found
 assert not has(found, "ok:"), found
-assert has(found, "edge: label sits on aws's border"), found
+assert not has(found, "sits on"), found  # a label may cover the borders its line crosses
 assert has(found, "l1: label overlaps l2's label") or has(found, "l2: label overlaps l1's label"), found
 
 # Every non-library icon sits on the standard tile, which embed-icons.py adds.
@@ -97,7 +97,7 @@ d.vertex("z1", "Z1", aws_service("sqs", "#E7157B"), 1000, 400, 60, 60)
 d.vertex("z2", "Z2", aws_service("sqs", "#E7157B"), 1200, 400, 60, 60)
 d.edge("zl", "z1", "z2", label="crossing", label_at=-0.25)
 found = problems(d)
-assert has(found, "zl: label sits on zone's border"), found
+assert not has(found, "zl: label sits on"), found
 assert has(found, "bare: icon has no tile"), found
 assert not has(found, "tiled:") and not has(found, "shot:"), found
 
@@ -308,4 +308,55 @@ d.card("fits", "F", ["x"], None, 300, 300, 200, 64, "aws")
 found = problems(d)
 assert has(found, "spill: spills past aws"), found
 assert not has(found, "fits: spills"), found
+# Edge labels sit in the middle of the clear stretch between the nearest shapes or borders, with room to spare.
+d = base()
+for i, (x, y) in enumerate([(300, 250), (800, 250), (300, 400), (400, 400), (300, 550), (800, 550), (300, 680)]):
+    d.vertex(f"n{i}", f"N{i}", aws_service("sqs", "#E7157B"), x, y, 60, 60, "aws")
+d.vertex("out2", "Out", aws_service("sqs", "#E7157B"), 1300, 680, 60, 60)
+d.edge("skew", "n0", "n1", label="poll", label_at=0.6)
+d.edge("tight", "n2", "n3", label="TCP 5432, 6379")
+d.edge("mid", "n4", "n5", label="poll")
+d.edge("grp", "n6", "out2", label="HTTPS 443", label_at=0)
+d.vertex("out3", "Out", aws_service("sqs", "#E7157B"), 1300, 300, 60, 60)
+d.vertex("n7", "N7", aws_service("sqs", "#E7157B"), 1000, 300, 60, 60, "aws")
+# Without label_at, the library centers the label on the longest clear stretch.
+d.edge("auto", "n7", "out3", label="HTTPS 443")
+found = problems(d)
+assert has(found, "skew: label is"), found
+assert has(found, "tight: label needs"), found
+assert not has(found, "mid: label"), found
+assert not has(found, "grp: label"), found  # middle of the whole line, over the group border
+assert not has(found, "auto: label"), found
+
+# Room means about 20px of clear line on each side, and another line's bend is a stretch's end too.
+d = base()
+d.vertex("p", "P", aws_service("sqs", "#E7157B"), 300, 250, 60, 60, "aws")
+d.vertex("q", "Q", aws_service("sqs", "#E7157B"), 440, 250, 60, 60, "aws")
+d.edge("snug", "p", "q", label="HTTPS 443")
+d.vertex("src", "S", aws_service("sqs", "#E7157B"), 300, 500, 60, 60, "aws")
+d.vertex("t1", "T1", aws_service("sqs", "#E7157B"), 570, 650, 60, 60, "aws")
+d.vertex("t2", "T2", aws_service("sqs", "#E7157B"), 1000, 650, 60, 60, "aws")
+d.edge("near", "src", "t1", label="TCP 5432", exit=(1, 0.5), entry=(0.5, 0), points=[(600, 530)])
+# Centered on the whole lane, but near's bend at x=600 cuts it short.
+d.edge("far", "src", "t2", label="TCP 6379", exit=(1, 0.5), entry=(0.5, 0), points=[(1030, 530)], label_at=-0.152)
+found = problems(d)
+assert has(found, "snug: label needs"), found
+assert has(found, "far: label is"), found
+
+# Lines from one port that turn the same way and keep going together share one trunk.
+d = base()
+d.vertex("hub", "Hub", aws_service("sqs", "#E7157B"), 300, 300, 60, 60, "aws")
+d.vertex("da", "DA", aws_service("sqs", "#E7157B"), 700, 300, 60, 60, "aws")
+d.vertex("db", "DB", aws_service("sqs", "#E7157B"), 1000, 300, 60, 60, "aws")
+d.edge("ta", "hub", "da", exit=(1, 0.5), entry=(0.5, 1), points=[(420, 330), (420, 420), (730, 420)])
+d.edge("tb", "hub", "db", exit=(1, 0.5), entry=(0.5, 1), points=[(400, 330), (400, 460), (1030, 460)])
+found = problems(d)
+assert has(found, "share one trunk"), found
+d = base()
+d.vertex("hub", "Hub", aws_service("sqs", "#E7157B"), 300, 300, 60, 60, "aws")
+d.vertex("da", "DA", aws_service("sqs", "#E7157B"), 700, 300, 60, 60, "aws")
+d.vertex("db", "DB", aws_service("sqs", "#E7157B"), 1000, 300, 60, 60, "aws")
+d.edge("ta", "hub", "da", exit=(1, 0.5), entry=(0.5, 1), points=[(420, 330), (420, 420), (730, 420)])
+d.edge("tb", "hub", "db", exit=(1, 0.5), entry=(0.5, 1), points=[(420, 330), (420, 460), (1030, 460)])
+assert not has(problems(d), "share one trunk"), problems(d)
 print("ok")

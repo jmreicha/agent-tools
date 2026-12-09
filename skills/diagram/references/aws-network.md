@@ -13,8 +13,8 @@ This follows the AWS architecture icon guidelines (the look of AWS blog diagrams
   | Account                                 | `grIcon=mxgraph.aws4.group_account;strokeColor=#CD2264;fillColor=none;fontColor=light-dark(#B81D58,#F06A9A);`                                                            |
   | Region                                  | `grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;fontColor=light-dark(#0F6A9E,#5FB4E8);`                                                             |
   | VPC                                     | `grIcon=mxgraph.aws4.group_vpc;strokeColor=#8C4FFF;fillColor=none;fontColor=light-dark(#7A3EF0,#B394FF);`                                                                |
-  | Public subnet                           | `grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#DCEBC6;fillOpacity=40;fontColor=light-dark(#1E6B10,#A6E06A);`                        |
-  | Private subnet                          | `grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#C9E9EE;fillOpacity=40;fontColor=light-dark(#0B5A8A,#8ED3F5);`                        |
+  | Public subnet                           | `grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#DCEBC6;fillOpacity=25;fontColor=light-dark(#1E6B10,#A6E06A);`                        |
+  | Private subnet                          | `grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#C9E9EE;fillOpacity=25;fontColor=light-dark(#0B5A8A,#8ED3F5);`                        |
   | AZ (no icon, plain style, not the base) | `fillColor=none;strokeColor=#147EBA;verticalAlign=top;align=left;spacingLeft=10;fontColor=light-dark(#0F6A9E,#5FB4E8);whiteSpace=wrap;html=1;container=1;collapsible=0;` |
 
 - Put CIDRs in group labels, in parentheses: `VPC prod (10.0.0.0/16)`.
@@ -40,12 +40,17 @@ This follows the AWS architecture icon guidelines (the look of AWS blog diagrams
     5. Data and secrets column, headed `Data and secrets`, each store on the row of the role that reaches it (edge labeled with the actions).
        Then the role detail cards below the columns, inside the account. Draw every workload in scope that holds a role, not just the main service, and leave stores nothing in scope reaches off the page (note them instead).
   - Red means risk only. Mark potential issues with a severity chip on the affected node (`Diagram.severity("H", 1, target)`), numbered to a `Potential issues` note (not "findings", which reads as confirmed, and no author tag like "my assessment") on the right, most severe first.
-  - Mark crown jewels (the sensitive data stores the user names) with `Diagram.crown(target)`.
+  - When a security platform is connected (SKILL.md, "Ask the platforms that already know"), its issues and toxic combinations feed the chips. Map its severity onto `C`/`H`/`M`/`L`, end each of its entries in the note with its source and ID (`(Wiz <issue id>)`), and draw each of its attack paths as a row. Issues you inferred yourself still go in, without a source tag.
+  - Mark crown jewels (the sensitive data stores the user names) with `Diagram.crown(target)`. A platform's data classification (Wiz sensitive data findings) can name them when the user doesn't.
   - Add a key for the trust line, each severity level in use, and the crown.
 - Security draws the IGW in the VPC's left margin: every internet path crosses it, then fans out to the public targets. Mark the zones and that VPC with `Diagram.fixed`, since the column order and the gateway margin are deliberate.
 - A potential issue on something Security doesn't draw (a subnet, a route table) puts its chip on the nearest drawn parent: its account, VPC, or group.
 - Lines to a gateway point at the gateway, wherever the layout puts it (the IGW in the left margin). Lines out to vendors and other accounts go right.
-- Only the Security page carries potential issues: severity chips, crowns, and the `Potential issues` note. Network and Full don't, so risk is read in one place.
+- Only the Security page carries potential issues: severity chips, crowns, and the `Potential issues` note. Brief, Network, and Full don't, not even as a line in a summary note, so risk is read in one place.
+- **Kubernetes:** a cluster without AWS detail still gets both pages.
+  - Network shows Ingress or Gateway, then Service (port to `targetPort`), then workload, with each NetworkPolicy as a labeled boundary or a note on the edges it allows.
+  - Security shows each workload, then its ServiceAccount, then the Role or ClusterRole (via its binding), then the Secrets and resources it can reach, plus the IRSA or Pod Identity role when there is one.
+  - Use the K8s icons (`k8s("sa")`, `k8s("role")`, `k8s("secret")`, `k8s("netpol")`).
 - Network pages always get a `Line types` key, even with fewer than 3 symbols. Lines only: SG boxes are labeled, so they need no key row.
 - Traffic lines on Brief, Node, Network, and Full use the line palette (palette.md, with `INGRESS`, `EGRESS`, `ENDPOINT`, `PEER`, `APP` in drawio_lib). Security lines stay default, so red risk chips stand out.
 - **Trace every path to the end, PrivateLink included.** For each outbound destination (AWS service, vendor, SaaS), check whether it goes out the IGW, through NAT, or through an endpoint:
@@ -72,7 +77,7 @@ This follows the AWS architecture icon guidelines (the look of AWS blog diagrams
   Line colors come from [palette.md](palette.md), which never reuses a group color. Map the source's hues onto the nearest one.
 - **Redundancy:** place pairs side by side, with the role in the label (`Primary` / `Standby`). Color alone doesn't show the role.
 - **BGP:** the ASN goes in the node label (`AS64512`). Draw the session as a labeled dashed edge.
-- **Detail:** network diagrams get a Brief page and a Full page (see SKILL.md). The Full page keeps resource IDs, route tables, subnet lists (AZ, CIDR, name), listeners, and SG rules under the resource they belong to (`SG: 0.0.0.0/0 TCP 443`).
+- **Detail:** network diagrams get a Brief page and a Full page, plus Network and Security when they're AWS or Kubernetes (see SKILL.md). The Full page keeps resource IDs, route tables, subnet lists (AZ, CIDR, name), listeners, and SG rules under the resource they belong to (`SG: 0.0.0.0/0 TCP 443`).
 - **Repeats:** on Full, list them one per line. On Brief, collapse them to a count (`VPC ×53`).
 - **Size:** one diagram per site or layer. If links cross, split the diagram.
 - **Placeholders:** examples use RFC 1918 / RFC 5737 addresses and private ASNs only.

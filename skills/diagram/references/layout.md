@@ -24,7 +24,7 @@ Its docstring has a usage example, and `python3 drawio_lib.py` runs its self che
 
 ## Ports and straight lines
 
-- Edge labels sit at the middle of the edge. On a long route, move them off borders and trunks with `label_at` (-1 to 1), or use free text placed by hand.
+- Edge labels sit in the middle of the line, between the two shapes it joins, even when that lands on a group border it crosses: the label's background covers the border. On a line that bends, use its longest stretch, and on a shared trunk, the stretch past the split. `Diagram.edge` does this by default (`label_at="auto"`), so leave `label_at` unset. Pass a number (-1 to 1) only to pick a different stretch. When check-layout says a label needs more clear line, widen that gap or grow the page (move the icon away from the border, add space between VPCs, add a lane under the boxes). Don't shrink or squeeze the label.
 - Compute ports from geometry. Don't guess: `entry=(0, d.port(target, "y", source_center_y))`.
 - Line up a source's center with its target's center whenever a straight line is possible.
 - Stack right-hand destinations top to bottom in the same order as their source exits (Internet outbound, then endpoints, then peers), so the lines never cross.
@@ -40,6 +40,7 @@ When 3 or more edges go from one source to a column of targets:
 - A fan-out label with no room: widen the gap first. If it's still crowded, put the port in the target's label (`ALB · HTTPS 443`) and leave the branch unlabeled.
 - Use `d.fanout(prefix, src, targets, trunk_x)`. Put `trunk_x` 50px before the targets. Keep it off container borders and out from under labels.
 - One trunk branching cleanly is the exception to "never merge edges". Skip zip ties (`shape=tie`).
+- Any lines that leave one port and head the same way share that trunk, even just 2, and split only where each turns off to its target. Two bends side by side read as clutter.
 
 ## Fan-in
 

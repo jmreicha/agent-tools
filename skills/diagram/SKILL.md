@@ -27,6 +27,9 @@ The look stays close to draw.io defaults. Color is for vendor icons and the occa
 
 - **Accurate.** Put each thing where it actually lives. Use a vendor icon only for the real product, and a plain box for a generic concept. Trace every edge that crosses a boundary to its real hops (DNS, then CDN, load balancer, NAT, IGW, or private endpoint, then service) before you draw it, including PrivateLink: a vendor hostname (`collector.newrelic.com`) can resolve to an endpoint inside the VPC instead of the internet. An edge drawn inside one VPC says the traffic stays private.
 
+- **Ask the platforms that already know.** When a security or inventory platform is connected (the Wiz MCP, or another CNAPP, CSPM, or CMDB tool), query it for every resource in scope before you draw. Pull its graph relationships (what connects to what, who can assume which role), its exposure and attack paths, and its open issues with their severity. Check the edges you drew from code or the CLI against it. Name it in the subtitle's sources (`Source: repo, AWS CLI, Wiz, 2026-12-09`). When it disagrees with the CLI or the repo, tell the user instead of quietly picking one. When nothing is connected, say which checks it would have added.
+  - In Wiz, issue search matches issue names, not resource names, and grouping issues by namespace returns unlabeled groups. Find a resource's findings with `graph_search` in free text (`RDS cluster <name> with its open configuration findings`), and an issue's blast radius with `get_issue_security_graph`.
+
 - **Specific names.** Label every account, resource, and service with its real name (`InternalServices-Stg (320343233951)`, `claude-gateway-prod-reports`), not a placeholder named after what it holds or does (`Claude Gateway account`). If the source gives only an ID, look the name up (`~/.aws/config`, `organizations describe-account`, tags, the repo). If you can't find it, use the ID alone.
 
 - **Labels read `Name (details)`.** Group and boundary labels put IDs, CIDRs, routes, and qualifiers in parentheses after the name, comma-separated, like accounts: `VPC prod (vpc-0c8f…, 10.94.0.0/16)`, `EKS prod-us-blue (v1.34, private endpoint)`, `Internet (untrusted)`. A cluster's version and endpoint access are worth looking up (`eks describe-cluster`). No `·` separators. check-layout.py flags the rest.
@@ -81,7 +84,11 @@ Pick the level by what the reader does with the diagram:
 
 If someone would copy an ID, CIDR, IP, or rule from it, it needs Full. If it goes up on a screen in a meeting, it needs Brief.
 
-- **Network and infrastructure diagrams** (cloud resources, networks, and clusters: things with IDs someone operates, not process flows or GitOps pipelines): one file with two pages, `Brief` first, then `Full`. Use the same names, icons, and positions on both. Docs embed Brief and link to Full. When the source has no more detail than Brief shows (no IDs, CIDRs, ports, or accounts), make one page named after the title, and say which facts a Full page needs.
+- **AWS and Kubernetes diagrams** (cloud resources and clusters: things someone operates, not process flows or GitOps pipelines): one file with `Brief`, `Network`, and `Security` every time, even from a short description, then `Full` when the source has the detail for it. Network and Security are concern pages ([references/aws-network.md](references/aws-network.md)). Use the same names, icons, and positions on every page. Docs embed Brief and link to the rest.
+  - Look up what the concern pages need before drawing: security groups, route tables, endpoints, NetworkPolicies, roles, and policies, from the CLI or a connected platform.
+  - A sparse source never drops Network or Security. Draw them from what's known (tiers, what calls what, who assumes which role) and say which facts each is missing.
+  - Full is the only page a sparse source drops. When the source has no more detail than Brief shows (no IDs, CIDRs, ports, or accounts), leave out Full and say which facts it needs.
+- **Other network diagrams** (on-premises, WAN, data center): `Brief` then `Full`, with the same rule for leaving out Full.
 - **Everything else:** Brief only, unless the request says detailed, full, inventory, or as-built.
 - **Purpose unclear:** ask once: "Is this for explaining or for operating?"
 - **Brief:** shortened IDs, collapsed repeats, terse labels.
@@ -94,13 +101,15 @@ If someone would copy an ID, CIDR, IP, or rule from it, it needs Full. If it goe
 
 ## Tool and location
 
-- **draw.io** is the default. **Excalidraw** only when the user says excalidraw, sketch, whiteboard, or brainstorm. **Mermaid** inline is for simple flowcharts or sequences in repo markdown (about 8 nodes or fewer, no icons). For either of those, see [references/excalidraw-mermaid.md](references/excalidraw-mermaid.md).
+- **In a repo, look for existing diagrams first**, before picking a tool, even for a quick answer in chat: `git ls-files '*.drawio' '*.excalidraw' '*.mmd'`, plus any `architecture`, `design`, or `diagrams` folder. When it finds some, draw a file in their tool and folder, not a chat reply, so the new one sits with its neighbors.
+
+- **draw.io** is the default. **Excalidraw** only when the user says excalidraw, sketch, whiteboard, or brainstorm. **Mermaid** only when the user asks for it, or for a simple flowchart or sequence (about 8 nodes or fewer, no icons) when that check finds no diagrams to match. For either of those, see [references/excalidraw-mermaid.md](references/excalidraw-mermaid.md).
 
 - **Location:**
   - a diagram about the current repo goes next to its existing architecture docs or diagrams. Find them first: `git ls-files '*.drawio' '*.excalidraw' '*.mmd'`, plus any `architecture`, `design`, or `diagrams` folder. If none exist, create `docs/diagrams/<name>.drawio`.
   - anything else goes in `~/Documents/<name>.drawio`
 
-  Use kebab-case names and uncompressed XML: one page per file, two for Brief + Full, or concern pages plus a last `Full` page when split (see Feng shui). Name a single page after the title, which `Diagram.title` does for you. Leave no page named `Page-1`.
+  Use kebab-case names and uncompressed XML: one page per file, two for Brief + Full, or Brief, the concern pages, and a last `Full` page (AWS and Kubernetes diagrams, or a split from Feng shui). Name a single page after the title, which `Diagram.title` does for you. Leave no page named `Page-1`.
 
 ## Style
 
@@ -119,7 +128,7 @@ Build diagrams with `python3` and `<this skill dir>/scripts/drawio_lib.py`, whic
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | includes any product, service, or brand (icons and logos)                                 | [references/icons.md](references/icons.md)             |
 | needs step numbers, a `How it works` note for not obvious pieces, or emphasis on one path | [references/callouts.md](references/callouts.md)       |
-| is AWS, or a network or topology diagram                                                  | [references/aws-network.md](references/aws-network.md) |
+| is AWS, Kubernetes, or a network or topology diagram                                      | [references/aws-network.md](references/aws-network.md) |
 | colors any group, boundary, or line                                                       | [references/palette.md](references/palette.md)         |
 | is draw.io and you hand-write a style, or a render or check finding needs the exact rule  | [references/style.md](references/style.md)             |
 | goes into a doc, or a doc might need one                                                  | [references/docs.md](references/docs.md)               |

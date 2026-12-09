@@ -107,6 +107,17 @@ def full_union(pages):
     return out
 
 
+def edge_path(c, geo):
+    """Points an edge's line runs through: source port, waypoints, target port."""
+    st = style(c.get("style"))
+    pts = [port(geo[c.get("source")], float(st.get("exitX", 0.5)), float(st.get("exitY", 0.5)))]
+    g = c.find("mxGeometry")
+    arr = g.find("Array") if g is not None else None
+    if arr is not None:
+        pts += [(float(p.get("x", 0)), float(p.get("y", 0))) for p in arr.iter("mxPoint")]
+    return pts + [port(geo[c.get("target")], float(st.get("entryX", 0.5)), float(st.get("entryY", 0.5)))]
+
+
 def check_page(page):
     cells = {c.get("id"): c for c in page.iter("mxCell")}
     geo = geometry(cells)
@@ -128,13 +139,7 @@ def check_page(page):
         for end, fx, fy in (("source", ex, ey), ("target", nx, ny)):
             if style(cells[c.get(end)].get("style")).get("shape") == "cloud" and (fx, fy) not in CLOUD_PORTS:
                 problems.append(f"{name}: {end} cloud port ({fx:g},{fy:g}) is not a side midpoint")
-        pts = [port(src, ex, ey)]
-        g = c.find("mxGeometry")
-        arr = g.find("Array") if g is not None else None
-        if arr is not None:
-            pts += [(float(p.get("x", 0)), float(p.get("y", 0))) for p in arr.iter("mxPoint")]
-        pts.append(port(tgt, nx, ny))
-        paths[c.get("id")] = pts
+        pts = paths[c.get("id")] = edge_path(c, geo)
         # Every segment should be exactly straight; a small offset renders as a jog.
         # End segments only count the offset across the port's direction.
         last = len(pts) - 2
@@ -579,9 +584,18 @@ def along(pts, frac):
     return pts[-1]
 
 
+def group_boxes(cells, geo):
+    def is_group(i, b):
+        st = style(cells[i].get("style"))
+        # Older diagrams draw a boundary as a large empty box instead of a container.
+        plain = st.get("fillColor") == "none" and not cells[i].get("value") and min(b[2], b[3]) >= 150
+        return st.get("container") == "1" or plain or any(c.get("parent") == i for c in cells.values())
+    return {i: b for i, b in geo.items() if b and is_group(i, b)}
+
+
 def crossings(cells, geo, paths):
     """Defects a render shows but the XML hides: a line through a label, an edge label
-    on a group border, and two edge labels on top of each other."""
+    off the middle of its line, and two edge labels on top of each other."""
     out, texts, edge_labels = [], labels(cells, geo), {}
     for eid, pts in paths.items():
         for tid, box in texts.items():
@@ -594,18 +608,8 @@ def crossings(cells, geo, paths):
             size = float(style(cells[eid].get("style")).get("fontSize", 11))
             t = text_box(val, size, cx=cx)
             edge_labels[eid] = (t[0], cy - t[3] / 2, t[2], t[3])
-    def is_group(i, b):
-        st = style(cells[i].get("style"))
-        # Older diagrams draw a boundary as a large empty box instead of a container.
-        plain = st.get("fillColor") == "none" and not cells[i].get("value") and min(b[2], b[3]) >= 150
-        return st.get("container") == "1" or plain or any(c.get("parent") == i for c in cells.values())
-    groups = {i: b for i, b in geo.items() if b and is_group(i, b)}
-    for eid, (x, y, w, h) in edge_labels.items():
-        for gid, (gx, gy, gw, gh) in groups.items():
-            sides = [((gx, gy), (gx, gy + gh)), ((gx + gw, gy), (gx + gw, gy + gh)),
-                     ((gx, gy), (gx + gw, gy)), ((gx, gy + gh), (gx + gw, gy + gh))]
-            if any(hits(s, (x, y, w, h)) for s in sides):
-                out.append(f"{eid}: label sits on {gid}'s border; move it with label_at")
+    groups = group_boxes(cells, geo)
+    out += label_spans(cells, geo, paths, edge_labels, groups, texts) + trunks(cells, paths)
     ids = sorted(edge_labels)
     for n, a in enumerate(ids):
         for b in ids[n + 1:]:
@@ -615,6 +619,94 @@ def crossings(cells, geo, paths):
                 out.append(f"{a}: label overlaps {b}'s label")
     return out
 
+
+def clear_spans(cells, geo, paths, eid, seg, groups=None, texts=None):
+    """Clear stretches (lo, hi) along a straight segment of eid, between the nearest
+    shapes, icon labels, or other lines that meet it. Group borders don't count: the
+    label's background covers them, and readers look for it midway between the shapes."""
+    groups = group_boxes(cells, geo) if groups is None else groups
+    texts = labels(cells, geo) if texts is None else texts
+    (a0, b0) = seg
+    k = 0 if a0[1] == b0[1] else 1
+    cross = a0[1 - k]
+    lo, hi = sorted((a0[k], b0[k]))
+    blocks = []
+    shapes = [b for i, b in geo.items() if b and i not in groups and cells[i].get("edge") != "1"]
+    for b in shapes + list(texts.values()):
+        if b[1 - k] < cross < b[1 - k] + b[3 - k]:
+            blocks.append((b[k], b[k] + b[2 + k]))
+    # A line that turns off this one, or crosses it, ends the stretch where it meets it.
+    for other, opts in paths.items():
+        for a, b in zip(opts, opts[1:]) if other != eid else []:
+            if a[k] == b[k] and lo < a[k] < hi and min(a[1 - k], b[1 - k]) <= cross <= max(a[1 - k], b[1 - k]):
+                blocks.append((a[k], a[k]))
+    cuts = sorted([(lo, lo), (hi, hi)] + [(max(a, lo), min(z, hi)) for a, z in blocks if z >= lo and a <= hi])
+    spans, edge = [], lo
+    for a, z in cuts:
+        if a > edge:
+            spans.append((edge, a))
+        edge = max(edge, z)
+    return k, spans
+
+
+def label_spans(cells, geo, paths, edge_labels, groups, texts):
+    """An edge label reads cleanly only in the middle of the clear stretch of line
+    between the shapes it joins (or another line's bend), with room to spare."""
+    out, pad = [], 20
+    for eid, (x, y, w, h) in edge_labels.items():
+        cx, cy = x + w / 2, y + h / 2
+        pts = paths[eid]
+        seg = next(((a, b) for a, b in zip(pts, pts[1:])
+                    if min(a[0], b[0]) - 1 <= cx <= max(a[0], b[0]) + 1
+                    and min(a[1], b[1]) - 1 <= cy <= max(a[1], b[1]) + 1), None)
+        if not seg or (seg[0][0] != seg[1][0] and seg[0][1] != seg[1][1]) or seg[0] == seg[1]:
+            continue
+        k, spans = clear_spans(cells, geo, paths, eid, seg, groups, texts)
+        c, size = (cx, w) if k == 0 else (cy, h)
+        span = next(((a, z) for a, z in spans if a <= c <= z), None)
+        if not span:
+            continue
+        width, off = span[1] - span[0], abs(c - (span[0] + span[1]) / 2)
+        if width < size + 2 * pad:
+            out.append(f"{eid}: label needs {size + 2 * pad:.0f}px of clear line but has {width:.0f}px; widen the gap")
+        elif off > max(12, 0.05 * width):
+            out.append(f"{eid}: label is {off:.0f}px off the middle of its clear stretch; center it with label_at")
+    return out
+
+
+def trunks(cells, paths):
+    """Lines leaving one port that turn the same way and keep going side by side read
+    as clutter; they should share one trunk and split where each turns off."""
+    out, ids = [], sorted(i for i in paths if len(paths[i]) >= 4)
+    for n, a in enumerate(ids):
+        for b in ids[n + 1:]:
+            pa, pb = paths[a], paths[b]
+            if cells[a].get("source") != cells[b].get("source") or pa[0] != pb[0]:
+                continue
+            # Same first direction, then the same turn: both run on past the bend in parallel.
+            da = [(u[0] != v[0], (v[0] - u[0]) + (v[1] - u[1]) > 0) for u, v in zip(pa[:3], pa[1:4])]
+            db = [(u[0] != v[0], (v[0] - u[0]) + (v[1] - u[1]) > 0) for u, v in zip(pb[:3], pb[1:4])]
+            if da[:2] == db[:2] and pa[1] != pb[1]:
+                out.append(f"{b}: leaves {cells[b].get('source')} with {a} but turns at a different point; share one trunk")
+    return out
+
+
+def best_label_at(cells, geo, paths, eid):
+    """label_at that centers eid's label on the longest clear stretch of its line."""
+    pts = paths[eid]
+    total = sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+    best, run = None, 0
+    groups, texts = group_boxes(cells, geo), labels(cells, geo)
+    for a, b in zip(pts, pts[1:]):
+        ln = abs(b[0] - a[0]) + abs(b[1] - a[1])
+        if ln and (a[0] == b[0] or a[1] == b[1]):
+            k, spans = clear_spans(cells, geo, paths, eid, (a, b), groups, texts)
+            for lo, hi in spans:
+                mid = run + abs((lo + hi) / 2 - a[k])
+                if best is None or hi - lo > best[0]:
+                    best = (hi - lo, mid)
+        run += ln
+    return 0 if not best or not total else round(2 * best[1] / total - 1, 4)
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

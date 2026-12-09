@@ -45,7 +45,7 @@ The exact styles behind the skill's look. `drawio_lib.py` applies most of them f
 
 - Use a 10px grid, ~100px gaps between columns, and ~60px between rows. Sibling groups of the same kind (regions, subnets, boundaries) use the same inside padding on every side. `check-layout.py` flags any that differ.
 - Center groups inside their parent, with equal left and right margins. A gateway (IGW, NAT) sits inside a margin, not in place of one. `check-layout.py` flags off center groups. When the order is deliberate (Security's trust zones, a gateway widening one margin), mark the parent with `Diagram.fixed(id, ...)`, which skips its centering and sibling padding checks.
-- It's fine for a diagram to spill past the page or into new grid sections. Don't cram to fit. When a label has no room (it lands on a border, or a line runs through it), widen the gap: move columns apart or widen the group. Don't shrink, abbreviate, or drop the label to make it fit. Text is 12pt, or 24pt on every element for presentation diagrams.
+- It's fine for a diagram to spill past the page or into new grid sections. Don't cram to fit. When a label has no room (it's squeezed between shapes, or a line runs through it), widen the gap: move columns apart or widen the group. Don't shrink, abbreviate, or drop the label to make it fit. Text is 12pt, or 24pt on every element for presentation diagrams.
 - Children of a container use `parent="<container id>"` and coordinates relative to it. Never change cells `0` and `1`.
 - **Dark mode:** draw.io flips default colors. The desktop app keeps explicit colors, but `--theme dark` in the CLI flips them too, so give any color that matters a `light-dark(light,dark)` pair.
   - Never set `background` on `mxGraphModel`.
