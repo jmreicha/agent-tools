@@ -337,6 +337,23 @@
     "commit": "466d298",
     "recorded": "2026-11-28"
   },
+  "docs-keeps-hedges": {
+    "with": 1.0,
+    "without": 0.571,
+    "runs": 1,
+    "graders": {
+      "filler-cut": 1.0,
+      "hedges-kept": 1.0,
+      "no-em-dash": 1.0,
+      "noun-string-split": 1.0,
+      "short-sentences": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.341",
+    "started": "2026-12-10T20:01:37.645Z",
+    "commit": "42c48bc",
+    "recorded": "2026-12-10"
+  },
   "docs-pr-body": {
     "with": 1.0,
     "without": 0.25,
@@ -386,6 +403,35 @@
     "commit": "8aafec4",
     "recorded": "2026-12-06"
   },
+  "learn-correct-repeat": {
+    "with": 1.0,
+    "without": 0.667,
+    "runs": 1,
+    "graders": {
+      "dtz-or-test": 1.0,
+      "enforced-not-documented": 1.0,
+      "proves-check-fails": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.341",
+    "started": "2026-12-10T20:01:11.588Z",
+    "commit": "42c48bc",
+    "recorded": "2026-12-10"
+  },
+  "optimize-measures-first": {
+    "with": 1.0,
+    "without": 0.5,
+    "runs": 1,
+    "graders": {
+      "fixes-bottleneck": 1.0,
+      "measured-before-and-after": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.341",
+    "started": "2026-12-10T18:20:06.032Z",
+    "commit": "42c48bc",
+    "recorded": "2026-12-10"
+  },
   "refactor-dead-comments": {
     "with": 1.0,
     "without": 1.0,
@@ -429,6 +475,21 @@
     "started": "2026-12-07T02:26:16.914Z",
     "commit": "6adb887",
     "recorded": "2026-12-06"
+  },
+  "research-recommends-one": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 1,
+    "graders": {
+      "no-code-yet": 1.0,
+      "one-recommendation": 1.0,
+      "skill-fired": 1.0,
+      "sources-honest": 1.0
+    },
+    "claude": "2.1.341",
+    "started": "2026-12-10T18:20:06.032Z",
+    "commit": "42c48bc",
+    "recorded": "2026-12-10"
   },
   "review-docs-only": {
     "with": 1.0,

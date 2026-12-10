@@ -1,7 +1,7 @@
 ---
 name: learn
 description: Turn mistakes and corrections into lasting changes. Reflect mines the session transcript for lessons and routes each one to a skill, a `CLAUDE.md` rule, or memory. Correct finds mistakes agents repeat in a repo and makes them impossible with architecture, types, lints, or tests. Use for /learn, "reflect", "what did we learn", "make sure this never happens again", or when the user corrects the same mistake twice.
-version: 2.0.0
+version: 2.1.0
 tags: [learning, memory, quality]
 ---
 
@@ -42,6 +42,8 @@ Never edit a skill under `~/.claude/plugins/cache/`. The next update overwrites 
 
 Assume every contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles.
 
+Leave any instance of the mistake still in the tree until the new check fails on it. That instance is your proof, so fix it last.
+
 1. Group past mistakes into classes. A class counts once it has happened twice.
 2. Fix each class at the highest level that works:
    1. **Architecture.** Give each piece of state one owner and each task one supported way. Delete the old way an agent would copy.
@@ -49,7 +51,7 @@ Assume every contributor is an agent that sees only the files it opened, copies 
    3. **A lint or CI check** whose error message names the fix. If the pattern is already common, fail only on new instances.
    4. **A test** of the behavior.
    5. **Docs or a `CLAUDE.md` rule**, last, and only for judgment calls. Nothing fails when an agent skips a rule.
-3. Prove each new check fails on a real past mistake. Run the same command locally and in CI.
+3. Prove each new check fails on a real past mistake. Quote its failure. A check you only ran after the fix proves nothing. Run the same command locally and in CI.
 4. Keep a table in the repo's `CLAUDE.md` that pairs each rule with what enforces it. When a correction matches a rule that nothing enforces, move it up a level in the same change. Drop a rule once its mistake can't happen.
 
 ## Report

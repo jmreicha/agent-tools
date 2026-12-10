@@ -1,7 +1,7 @@
 ---
 name: docs
-description: Technical-writing standard for engineers, with Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose. Use whenever writing, editing, or reviewing prose for engineers, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, or issue bodies.
-version: 3.1.0
+description: Use whenever you write, edit, tighten, rewrite, or review prose that people read, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, issue bodies, incident notes, and status updates. Covers Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose.
+version: 3.2.0
 tags: [documentation, writing, style]
 ---
 
@@ -24,6 +24,7 @@ Read [references/voice.md](references/voice.md) first, and write in that voice f
 - Read the repo first: existing docs, their folder layout, frontmatter, and naming. Match them.
 - Ask the user for the real specifics: commands, UI labels, endpoints, and expected output. Never invent product behavior.
 - State only behavior you read in the code or saw in a run. Before you write an exit code, error, or limit, trace the code path that produces it, including errors that nothing catches. Name a tested platform only when the user or CI tested it, not your own sandbox.
+- When you edit, keep each hedge at its strength. Don't turn "may have failed" into "failed", and don't add a cause the source didn't give. A hedge records how sure the author was.
 - If the page already exists, don't overwrite it. Review it against this skill and suggest edits.
 
 ## Vary the rhythm
@@ -93,7 +94,7 @@ Use the outline for the mode in [references/page-types.md](references/page-types
 ## Leave no sentence open to two readings (Global English)
 
 - Keep words like "only" and "not" next to the word they change.
-- Break up long noun strings.
+- Break up noun strings longer than 3 words, such as "fuel pump inlet valve".
 - Make every "it", "they", and "this" point at one obvious thing. Never use "this" or "which" to point at a whole clause.
 - Don't drop verbs, or the small words that show structure, such as "that".
 - Repeat the article in a series when it prevents a misread. Say which parts "and" or "or" joins.
@@ -132,7 +133,7 @@ Readers land on one section from search, and agents retrieve one chunk at a time
 
 Run these steps in order on the prose files you changed. Skip a step whose skill or tool isn't installed, and don't install it yourself.
 
-1. Run the **humanizer** skill. It owns the AI-slop catalog: AI vocabulary, filler, hedging, and formatting tells.
+1. Run the **humanizer** skill. It owns the AI-slop catalog: AI vocabulary, filler, hedging, and formatting tells. Cut stacked filler hedges, but keep a hedge that marks a real unknown.
 2. Run `oxfmt <files>` to format Markdown, YAML, and JSON. Use the repo's `oxfmt` config when there is one. Skip this step when the repo formats with another tool, such as Prettier, so the two don't fight over the same files.
 3. Run `rumdl check <files>` for Markdown structure: heading levels, code block languages, bare URLs, and `$` prompts. Use the repo's `rumdl` or `markdownlint` config when there is one. Without one, add `--disable MD013`, because prose isn't wrapped at 80 characters.
 4. Run `vale <files>`. Treat each alert as advice. Fix the clear errors, and leave a sentence alone when the fix makes it worse. The `Docs*` styles in [vale/](vale/) check the rules in this skill.

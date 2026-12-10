@@ -97,6 +97,10 @@ Pin `--model` and `--judge-model` when you compare runs, so a model change doesn
 | `docs-readme`                    | A README for a small CLI: real flags only, a copyable first run, and no filler words                                                                                |
 | `docs-pr-body`                   | A PR description that reads as a one-minute briefing                                                                                                                |
 | `docs-skips-code-fix`            | A code-only bug fix, where neither `docs` nor `diagram` fires                                                                                                       |
+| `docs-keeps-hedges`              | An incident note to make more direct: real unknowns stay hedged, filler goes, and long sentences and noun strings get split                                         |
+| `optimize-measures-first`        | A slow script: timed before and after the change, the quadratic lookup fixed, and the output unchanged                                                              |
+| `research-recommends-one`        | Retries for a `requests` client: one recommendation fit to the repo, a POST caveat, honest sources, and no code yet                                                 |
+| `learn-correct-repeat`           | A mistake fixed twice in git history: a check that fails on it, such as ruff `DTZ`, proven on the mistake, not only a written rule                                  |
 | `diagram-aws-drawio`             | An AWS draw.io diagram from a short description: one page, AWS icons, the style contract, and `check-layout.py`                                                     |
 | `diagram-mermaid`                | A short Mermaid flowchart with terse labels and no color styling                                                                                                    |
 | `diagram-adapt-key`              | Extend someone else's diagram: every line stays in its key, nothing else changes, and existing problems get reported, not fixed                                     |

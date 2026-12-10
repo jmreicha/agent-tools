@@ -1,0 +1,7 @@
+# A backstop above the skill's "about 25 words", so only clearly long sentences warn.
+extends: occurrence
+message: "%d words in one sentence. Split it, or keep it if it carries one thought."
+level: warning
+scope: sentence
+max: 30
+token: '\b\w+\b'
