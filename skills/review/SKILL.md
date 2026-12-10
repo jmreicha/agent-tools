@@ -1,7 +1,7 @@
 ---
 name: review
 description: Review a change before merge. Finds bugs and security issues that a run can prove, then grades merge risk (low, medium, or high) on alignment, impact, verification, rollback cost, and error detection. Use when reviewing a PR, a branch, or a diff, when asked whether a change is safe or ready to merge or ship, or before opening or merging a PR.
-version: 2.3.0
+version: 2.4.0
 tags: [code-review, quality, security, risk]
 ---
 
@@ -66,4 +66,4 @@ Grade in proportion. A docs or comment change is small, two-way, and needs no mo
 **Findings:** <each proven finding as a conventional comment, `<label> (<blocking | non-blocking>): <subject>`, with its command and output, then any unverified ones, labeled. Or "No proven findings.">
 ```
 
-Put the first two lines in the PR description. They're the merge risk line in the PR outline in `agent-tools:docs`.
+Keep the merge risk in this review, not in the PR description. Give it to the user when they open the PR.

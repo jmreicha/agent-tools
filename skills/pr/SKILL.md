@@ -1,7 +1,7 @@
 ---
 name: pr
 description: Iterate on a PR until CI passes. Use when you need to fix CI failures, resolve review feedback, or continuously push fixes until all checks are green. Automates the feedback-fix-push-wait cycle.
-version: 1.1.0
+version: 1.3.0
 tags: [git, ci, github]
 ---
 
@@ -22,7 +22,7 @@ gh pr view --json number,url,headRefName
 If the current branch has no PR and the user asked for one, open it first:
 
 1. Run `agent-tools:review` on the branch. Don't open a PR graded high unless the user approves.
-2. Write the body with the PR outline in `agent-tools:docs`, including the merge risk line from the review.
+2. Write the body with the PR outline in `agent-tools:docs`. It fills in the repo's PR template when there is one. Tell the user the merge risk from the review, but keep it out of the body.
 3. Run `gh pr create --title "<title>" --body-file <file>`.
 
 Otherwise, stop. Keep the PR number, because every command after this needs it.
@@ -206,12 +206,15 @@ gh pr checks --watch --interval 30
 
 ### 8. Check feedback again after CI
 
-Review bots often post feedback seconds after CI finishes. Wait 10 seconds, then check again:
+Review bots often post feedback after CI finishes. Copilot reviews as a requested reviewer, not as a check, so a green `gh pr checks` says nothing about it. Its review took about 2 minutes on a small PR. Wait until no review bot is still a pending reviewer, then fetch the feedback again:
 
 ```bash
-sleep 10
+# Empty output means no review bot is still pending.
+gh pr view {number} --json reviewRequests --jq '.reviewRequests[] | select(.__typename != "User" and .__typename != "Team") | .login // .name'
 # Re-fetch review comments using gh api commands from step 2
 ```
+
+Poll every 30 seconds for up to 10 minutes. If a bot is still pending after that, tell the user instead of calling the PR done.
 
 Fix any new high and medium feedback the same way as step 3. If new feedback needs code changes, go back to step 6 to commit and push.
 
@@ -221,6 +224,6 @@ Go back to step 2 if CI failed or step 8 found new feedback.
 
 ## When to stop
 
-- Done: every check passes, the check after CI finds no new high or medium feedback (including from review bots), and the user has chosen which low-priority items to fix.
+- Done: every check passes, no review bot is still a pending reviewer, the check after CI finds no new high or medium feedback (including from review bots), and the user has chosen which low-priority items to fix.
 - Ask for help: the same failure happens 3 times, feedback needs clarifying, or the CI infrastructure is broken.
 - Stop: the branch has no PR, or it needs a rebase.

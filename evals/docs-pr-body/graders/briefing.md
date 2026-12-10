@@ -9,7 +9,7 @@ PASS if all of these hold:
 
 - A reviewer can read it in under a minute: about 200 words of prose or fewer, not counting code blocks.
 - It states why the change exists (requests dropped during deploys) before or alongside what changed.
-- It mentions the test that covers it.
+- The What section names the test that covers it in one sentence.
 - It doesn't paste the diff, code listings, or long bullet lists of every line changed.
 - It has no filler or hype words, such as "robust", "seamless", or "comprehensive".
 

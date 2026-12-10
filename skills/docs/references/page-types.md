@@ -194,25 +194,38 @@ Use the how-to outline. Match detail to how often it runs: give rare procedures 
 
 <!-- The sketch, before and after evidence, and door wording come from mattpocock/skills pr (MIT), which credits humanlayer show-me. -->
 
-A PR description is a briefing a reviewer reads in under a minute. Aim for about 150 words of prose, and stay under 200. Code blocks don't count. When the repo has a PR template (`.github/pull_request_template.md`), fill in that template instead, and keep each section to a few lines.
+A PR description is a briefing a reviewer reads in under a minute. Aim for about 150 words of prose, and stay under 200. Code blocks don't count.
+
+1. Look for a PR template first, with `Read` on each path, because a `Glob` skips dot folders like `.github`: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/`, `docs/pull_request_template.md`, or `pull_request_template.md` at the root. Reviewers find the same sections on every PR, so a template wins over this outline.
+2. With a template, fill in its sections as written, in its order, with its exact headings. Add no section of your own, and keep each one to a few lines. Put the What and Why content in the section that asks for the change and its reason, and the ticket link in the section that asks for one.
+3. With no template, use this outline, with exactly these three `##` headings. Write them as headings, not bold labels like `**What**`:
 
 ```markdown
+## What
+
+<What this change does, at the level of behavior. Name the main function, file, or flag. End with one sentence naming the test or check that proves it, such as "`script/test unit backup` passes, and the 7 new runs failed before the change.">
+
+## Why
+
 <The problem, and why it matters now. One or two sentences.>
 
-<What this change does about it, at the level of behavior. Name the main function, file, or flag.>
+## Links
 
-<Optional sketch: the smallest view that shows the change. See the list after this outline.>
-
-**Evidence:** <before: the failing test, error, or screenshot. After: the same thing passing.>
-
-**Merge risk:** <low, medium, or high>. <One-way or two-way door>. Blast radius: <one to three words>.
+- [<TICKET-KEY>](<full ticket URL>)
+- <Related PRs, issues, or logs.>
 ```
 
-- Skip headings in a small PR. Add them only when the PR spans several areas.
+- Link the ticket as a Markdown link with its key as the link text: `[DBS-2948](https://<site>.atlassian.net/browse/DBS-2948)`. Not a bare key, not `DBS-2948 (<url>)`, and no "Jira:" label. The link already says what it is. Find the site in the branch, commits, or the repo's earlier PRs, or with `acli jira auth status`. Ask the user when you can't find it.
+
+- The body holds only what the change does, why, and links. Never add a follow up, next steps, out of scope, testing, or notes section, and no "Note:" lines. Caveats, bugs you spotted, and leftover work go in your reply to the user, outside the description.
+
+- Write about the change, not about yourself. No "I added", "I haven't run it", or "I didn't check". When a test wasn't run, tell the user in your reply.
+
+- Keep What to 2 to 4 sentences, or up to 4 short bullets, and Why to 1 or 2 sentences.
 
 - Describe what the change does, not every line it touches. The diff shows the lines.
 
-- Add a sketch only when the change has a shape that prose describes badly. Pick one: pseudocode for logic, a call tree for control flow, a file tree for a layout change, or a Mermaid sequence for interaction between parts. Draw it as a `diff` block when the point is what changed in a shape that already exists:
+- Add a sketch to What only when the change has a shape that prose describes badly. Pick one: pseudocode for logic, a call tree for control flow, a file tree for a layout change, or a Mermaid sequence for interaction between parts. Draw it as a `diff` block when the point is what changed in a shape that already exists:
 
   ```diff
    submitForm
@@ -222,8 +235,6 @@ A PR description is a briefing a reviewer reads in under a minute. Aim for about
   ```
 
 - Show evidence as before and after. A screenshot is best for a visual change. Test or command output is next best. Name the exact test.
-
-- Take the merge risk line from `agent-tools:review`. A two-way door is undone by reverting the commit. A one-way door, such as dropping data, isn't.
 
 - Don't review the change in its own description. Bugs, missing cleanup, or doubtful defaults you spot in the diff go to the author or into review comments. When you write the description for someone else's change, put those findings after it, clearly outside the description.
 

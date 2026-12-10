@@ -1,7 +1,7 @@
 ---
 name: docs
 description: Use whenever you write, edit, tighten, rewrite, or review prose that people read, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, issue bodies, incident notes, and status updates. Covers Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose.
-version: 3.2.0
+version: 3.3.0
 tags: [documentation, writing, style]
 ---
 
@@ -123,7 +123,7 @@ Readers land on one section from search, and agents retrieve one chunk at a time
 
 ## Voice and specifics
 
-- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute, about 150 words. Use the PR outline in [references/page-types.md](references/page-types.md), and keep review findings out of it. Issue and ticket bodies use the Issue outline there, which requires a Why. Don't paste agent logs, SHA lists, or metric tables. Link them.
+- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute, about 150 words. Before you write one, `Read` `.github/pull_request_template.md`. A `Glob` skips dot folders like `.github`, so it can miss the template. When there is one, fill it in exactly, with its headings and nothing added. Otherwise use `## What`, `## Why`, and `## Links` as headings. Either way, link the ticket as `[KEY](url)` with no "Jira:" label. Leave out follow up and notes sections, "Note:" lines, review findings, and first person lines like "I haven't run it". Tell the user those in your reply. The full rules are in the PR outline in [references/page-types.md](references/page-types.md). Issue and ticket bodies use the Issue outline there, which requires a Why. Don't paste agent logs, SHA lists, or metric tables. Link them.
 - Diagrams: invoke the **diagram** skill (`agent-tools:diagram`) for every diagram, including Mermaid. It owns the house style, when to suggest a diagram, and how to embed one. Don't draw diagrams by hand.
 - Code comments: invoke the **comments** skill (`agent-tools:comments`). It owns the comment rules.
 - Product UI strings are not documentation. Use the product's copy guidelines for those.
