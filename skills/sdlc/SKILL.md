@@ -1,7 +1,7 @@
 ---
 name: sdlc
 description: Entry point for software work. Sets a measurable goal with done checks, finds the lifecycle stage (design, spec, test, implement, security review, observe, refactor, docs, ship, learn), and routes to the matching agent-tools skill and any domain skill, such as Terraform. Use when starting any coding, infrastructure, or docs task, when asked "where do I start", "set a goal", or "what does done look like", or when invoked as /sdlc.
-version: 2.0.0
+version: 2.1.0
 tags: [workflow, planning, routing]
 ---
 
@@ -68,6 +68,8 @@ Apply a domain skill alongside the stage skill whenever its trigger matches. Don
 | A new file, script, or workflow, or a "where does this go" question | `agent-tools:conventions` |
 
 For anything else, check the full skill list and use the one whose description matches.
+
+Right before any outward write, such as a PR, issue, ticket, or commit message, load the skill that owns it, even late in a session. Routing done at the start of a long session doesn't carry that far.
 
 ## Report
 

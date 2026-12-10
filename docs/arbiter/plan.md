@@ -26,7 +26,7 @@
 - Deny message line form: `arbiter <id>: <reason> <hint>` (missing parts omitted).
 - Verdict precedence: deny > ask > warn > allow. `rewrite` behaves as `deny`.
 - After changing any `*.yass.yaml`: `cd hooks/arbiter && yass validate && yass lint`.
-- Commits: conventional commits (`feat:`, `test:`, `docs:`), ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Commits: conventional commits (`feat:`, `test:`, `docs:`).
 
 ## Review focus
 
