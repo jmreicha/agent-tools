@@ -1,7 +1,7 @@
 ---
 name: pr
 description: Iterate on a PR until CI passes. Use when you need to fix CI failures, resolve review feedback, or continuously push fixes until all checks are green. Automates the feedback-fix-push-wait cycle.
-version: 1.3.0
+version: 1.4.0
 tags: [git, ci, github]
 ---
 
@@ -129,6 +129,22 @@ Treat review bot feedback the same as human feedback. Check each finding:
 - If it's a false positive, skip it, and reply with a short comment that says why.
 - Don't skip review bot feedback without checking it.
 
+Close each review bot thread yourself once you've handled it. Don't ask the user first: a reply that names the fix or explains the false positive is the record a reviewer needs. Reply in the thread, then resolve it:
+
+```bash
+# Reply: name the commit that fixed it, or say why it's a false positive.
+gh api graphql -f query='mutation($id: ID!, $body: String!) {
+  addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $id, body: $body}) { comment { id } }
+}' -F id={thread_id} -f body='<one or two sentences>'
+
+# Resolve it with the reason: ADDRESSED (fixed), INVALID (false positive), or WONT_FIX (declined on purpose).
+gh api graphql -f query='mutation($id: ID!, $reason: PullRequestReviewThreadResolutionReason) {
+  resolveReviewThread(input: {threadId: $id, resolutionReason: $reason}) { thread { isResolved } }
+}' -F id={thread_id} -f reason=ADDRESSED
+```
+
+The thread `id` comes from the `reviewThreads` query in step 2. Resolve only threads a review bot started, such as Copilot. Reply to a human reviewer's thread, but leave it open, because resolving it is their call.
+
 Ask the user about these:
 
 - `low` - present numbered list and ask which to fix:
@@ -224,6 +240,6 @@ Go back to step 2 if CI failed or step 8 found new feedback.
 
 ## When to stop
 
-- Done: every check passes, no review bot is still a pending reviewer, the check after CI finds no new high or medium feedback (including from review bots), and the user has chosen which low-priority items to fix.
+- Done: every check passes, no review bot is still a pending reviewer, every review bot thread you handled has a reply and is resolved, the check after CI finds no new high or medium feedback (including from review bots), and the user has chosen which low-priority items to fix.
 - Ask for help: the same failure happens 3 times, feedback needs clarifying, or the CI infrastructure is broken.
 - Stop: the branch has no PR, or it needs a rebase.
