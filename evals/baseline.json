@@ -355,22 +355,23 @@
     "recorded": "2026-12-10"
   },
   "docs-pr-body": {
-    "with": 0.55,
-    "without": 0.2,
+    "with": 1.0,
+    "without": 0.375,
     "runs": 2,
     "graders": {
-      "briefing": 0.5,
-      "jira-linked": 0.5,
+      "briefing": 1.0,
+      "jira-linked": 1.0,
+      "links-are-links": 1.0,
       "no-em-dash": 1.0,
-      "no-extra-sections": 0.5,
-      "no-jira-label": 0.5,
-      "skill-fired": 0.5,
-      "what-why-links": 0.5
+      "no-extra-sections": 1.0,
+      "no-jira-label": 1.0,
+      "skill-fired": 1.0,
+      "what-why-links": 1.0
     },
-    "claude": "2.1.345",
-    "started": "2026-12-10T23:35:16.022Z",
-    "commit": "2f43e6d",
-    "recorded": "2026-12-10"
+    "claude": "2.1.346",
+    "started": "2026-12-11T20:34:53.872Z",
+    "commit": "c9b3d74",
+    "recorded": "2026-12-11"
   },
   "docs-pr-template": {
     "with": 0.909,
@@ -385,10 +386,10 @@
       "no-jira-label": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.345",
-    "started": "2026-12-10T23:35:36.640Z",
-    "commit": "2f43e6d",
-    "recorded": "2026-12-10"
+    "claude": "2.1.346",
+    "started": "2026-12-11T20:35:26.370Z",
+    "commit": "c9b3d74",
+    "recorded": "2026-12-11"
   },
   "docs-readme": {
     "with": 1.0,

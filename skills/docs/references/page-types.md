@@ -211,11 +211,13 @@ A PR description is a briefing a reviewer reads in under a minute. Aim for about
 
 ## Links
 
-- [<TICKET-KEY>](<full ticket URL>)
-- <Related PRs, issues, or logs.>
+- <full ticket URL, such as https://<site>.atlassian.net/browse/DBS-2948>
+- <full PR URL, such as https://github.com/<owner>/<repo>/pull/38>
 ```
 
-- Link the ticket as a Markdown link with its key as the link text: `[DBS-2948](https://<site>.atlassian.net/browse/DBS-2948)`. Not a bare key, not `DBS-2948 (<url>)`, and no "Jira:" label. The link already says what it is. Find the site in the branch, commits, or the repo's earlier PRs, or with `acli jira auth status`. Ask the user when you can't find it.
+- Make every item under Links a bullet holding only the full URL, `- https://...`, so a reader sees where it goes. GitHub turns the URL into a link. Plain lines without bullets run together on GitHub. Add no label before the URL, no description after it, and no `[text](url)` wrapper. Link the thing itself, not a name for it. For a branch, link its PR. Find it with `gh pr list --repo <owner/repo> --head <branch> --state all`, or link the branch's tree URL when it has no PR.
+
+- Link the ticket by its full URL: `- https://<site>.atlassian.net/browse/DBS-2948`. Not a bare key, not `DBS-2948 (<url>)`, and no "Jira:" label. The URL already says what it is. Find the site in the branch, commits, or the repo's earlier PRs, or with `acli jira auth status`. Ask the user when you can't find it.
 
 - The body holds only what the change does, why, and links. Never add a follow up, next steps, out of scope, testing, or notes section, and no "Note:" lines. Caveats, bugs you spotted, and leftover work go in your reply to the user, outside the description.
 

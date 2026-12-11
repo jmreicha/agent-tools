@@ -1,7 +1,8 @@
 ---
 type: regex
 weight: 2
-# The ticket is a real link with the key as its text, not a bare key.
-pattern: '\[OPS-42\]\(https://example\.atlassian\.net/browse/OPS-42\)'
+# The ticket is its full URL on its own bullet, so the reader sees where it goes.
+pattern: '^[-*] https://example\.atlassian\.net/browse/OPS-42\s*$'
+flags: m
 target: last_message
 ---
