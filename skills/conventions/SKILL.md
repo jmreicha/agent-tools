@@ -1,7 +1,7 @@
 ---
 name: conventions
-description: Where code lives and how the repo runs it. Matches the repo's existing dirs and entry points first. It adds no Makefile, Taskfile, or other build system, and otherwise sets up the house defaults: language-idiomatic code paths, a canonical script/ dir of thin shell scripts with one verb per task (bootstrap, setup, test, server, cibuild), a docs/ tree with one home per document, tool versions pinned in mise.toml, a pre-commit gate, CI pipelines that call script/cibuild, and Conventional Commits with semver releases cut by cocogitto. Use when deciding where a new file, module, or script goes, adding build, run, test, or lint entry points, setting up a new repo, adopting mise, pre-commit, or Renovate, setting up Python tooling (uv, ruff, ty, pyproject.toml), testing shell scripts (bats), adding a security scan (opengrep), adding or editing CI pipelines, writing commit messages, or setting up versioning, changelogs, or releases, or when the user asks "where does this go" or mentions scripts to rule them all.
-version: 1.3.0
+description: Where code lives and how the repo runs it. Matches the repo's existing dirs and entry points first. It adds no Makefile, Taskfile, or other build system, and otherwise sets up the house defaults: language-idiomatic code paths, a canonical script/ dir of thin shell scripts with one verb per task (bootstrap, setup, test, server, cibuild), a docs/ tree with one home per document, tool versions pinned in mise.toml, a pre-commit gate, CI pipelines that call script/cibuild, and Conventional Commits with semver releases cut by cocogitto. Use when deciding where a new file, module, or script goes, adding build, run, test, or lint entry points, setting up a new repo, adopting mise, tenv, pre-commit, or Renovate, setting up Python tooling (uv, ruff, ty, pyproject.toml), testing shell scripts (bats), adding a security scan (opengrep), adding or editing CI pipelines, writing commit messages, or setting up versioning, changelogs, or releases, or when the user asks "where does this go" or mentions scripts to rule them all.
+version: 1.4.0
 tags: [structure, scripts, cicd, mise]
 ---
 
@@ -18,7 +18,7 @@ This skill owns placement, not content. Prose rules belong to `agent-tools:docs`
 Find what the repo already does before you add anything:
 
 ```bash
-git ls-files | rg --ignore-case '^(Makefile|makefile|justfile|Justfile|Taskfile\.yml|mise\.toml|\.mise\.toml)$|^\.(tool-versions|nvmrc|python-version|node-version)$|(^|/)(script|scripts|bin|tools)/|\.pre-commit-config\.ya?ml$|(^|/)renovate\.json5?$|\.github/dependabot\.yml$|\.github/workflows/|\.gitlab-ci\.yml$|^(cog\.toml|\.cz\.toml|\.releaserc.*|release\.config\.[cm]?js|release-please-config\.json|\.changeset/.*|\.goreleaser\.ya?ml|commitlint\.config\..*)$'
+git ls-files | rg --ignore-case '^(Makefile|makefile|justfile|Justfile|Taskfile\.yml|mise\.toml|\.mise\.toml)$|^\.(tool-versions|nvmrc|python-version|node-version|terraform-version|terragrunt-version|opentofu-version)$|(^|/)(script|scripts|bin|tools)/|\.pre-commit-config\.ya?ml$|(^|/)renovate\.json5?$|\.github/dependabot\.yml$|\.github/workflows/|\.gitlab-ci\.yml$|^(cog\.toml|\.cz\.toml|\.releaserc.*|release\.config\.[cm]?js|release-please-config\.json|\.changeset/.*|\.goreleaser\.ya?ml|commitlint\.config\..*)$'
 ```
 
 - A repo already running on `make`, `just`, a Taskfile, or mise tasks keeps its system. Add new entry points there, in its style, so the repo has one way to run things. Offer once to migrate its targets into `script/` verbs, and migrate only when the user agrees.
@@ -82,7 +82,7 @@ README.md and CHANGELOG.md stay at the repo root. Specs follow `agent-tools:spec
 
 ## Tool versions
 
-`mise.toml` at the repo root pins the languages and CLIs the repo needs, with a comment on every unusual entry. `script/bootstrap` runs `mise install`. Personal tools stay in the user's global config, out of the project file. [references/mise.md](references/mise.md) has the structure.
+`mise.toml` at the repo root pins the languages and CLIs the repo needs, with a comment on every unusual entry. `script/bootstrap` runs `mise install`. Personal tools stay in the user's global config, out of the project file. Terraform, Terragrunt, and OpenTofu are the exception: tenv pins them with `.terraform-version`, `.terragrunt-version`, and `.opentofu-version` files. [references/mise.md](references/mise.md) has the structure.
 
 ## CI
 
@@ -103,11 +103,11 @@ Every commit is a [Conventional Commit](https://www.conventionalcommits.org/), a
 ## Check
 
 - Run every script you added, from the repo root, and watch it exit 0. A script you didn't run is a draft, not an entry point.
-- Run `mise install` after changing `mise.toml`.
+- Run `mise install` after changing `mise.toml`, and `tenv <tool> install` after changing a tenv version file.
 - Run `cog check` and `cog bump --auto --dry-run` after changing `cog.toml`.
 - Run the whole gate after changing it: `prek run --all-files`, or `pre-commit run --all-files`, and fix what it flags.
 - Leave nothing with two homes. When you add `script/test`, point the README, CI, and done checks at it, and delete the inline command each used to carry.
 
 ## Report
 
-The entry points added or changed, the conventions you matched instead of replaced, and any piece that ended up with two homes.
+The entry points added or changed, the conventions you matched instead of replaced, and any piece that ended up with two homes. When the repo runs on `make`, `just`, a Taskfile, or mise tasks, end with one question: offer to move its targets into `script/` verbs, and say you haven't moved them.

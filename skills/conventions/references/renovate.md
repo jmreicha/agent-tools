@@ -23,7 +23,7 @@
 - Automerge non major updates overnight, grouped as one branch: `automergeType: "branch"`, `automergeSchedule: ["before 3:00am"]`, and `ignoreTests: true`, because a branch automerge can't wait for CI. Major updates stay PRs a human reads.
 - Updates a human must gate, such as versions that trigger heavy integration runs, get `automerge: false` and their own group.
 - One update mechanism. A repo on Dependabot keeps Dependabot. Never both: they race and double the PR noise.
-- The built in managers read `mise.toml`, `.pre-commit-config.yaml` hook revs, and the package manifests. A version pinned inline in a script gets a `customManagers` entry with a description, driven by a comment on the line above:
+- The built in managers read `mise.toml`, `.terraform-version`, `.terragrunt-version`, `.pre-commit-config.yaml` hook revs, and the package manifests. `.opentofu-version` has no manager and gets a `customManagers` entry with `datasource=github-releases` and `depName=opentofu/opentofu`. A version pinned inline in a script gets a `customManagers` entry with a description, driven by a comment on the line above:
 
 ```yaml
 # renovate: datasource=github-releases depName=j178/prek extractVersion=v(?<version>.*)

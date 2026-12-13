@@ -13,7 +13,7 @@ node = "22.14.0"
 python = "3.12.7"
 
 # Project CLIs, by backend, with the reason wherever it isn't obvious.
-"aqua:hashicorp/terraform" = "1.10.5" # State format needs this major.
+"aqua:opengrep/opengrep" = "2.1.0" # Signed binary, not on PyPI or npm.
 "npm:oxlint" = "6.1.0"
 "pipx:pre-commit" = "4.0.1"
 ```
@@ -36,7 +36,25 @@ A CLI goes in the project file only when the repo can't build without it. Everyt
 
 ## Idiomatic version files
 
-mise reads `.python-version`, `.nvmrc`, and `.tool-versions` only where `mise.toml` doesn't pin the tool. Keep one source of truth. When the repo adopts mise, move versions into `mise.toml` and delete the idiomatic files, unless another tool still needs them.
+mise reads `.python-version`, `.nvmrc`, and `.tool-versions` only where `mise.toml` doesn't pin the tool. Keep one source of truth. When the repo adopts mise, move versions into `mise.toml` and delete the idiomatic files, unless another tool still needs them. The tenv files below are such a case.
+
+## Terraform, Terragrunt, and OpenTofu: tenv
+
+tenv owns these three, and mise.toml leaves them out. tenv is installed outside mise, such as with Homebrew, so its proxies are the `terraform`, `terragrunt`, and `tofu` on `PATH`.
+
+Pin each tool with a one line version file at the repo root, holding an exact version:
+
+| Tool       | File                  |
+| ---------- | --------------------- |
+| Terraform  | `.terraform-version`  |
+| Terragrunt | `.terragrunt-version` |
+| OpenTofu   | `.opentofu-version`   |
+
+- tenv walks up from the working directory to the filesystem root, then checks the home directory. So one file at the repo root covers every stack under it.
+- The name is `.opentofu-version`. tenv ignores `.tofu-version`.
+- Set global defaults with the same files in `~`, such as `~/.terraform-version`. `latest` is fine there, so the defaults roll. `tenv tf use <version>`, or `tg` or `tofu`, writes tenv's own default instead, which tenv reads only when no version file matches.
+- `script/bootstrap` runs `tenv tf install` and `tenv tg install`, or `tenv tofu install`. With no argument, each installs the version its file pins.
+- Renovate bumps `.terraform-version` and `.terragrunt-version` with built in managers. `.opentofu-version` needs a `customManagers` entry. See [renovate.md](renovate.md).
 
 ## Tasks stay in script/
 

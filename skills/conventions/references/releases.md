@@ -83,7 +83,16 @@ Cocogitto is for new setups. A repo that already releases with another tool keep
 git ls-files | rg '^(\.releaserc.*|release\.config\.[cm]?js)$'; rg --files-with-matches '"semantic-release"' package.json
 ```
 
-- **semantic-release:** keep it. Commits follow its preset, usually the same Conventional Commits types. `script/release` runs `npx semantic-release`, and `npx semantic-release --dry-run` previews the next version. When the repo has commitlint, the gate checks messages with it instead of `cog verify`.
+- **semantic-release:** keep it. Commits follow its preset, usually the same Conventional Commits types. `script/release` runs `npx semantic-release`, and `npx semantic-release --dry-run` previews the next version. The gate checks messages with commitlint, never `cog verify`, so cocogitto stays out of the repo. Add it when missing: `@commitlint/cli` and `@commitlint/config-conventional` in `devDependencies`, `commitlint.config.js` extending the config, and a local `commit-msg` hook:
+
+```yaml
+- id: commitlint
+  name: check commit message (commitlint)
+  entry: npx --no -- commitlint --edit
+  language: system
+  stages: [commit-msg]
+```
+
 - **release-please, commitizen, changesets, or goreleaser:** keep it, follow its commit rules, and use its own check.
 - Offer once to move to cocogitto, and move only when the user agrees.
 
