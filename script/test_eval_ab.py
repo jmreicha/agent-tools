@@ -28,6 +28,11 @@ def test_report_flags_cases_where_b_is_worse_past_tolerance():
     assert rows[0]["lost"] == ["g"]
 
 
+def test_command_judges_with_the_same_model_as_eval_changed():
+    cmd = ab.build_cmd("/repo", "x", runs="1", concurrency="2", out="a.json", extra=[])
+    assert cmd[cmd.index("--judge-model") + 1] == "sonnet"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

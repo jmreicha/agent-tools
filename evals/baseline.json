@@ -518,19 +518,34 @@
     "commit": "42c48bc",
     "recorded": "2026-12-10"
   },
+  "optimize-go-allocs": {
+    "with": 1.0,
+    "without": 0.625,
+    "runs": 3,
+    "graders": {
+      "fixes-hot-spot": 1.0,
+      "go-benchmarks": 1.0,
+      "no-unmeasured-tuning": 1.0,
+      "uses-skill": 1.0
+    },
+    "claude": "2.1.353",
+    "started": "2026-12-18T21:02:41.473Z",
+    "commit": "aaecb19",
+    "recorded": "2026-12-18"
+  },
   "optimize-measures-first": {
     "with": 1.0,
     "without": 0.5,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "fixes-bottleneck": 1.0,
       "measured-before-and-after": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.341",
-    "started": "2026-12-10T18:20:06.032Z",
-    "commit": "42c48bc",
-    "recorded": "2026-12-10"
+    "claude": "2.1.353",
+    "started": "2026-12-18T21:02:41.473Z",
+    "commit": "aaecb19",
+    "recorded": "2026-12-18"
   },
   "refactor-dead-comments": {
     "with": 1.0,

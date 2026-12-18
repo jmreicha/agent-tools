@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the eval cases for skills changed since a base ref.
 
-Usage: script/eval-changed.py [--base main] [--runs 1] [--max-cost-usd 5] [--jobs 2] [--concurrency 2] [--dry-run] [-- extra eval flags]
+Usage: script/eval-changed.py [--base main] [--runs 1] [--max-cost-usd 5] [--jobs 2] [--concurrency 2] [--judge-model sonnet] [--dry-run] [-- extra eval flags]
 
 Each case writes evals/results/<case>.json, and the run ends with a comparison against
 evals/baseline.json. Accept the new scores with script/eval-baseline.py record.
@@ -22,6 +22,9 @@ EVALS = REPO / "evals"
 # The eval sandbox refuses Bash runs when ~/.aws holds a credential_process (aws-vault), so runs
 # get a home with only the Claude login: config, keychain, and git identity.
 HOME_LINKS = (".claude", ".claude.json", ".gitconfig", "Library")
+
+# Haiku misreads long traces, such as a benchmark run before an edit, so judge with Sonnet.
+JUDGE_MODEL = "sonnet"
 
 
 def parse_tags(text):
@@ -52,10 +55,10 @@ def changed_paths(base):
     return git("diff", "--name-only", merge_base) + git("ls-files", "--others", "--exclude-standard")
 
 
-def build_cmd(case, runs, max_cost, concurrency, out, extra):
+def build_cmd(case, runs, max_cost, concurrency, out, extra, judge_model=JUDGE_MODEL):
     return [
         "claude", "plugin", "eval", ".", "--case", case, "--runs", runs, "--concurrency", concurrency,
-        "--max-cost-usd", max_cost, "--scaffold", "--trust-plugin", "--no-publish",
+        "--max-cost-usd", max_cost, "--judge-model", judge_model, "--scaffold", "--trust-plugin", "--no-publish",
         "--allow-tools", "Write", "Edit", "Bash", "--json", str(out), *extra,
     ]
 
@@ -78,6 +81,7 @@ def main():
     ap.add_argument("--max-cost-usd", default="5", help="Cost ceiling per case (default: 5)")
     ap.add_argument("--jobs", type=int, default=2, help="Cases to run at once (default: 2)")
     ap.add_argument("--concurrency", default="2", help="Agent runs at once within a case, so both arms run together (default: 2)")
+    ap.add_argument("--judge-model", default=JUDGE_MODEL, help=f"Model for LLM graders (default: {JUDGE_MODEL})")
     ap.add_argument("--dry-run", action="store_true", help="Print the commands, run nothing")
     args, extra = ap.parse_known_args()
     extra = [a for a in extra if a != "--"]
@@ -93,7 +97,7 @@ def main():
 
     def run(case):
         out = EVALS / "results" / f"{case}.json"
-        cmd = build_cmd(case, args.runs, args.max_cost_usd, args.concurrency, out, extra)
+        cmd = build_cmd(case, args.runs, args.max_cost_usd, args.concurrency, out, extra, args.judge_model)
         if args.dry_run:
             return case, "+ " + " ".join(cmd), True, None
         # Capture output so parallel cases don't interleave their logs.

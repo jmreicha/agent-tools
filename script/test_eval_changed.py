@@ -36,6 +36,11 @@ def test_command_runs_both_arms_at_once_and_writes_its_result():
     assert cmd[cmd.index("--json") + 1] == "evals/results/docs-readme.json"
 
 
+def test_command_judges_with_the_default_model():
+    cmd = ec.build_cmd("docs-readme", runs="1", max_cost="5", concurrency="2", out="o.json", extra=[], judge_model=ec.JUDGE_MODEL)
+    assert cmd[cmd.index("--judge-model") + 1] == "sonnet"
+
+
 def test_eval_home_links_claude_login_but_not_cloud_credentials():
     real = Path(tempfile.mkdtemp())
     for name in (".claude", ".aws", ".config", "Library"):

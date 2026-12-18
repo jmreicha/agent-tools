@@ -34,11 +34,15 @@ ec = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ec)
 
 
+# Matches JUDGE_MODEL in eval-changed.py, so A/B scores compare with the baseline.
+JUDGE_MODEL = "sonnet"
+
+
 def build_cmd(plugin, case, runs, concurrency, out, extra):
     # Both arms load a plugin, so the no-plugin run would only add cost.
     return [
         "claude", "plugin", "eval", str(plugin), "--case", case, "--runs", runs, "--concurrency", concurrency,
-        "--ablation", "none", "--scaffold", "--trust-plugin", "--no-publish",
+        "--ablation", "none", "--judge-model", JUDGE_MODEL, "--scaffold", "--trust-plugin", "--no-publish",
         "--allow-tools", "Write", "Edit", "Bash", "--json", str(out), *extra,
     ]
 
