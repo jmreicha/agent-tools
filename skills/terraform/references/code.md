@@ -21,7 +21,8 @@ House rules for HCL, for repos that don't have their own. Match the repo's exist
 | `moved.tf`     | `moved`, `import`, and `removed` blocks during a migration |
 
 - Keep locals and data sources in `main.tf`. Don't create `locals.tf`, `data.tf`, or `providers.tf`.
-- Split resources by concern, such as `iam.tf` or `dns.tf`, when `main.tf` grows past one screen of them.
+- Keep resources in `main.tf` until it reaches about 800 to 1000 lines. Below that size, add new resources to `main.tf`, even when they belong to a new concern.
+- At that size, split resources by concern, such as `iam.tf` or `dns.tf`. Moving a resource to another file in the same module keeps its address, so the split needs no `moved` blocks and the plan shows no changes.
 
 ## Block order
 
@@ -91,6 +92,35 @@ locals {
   ]
 
   auditors = "group:compliance@example.com"
+}
+```
+
+## Unfold nested values
+
+Put each level of a nested value on its own line, so the indentation shows the structure. Unfold a value when it holds a collection inside another collection, or a list of two or more long strings, such as URLs or ARNs. When a list holds a single object, keep `[{` and `}]` together and unfold the levels inside. A flat, short value, such as `depends_on = [aws_iam_role.this]` or `tags = { team = "data" }`, stays on one line.
+
+This applies to the code you write or change, even when nearby entries pack their values onto one line. Offer to unfold the rest separately, so the diff stays about one change.
+
+Hard to read, with four levels on one line:
+
+```hcl
+"iam.workloadIdentityPoolProviders" = {
+  rules = [{ allow = { values = ["https://sts.amazonaws.com", "https://token.actions.githubusercontent.com"] } }]
+}
+```
+
+Readable, one level per line:
+
+```hcl
+"iam.workloadIdentityPoolProviders" = {
+  rules = [{
+    allow = {
+      values = [
+        "https://sts.amazonaws.com",
+        "https://token.actions.githubusercontent.com",
+      ]
+    }
+  }]
 }
 ```
 

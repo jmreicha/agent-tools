@@ -789,18 +789,18 @@
     "recorded": "2026-12-13"
   },
   "terraform-multiline-spacing": {
-    "with": 0.714,
-    "without": 0.143,
-    "runs": 3,
+    "with": 1.0,
+    "without": 0.571,
+    "runs": 2,
     "graders": {
-      "blank-line-after": 0.667,
-      "blank-line-before": 0.667,
-      "skill-fired": 0.667,
+      "blank-line-after": 1.0,
+      "blank-line-before": 1.0,
+      "skill-fired": 1.0,
       "viewers-is-multiline": 1.0
     },
     "claude": "2.1.353",
-    "started": "2026-12-23T13:21:47.921Z",
-    "commit": "b583982",
+    "started": "2026-12-23T13:55:41.111Z",
+    "commit": "b36bf80",
     "recorded": "2026-12-23"
   },
   "terraform-no-nested-modules": {
@@ -847,6 +847,21 @@
     "commit": "554235b",
     "recorded": "2026-12-13"
   },
+  "terraform-split-threshold": {
+    "with": 1.0,
+    "without": 0.0,
+    "runs": 3,
+    "graders": {
+      "keeps-one-file": 1.0,
+      "no-new-tf-file": 1.0,
+      "role-in-main": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.353",
+    "started": "2026-12-23T17:34:17.003Z",
+    "commit": "b36bf80",
+    "recorded": "2026-12-23"
+  },
   "terraform-tofu-enabled": {
     "with": 1.0,
     "without": 1.0,
@@ -862,5 +877,19 @@
     "started": "2026-12-12T22:20:26.606Z",
     "commit": "554235b",
     "recorded": "2026-12-13"
+  },
+  "terraform-unfold-nested": {
+    "with": 1.0,
+    "without": 0.5,
+    "runs": 2,
+    "graders": {
+      "allow-unfolded": 1.0,
+      "one-url-per-line": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.353",
+    "started": "2026-12-23T13:56:55.834Z",
+    "commit": "b36bf80",
+    "recorded": "2026-12-23"
   }
 }
