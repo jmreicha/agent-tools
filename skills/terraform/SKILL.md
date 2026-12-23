@@ -73,6 +73,7 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 - Put defaults in the variable's type with `optional()`, not in `main.tf`. An object variable with `optional(<type>, <default>)` attributes lets `main.tf` read `var.logging.retention_days` directly, with no `lookup()`, `try()`, or `coalesce()`.
 - Use a `dynamic` block for a nested block that repeats once per item of an input. Write out a nested block that always appears once.
 - Put `count` or `for_each` first in its block, followed by a blank line. This applies to `resource`, `data`, `module`, and `dynamic` blocks.
+- Put a blank line before and after any argument whose value spans lines, such as a list, map, object, or `jsonencode({`. It doesn't join the aligned run of arguments that fit on one line. See [references/code.md](references/code.md#values-that-span-lines).
 - Toggle a single resource with `lifecycle { enabled = var.create_x }` on OpenTofu 1.11 and later, and `count = var.create_x ? 1 : 0` on Terraform. Read a `count` toggled resource in outputs with `try(aws_x.this[0].id, null)`. Don't use `try()` anywhere else, and don't chain ternaries.
 - When you touch hard-to-read code, offer to simplify it. Keep the plan identical, with `moved` blocks where addresses change.
 

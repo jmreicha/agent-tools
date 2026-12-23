@@ -788,6 +788,21 @@
     "commit": "554235b",
     "recorded": "2026-12-13"
   },
+  "terraform-multiline-spacing": {
+    "with": 0.714,
+    "without": 0.143,
+    "runs": 3,
+    "graders": {
+      "blank-line-after": 0.667,
+      "blank-line-before": 0.667,
+      "skill-fired": 0.667,
+      "viewers-is-multiline": 1.0
+    },
+    "claude": "2.1.353",
+    "started": "2026-12-23T13:21:47.921Z",
+    "commit": "b583982",
+    "recorded": "2026-12-23"
+  },
   "terraform-no-nested-modules": {
     "with": 1.0,
     "without": 1.0,

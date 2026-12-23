@@ -62,6 +62,38 @@ dynamic "string_equals" {
 }
 ```
 
+## Values that span lines
+
+An argument whose value spans lines, such as a list, map, object, or function call, gets a blank line before and after it. `terraform fmt` aligns the `=` of neighboring arguments that fit on one line, and a value that spans lines in the middle of that run is easy to miss. A comment that belongs to the argument stays directly above it. The first argument in a block doesn't need a blank line above it.
+
+Hard to scan, with `viewers` inside the aligned run:
+
+```hcl
+locals {
+  engineers = "group:engineers@example.com"
+  operators = "group:operators@example.com"
+  viewers = [
+    "group:architecture@example.com",
+  ]
+  auditors = "group:compliance@example.com"
+}
+```
+
+Readable, with `viewers` set apart:
+
+```hcl
+locals {
+  engineers = "group:engineers@example.com"
+  operators = "group:operators@example.com"
+
+  viewers = [
+    "group:architecture@example.com",
+  ]
+
+  auditors = "group:compliance@example.com"
+}
+```
+
 ## Tags and region
 
 On AWS, a module configures its own `aws` provider in `versions.tf`. The provider takes the Region and the tags from the module's inputs, so the module is self contained and the caller only passes values. Credentials come from the environment at run time, so the block sets none:
