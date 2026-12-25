@@ -21,6 +21,11 @@ Read [references/voice.md](references/voice.md) first, and write in that voice f
 
 ## Before you write
 
+**Writing a PR description? These rules decide whether it passes review:**
+
+- Read `.github/pull_request_template.md` first (use Read, not Glob — Glob skips `.github`). If a template exists, your output MUST start with its first heading verbatim and use ONLY its headings, in order, with nothing added. No `## Summary`, no `## What changed`, no `## Why` of your own invention.
+- The related ticket URL goes on its own line as a bare bullet: `- https://<full-url>`. Never `Jira:` labels, never `[text](url)` wrappers.
+- Use periods, never em dashes. No follow-up/next-steps/out-of-scope sections. No first person ("I haven't run it").
 - Read the repo first: existing docs, their folder layout, frontmatter, and naming. Match them.
 - Ask the user for the real specifics: commands, UI labels, endpoints, and expected output. Never invent product behavior.
 - State only behavior you read in the code or saw in a run. Before you write an exit code, error, or limit, trace the code path that produces it, including errors that nothing catches. Name a tested platform only when the user or CI tested it, not your own sandbox.
@@ -124,7 +129,6 @@ Readers land on one section from search, and agents retrieve one chunk at a time
 
 ## Voice and specifics
 
-- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute, about 150 words. Before you write one, `Read` `.github/pull_request_template.md`. A `Glob` skips dot folders like `.github`, so it can miss the template. When there is one, fill it in exactly, with its headings and nothing added. Otherwise use `## What`, `## Why`, and `## Links` as headings. Either way, make each Links item a bullet holding only the full URL, such as `- https://<site>.atlassian.net/browse/DBS-2948`, with no label, description, or `[text](url)` wrapper. Leave out follow up and notes sections, "Note:" lines, review findings, and first person lines like "I haven't run it". Tell the user those in your reply. The full rules are in the PR outline in [references/page-types.md](references/page-types.md). Issue and ticket bodies use the Issue outline there, which requires a Why. Don't paste agent logs, SHA lists, or metric tables. Link them.
 - Diagrams: invoke the **diagram** skill (`agent-tools:diagram`) for every diagram, including Mermaid. It owns the house style, when to suggest a diagram, and how to embed one. Don't draw diagrams by hand.
 - Code comments: invoke the **comments** skill (`agent-tools:comments`). It owns the comment rules.
 - Product UI strings are not documentation. Use the product's copy guidelines for those.
