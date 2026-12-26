@@ -1,7 +1,7 @@
 ---
 name: docs
 description: Use whenever you write, edit, tighten, rewrite, or review prose that people read, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, issue bodies, incident notes, and status updates. Covers Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose.
-version: 3.3.0
+version: 3.4.0
 tags: [documentation, writing, style]
 ---
 
@@ -19,13 +19,23 @@ Write so a tired engineer understands on the first read.
 
 Read [references/voice.md](references/voice.md) first, and write in that voice from the first draft. It's the author's own voice, and it overrides the rules below where they conflict. The rules and linters come after.
 
+## Write a PR description
+
+Skip this section when you're writing anything else. A PR body is a briefing that a reviewer can read in under a minute, about 150 words.
+
+1. `Read` `.github/pull_request_template.md` first. A `Glob` skips dot folders like `.github`, so it can miss the template.
+2. Pick the headings:
+   - **The repo has a template:** start with its first heading, and use its exact headings in order, with nothing added.
+   - **No template:** use exactly `## What`, `## Why`, and `## Links`.
+3. Say what the change does and why, at the level of behavior, and name the tests that cover it in one sentence. The diff shows the rest.
+4. Put each ticket or PR link on its own bullet holding only the full URL, such as `- https://<site>.atlassian.net/browse/DBS-2948`, with no `Jira:` label, description, or `[text](url)` wrapper.
+5. Leave out follow up, next steps, and notes sections, "Note:" lines, review findings, and first person lines like "I haven't run it". Tell the user those in your reply.
+6. Use periods, not em dashes.
+
+The full rules are in the PR outline in [references/page-types.md](references/page-types.md).
+
 ## Before you write
 
-**Writing a PR description? These rules decide whether it passes review:**
-
-- Read `.github/pull_request_template.md` first (use Read, not Glob — Glob skips `.github`). If a template exists, your output MUST start with its first heading verbatim and use ONLY its headings, in order, with nothing added. No `## Summary`, no `## What changed`, no `## Why` of your own invention.
-- The related ticket URL goes on its own line as a bare bullet: `- https://<full-url>`. Never `Jira:` labels, never `[text](url)` wrappers.
-- Use periods, never em dashes. No follow-up/next-steps/out-of-scope sections. No first person ("I haven't run it").
 - Read the repo first: existing docs, their folder layout, frontmatter, and naming. Match them.
 - Ask the user for the real specifics: commands, UI labels, endpoints, and expected output. Never invent product behavior.
 - State only behavior you read in the code or saw in a run. Before you write an exit code, error, or limit, trace the code path that produces it, including errors that nothing catches. Name a tested platform only when the user or CI tested it, not your own sandbox.
@@ -129,6 +139,9 @@ Readers land on one section from search, and agents retrieve one chunk at a time
 
 ## Voice and specifics
 
+- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. For a PR body, follow [Write a PR description](#write-a-pr-description).
+- Issue and ticket bodies use the Issue outline in [references/page-types.md](references/page-types.md), which requires a Why.
+- Don't paste agent logs, SHA lists, or metric tables. Link them.
 - Diagrams: invoke the **diagram** skill (`agent-tools:diagram`) for every diagram, including Mermaid. It owns the house style, when to suggest a diagram, and how to embed one. Don't draw diagrams by hand.
 - Code comments: invoke the **comments** skill (`agent-tools:comments`). It owns the comment rules.
 - Product UI strings are not documentation. Use the product's copy guidelines for those.
