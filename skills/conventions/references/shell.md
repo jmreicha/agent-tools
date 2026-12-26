@@ -82,5 +82,26 @@ setup() {
 
 - Use `run`, then `assert_success`, `assert_failure`, `assert_output`, or `assert_line`. Don't test `$?` or `[ ]` by hand.
 - Use `$BATS_TEST_TMPDIR` for files, and bats-file asserts to check them.
-- Stub external commands, such as `aws` or `kubectl`, with bats-mock's `stub`, and `unstub` in `teardown`, so tests never reach a real system.
+- Stub external commands, such as `aws` or `kubectl`, with bats-mock's `stub`, and `unstub` in `teardown`, so tests never reach a real system. When a stub outgrows bats-mock, write it by hand, as in [Stub a CLI by hand](#stub-a-cli-by-hand).
 - `script/test` runs `bats test/`, or `bats tests/`.
+
+## Stub a CLI by hand
+
+bats-mock expects calls in a fixed order. When a script makes many calls in an order the test doesn't care about, or the test needs a scenario switch, write a stub script instead. Put it in `test/stubs/<command>`, and put that folder first on `PATH` in `setup`.
+
+```bash
+#!/usr/bin/env bash
+# Test stub: records every call, and STUB_* variables pick the scenario.
+echo "kubectl $*" >>"$CALLS"
+case "$*" in
+  *"get secret"*) [[ " ${STUB_EXISTING_SECRETS:-} " == *" $3 "* ]] ;;
+  *"apply -f -"*) cat >>"$APPLIED" ;;
+  *) exit 0 ;;
+esac
+```
+
+- Append every call to `$CALLS`, and assert on that file: what ran, with which arguments, and what never ran.
+- Steer each scenario with a `STUB_*` variable that the test sets, such as a resource that already exists or a rollout that fails. One stub then serves every test.
+- Pass a call that changes nothing through to the real binary, such as `helm template`, with `exec "$REAL_HELM" "$@"`. The test then checks real output, not a canned copy.
+- Capture what the script would send, such as manifests on stdin or a values file, so the test asserts on content.
+- Return a fixed placeholder for a secret, such as `ADMIN-PW-VALUE`, and assert that the placeholder never shows up in output or logs.

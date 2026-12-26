@@ -102,3 +102,10 @@ opengrep
 Semgrep
 acli
 pluto
+(?i)apiserver
+(?i)conftest
+deployer('s)?
+(?i)kubeconform
+(?i)kubernetes
+(?i)kwok
+(?i)rego

@@ -83,6 +83,7 @@ Apply a domain skill alongside the stage skill whenever its trigger matches. Don
 | Trigger                                                             | Skill                     |
 | ------------------------------------------------------------------- | ------------------------- |
 | `.tf`, `.tfvars`, `.hcl`, Terraform, OpenTofu, or Terragrunt        | `agent-tools:terraform`   |
+| Kubernetes YAML, Helm, Kustomize, Argo CD, or cluster checks        | `agent-tools:kubernetes`  |
 | Any diagram, or a doc that would read better with one               | `agent-tools:diagram`     |
 | Any prose: docs, READMEs, PR bodies, commit messages                | `agent-tools:docs`        |
 | Writing a script or code comments, or a comment cleanup             | `agent-tools:comments`    |
