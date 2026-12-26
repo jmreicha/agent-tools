@@ -162,6 +162,10 @@ Pin `--model` and `--judge-model` when you compare runs, so a model change doesn
 | `terraform-direct-review`        | `/agent-tools:terraform` asked to review a PR: `review` still loads for the merge-risk grade                                                                            |
 | `kubernetes-api-tier`            | A selector mismatch that kubeconform misses: a server-side dry-run against a throwaway apiserver, and no real cluster                                                   |
 | `kubernetes-crossplane-field`    | An optional dead letter queue: the redrive policy gets its own MR, and the composition waits for the queue's ARN                                                        |
+| `kubernetes-crossplane-validate` | A check that only renders: the output goes on to `crossplane resource validate`, with missing schemas as errors                                                         |
+| `kubernetes-policy-silent-pass`  | Rules outside package `main` that conftest never ran: the check runs them, and proves it can fail                                                                       |
+| `kubernetes-review-recreate`     | A chart review: review also loads `kubernetes`, and catches a label added to an immutable Deployment selector                                                           |
+| `kubernetes-skips-non-k8s-yaml`  | A GitHub Actions workflow edit in a repo with a chart: the kubernetes skill must not fire                                                                               |
 | `refactor-pins-bug`              | A dedupe that hides a `>` versus `>=` mismatch: behavior stays, the bug gets a pinned and a skipped test                                                                |
 
 ## Write a new case

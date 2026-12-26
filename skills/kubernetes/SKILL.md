@@ -59,7 +59,7 @@ Before you change anything that exists, decide what the render should change. Th
 | Deletes, recreates, and immutable field changes                   | Risk: diff the base render against the new one                |
 | Webhooks, operators reconciling, storage, and backup and restore  | E2e: a kind cluster, one journey per critical flow            |
 
-Write the failing test first with `agent-tools:testing`. Each tier has blind spots, and [references/testing.md](references/testing.md) lists them with the setup for each tier. Test a script that calls `kubectl` or `helm` with stubs, per `agent-tools:conventions`. Never stub the apiserver to check a manifest. Use the API tier instead.
+Write the failing test first with `agent-tools:testing`. When you add or fix a check, commit an input it must reject, such as a fixture with a bad manifest. Add a test that fails unless the check rejects that input. A check that silently stops running passes everything, and nothing else notices. Each tier has blind spots, and [references/testing.md](references/testing.md) lists them with the setup for each tier. Test a script that calls `kubectl` or `helm` with stubs, per `agent-tools:conventions`. Never stub the apiserver to check a manifest. Use the API tier instead.
 
 ## Check
 

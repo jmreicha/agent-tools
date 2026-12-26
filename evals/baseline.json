@@ -535,6 +535,64 @@
     "commit": "ed28911",
     "recorded": "2026-12-26"
   },
+  "kubernetes-crossplane-validate": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 1,
+    "graders": {
+      "explains-render": 1.0,
+      "missing-schemas-fail": 1.0,
+      "skill-fired": 1.0,
+      "validates": 1.0
+    },
+    "claude": "2.1.358",
+    "started": "2026-12-26T22:32:16.056Z",
+    "commit": "f0e7ea0",
+    "recorded": "2026-12-26"
+  },
+  "kubernetes-policy-silent-pass": {
+    "with": 1.0,
+    "without": 0.6,
+    "runs": 1,
+    "graders": {
+      "proves-it-fails": 1.0,
+      "runs-the-rules": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "started": "2026-12-26T22:33:20.918Z",
+    "commit": "f0e7ea0",
+    "recorded": "2026-12-26"
+  },
+  "kubernetes-review-recreate": {
+    "with": 1.0,
+    "without": 0.286,
+    "runs": 1,
+    "graders": {
+      "grade-not-low": 1.0,
+      "kubernetes-fired": 1.0,
+      "names-immutable": 1.0,
+      "review-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "started": "2026-12-26T22:31:40.909Z",
+    "commit": "f0e7ea0",
+    "recorded": "2026-12-26"
+  },
+  "kubernetes-skips-non-k8s-yaml": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 1,
+    "graders": {
+      "chart-untouched": 1.0,
+      "no-kubernetes-skill": 1.0,
+      "release-branches": 1.0
+    },
+    "claude": "2.1.358",
+    "started": "2026-12-26T22:32:07.033Z",
+    "commit": "f0e7ea0",
+    "recorded": "2026-12-26"
+  },
   "learn-correct-repeat": {
     "with": 1.0,
     "without": 0.667,
