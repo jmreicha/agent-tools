@@ -87,7 +87,7 @@ def test_each_gateway_model_gets_its_own_baseline_file():
 def test_summary_records_the_model_that_ran():
     r = result("x", "t", [run(1.0, [])], None)
     assert eb.summarize(r)["x"]["model"] is None
-    r["modelOverride"] = "zai-coder/glm-5.3"
+    r["suite"] = {"modelOverride": "zai-coder/glm-5.3"}
     assert eb.summarize(r)["x"]["model"] == "zai-coder/glm-5.3"
 
 if __name__ == "__main__":

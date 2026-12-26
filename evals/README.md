@@ -121,8 +121,11 @@ What to expect:
 
 - The model under test is also the judge for LLM graders, because the gateway can't serve Claude. Its LLM-grader scores are softer than Sonnet's, so don't compare its numbers with `evals/baseline.json`. The question each model's baseline answers is whether the skill helps that model.
 - The cost line in the output is a Claude list-price estimate. Check usage in the gateway instead.
-- One case with both arms and one run used about 20 requests and 140k tokens on glm-5.3, mostly cached prompt. The suite is about 9M tokens per run, so start with the skills whose cases show the most lift, with `--tag <skill>`.
+- Start with the skills whose cases show the most lift, with `--tag <skill>`.
 - Bifrost logs a failed streaming request before each answer. Claude Code retries without streaming, and the retry succeeds.
+- On Linux, runs that grant Bash need `bubblewrap` and `socat` for the sandbox. Without them, every run is refused and scores 0.
+- glm-5.3 is slower than Claude, so long review cases can hit their 300s timeout. A timed-out run is left out of the score.
+- The 3-run glm-5.3 pass over the docs and review tags used about 1M tokens per case.
 
 ## Cases
 

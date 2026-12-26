@@ -54,7 +54,7 @@ def summarize(result):
             "runs": runs,
             "graders": graders,
             "claude": result.get("claudeVersion"),
-            "model": result.get("modelOverride"),
+            "model": (result.get("suite") or {}).get("modelOverride"),
             "started": result.get("startedAt"),
         }
     return out
