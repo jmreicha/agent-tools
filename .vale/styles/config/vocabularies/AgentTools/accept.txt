@@ -109,3 +109,10 @@ deployer('s)?
 (?i)kubernetes
 (?i)kwok
 (?i)rego
+XRDs?
+XRs?
+XR's
+MRs?
+MR's
+dicts?
+mutmut

@@ -8,6 +8,12 @@ A fixture is a values file for one cluster shape, such as a minimal cluster, eve
 
 Add a fixture when a new option changes what renders. A shape no fixture renders is a shape no tier checks.
 
+Make gaps fail on their own, so nobody has to remember:
+
+- List the `kind:` values in the templates, and fail when no fixture renders one of them.
+- Run complete values examples in the docs through the same tiers as the fixtures. Tag those code blocks, so a script can find them.
+- Keep the deny cases in their own fixture, and leave it out of the tiers that must pass.
+
 ## Unit
 
 [helm-unittest](https://github.com/helm-unittest/helm-unittest) renders templates with set values and asserts on the result.
@@ -15,6 +21,7 @@ Add a fixture when a new option changes what renders. A shape no fixture renders
 - Test one behavior per test: an option on, an option off, an override.
 - Use snapshots for large, stable output, and review every snapshot change in the diff as you would a code change.
 - Add a `values.schema.json`, and test that a bad value fails to render. A typo in a values key then fails at render time, not as a silently ignored key.
+- Write expected values as literals. A test that imports its expected list from the code it checks changes along with the code, and never fails.
 - When suites live outside the chart, pass each one by absolute path, because helm-unittest resolves `-f` inside the chart.
 
 ## Policy
@@ -23,6 +30,9 @@ House rules, such as required limits, labels, or allowed registries, live in reg
 
 - Every `deny` rule has a `_test.rego` beside it, with one input the rule denies and one it allows. Run them with `conftest verify`.
 - Every `deny` message names the object and the field, so a failure says what to fix.
+- Pass `--all-namespaces` when rules live in packages other than `main`. Without it, conftest runs none of them and passes.
+- Merge base and overlay values into one document with `yq` before the check. `--combine` doesn't merge. It hands the rules an array of files, so a rule on `input.<key>` matches nothing and passes.
+- Keep one real values file that breaks every rule, and fail unless the number of denies equals the number of `deny` rules. A renamed values key then can't turn a rule off, which a `_test.rego` with its own input would miss.
 - Lint rego with [regal](https://github.com/StyraInc/regal) when the repo pins it.
 
 ## Render
@@ -34,6 +44,16 @@ Render every fixture with the deployer's Helm and Kustomize versions, then check
 - [kube-score](https://github.com/zegl/kube-score), with any check the repo turns off named and explained.
 
 Blind spot: these check each object against a schema. They don't see rules the apiserver enforces in code, such as a selector that must match its pod labels.
+
+## Integrity
+
+Schema checks see one object at a time. The bugs between objects need a test over the whole render:
+
+- Service, PodDisruptionBudget, and topology spread selectors match only the pods they mean to. A PodDisruptionBudget that also matches CronJob pods can block every node drain.
+- Autoscaler targets, route backends, and Service `targetPort` values exist.
+- ConfigMap, Secret, and ServiceAccount references resolve, and so do ConfigMap keys. List the secrets that come from outside the chart.
+
+These bugs show up only when two features are on together. Render a pairwise set of feature combinations, where every pair of features appears in all four on and off states. About ten renders cover 30 features. Read the feature list from `values.schema.json`, and fail when a feature has no "on" values in the test's catalog, so a new one can't skip the test.
 
 ## API
 
@@ -63,6 +83,11 @@ Render the base commit and the working tree with the same renderer, then diff th
 - Report every added, changed, and removed object.
 - Fail on a removed object, a changed kind or namespace, and a change to an immutable field, unless the change says it means it.
 
+A chart that other repos pin needs two more checks:
+
+- **Upgrade:** render the last release tag and the working tree with the same values, across the fixtures and the pairwise combinations. Fail on any rename or immutable field change. List deliberate breaks in a file under that release tag, so they expire at the next one.
+- **Recreate snapshot:** change each value in turn, and record which ones rename an object or touch an immutable field. Commit the list, and fail when it changes. A reviewer then sees when a harmless value starts to force a recreate.
+
 ## E2e
 
 Install onto a [kind](https://kind.sigs.k8s.io) cluster for what only running pods prove: webhooks, operators reconciling, storage, networking, and backup and restore.
@@ -71,3 +96,12 @@ Install onto a [kind](https://kind.sigs.k8s.io) cluster for what only running po
 - Pin every call to the kind context. A `kubectl` shell function with `--context`, exported, also covers scripts the test calls that use plain `kubectl`.
 - Pin the node image to the fixture's Kubernetes version.
 - Offer a flag that keeps the cluster and reuses it on the next run, for fast iteration. Delete it by default.
+
+## Test the tests
+
+Run these by hand, such as before a release, because they're slow or random:
+
+- **Fuzz:** generate values from `values.schema.json`, and check that whatever passes the schema and policy also renders, with valid names and string labels. Turn each real failure into a normal test, and tighten the schema to reject the input.
+- **Mutation:** when the logic is in code, such as a Crossplane function, change it with a tool such as mutmut. A change that no test notices is a missing assertion. Asserting on whole objects catches far more than asserting on single fields.
+
+Every guard needs one input it must reject. In CI, a hook that runs only on matching paths needs a test that its pattern covers its inputs, or the check skips the change that breaks it.

@@ -1,8 +1,8 @@
 ---
 name: kubernetes
-description: House standard for Kubernetes manifests, Helm charts, Kustomize, and Argo CD apps, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values, Kustomize overlays, Argo CD apps, CRDs, or admission policies (conftest, OPA, Kyverno), upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, pluto, kwok, or kind e2e.
-version: 0.1.0
-tags: [infrastructure, kubernetes, helm, kustomize, argocd]
+description: House standard for Kubernetes manifests, Helm charts, Kustomize, Argo CD apps, and Crossplane, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values, Kustomize overlays, Argo CD apps, CRDs, admission policies (conftest, OPA, Kyverno), or Crossplane compositions, XRDs, XRs, and the Python, KCL, or Go functions that compose managed resources, upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, pluto, kwok, or kind e2e.
+version: 0.2.0
+tags: [infrastructure, kubernetes, helm, kustomize, argocd, crossplane]
 ---
 
 # Kubernetes
@@ -25,6 +25,8 @@ Find what the repo already does before you write anything:
 - Use the repo's test tiers and wrapper scripts, such as `scripts/verify-*` or `script/test`. Add a tier only when the change needs proof no existing tier gives.
 - Read the target Kubernetes version from the repo, such as a `kubernetesVersion` in values or fixtures, and check against it. A repo that targets several versions checks each one.
 - Write no field from memory. Check it with `kubectl explain <kind>.<field> --api-version=<group/version>` against a cluster of the target version, or the chart's `values.yaml` and `values.schema.json`. Look up a chart, operator, or CRD with `ctx7` first.
+- An XRD, a `Composition`, or code that builds managed resources means Crossplane. Follow [references/crossplane.md](references/crossplane.md).
+- A repo with values files but no chart deploys on a shared chart. Follow [references/apps.md](references/apps.md).
 
 ## Never surprise the cluster
 
@@ -52,6 +54,7 @@ Before you change anything that exists, decide what the render should change. Th
 | Templates, conditionals, and defaults render what values ask for  | Unit: helm-unittest, and a `values.schema.json`               |
 | House rules, such as limits, labels, and allowed registries       | Policy: conftest with tested rego                             |
 | Schema, deprecated or removed APIs, and best practice             | Render: kubeconform with CRD schemas, pluto, and kube-score   |
+| Selectors, references, and ports line up across objects           | Integrity: a test over pairwise feature combinations          |
 | What only the apiserver rejects: selectors, CEL rules, defaulting | API: server-side dry-run against kwok, one per target version |
 | Deletes, recreates, and immutable field changes                   | Risk: diff the base render against the new one                |
 | Webhooks, operators reconciling, storage, and backup and restore  | E2e: a kind cluster, one journey per critical flow            |
@@ -64,9 +67,10 @@ Run these on what you changed, in order. Use the repo's own wrappers when it has
 
 1. Unit and policy tests, such as `helm unittest` and `conftest verify`
 2. The render tier for every fixture
-3. The API tier, when Docker is available
-4. The risk diff against the base branch
-5. E2e, when the change touches what only e2e proves, and the user agrees to the run time
+3. The integrity test, when the change adds a workload, selector, or reference
+4. The API tier, when Docker is available
+5. The risk diff against the base branch
+6. E2e, when the change touches what only e2e proves, and the user agrees to the run time
 
 ## Report
 
