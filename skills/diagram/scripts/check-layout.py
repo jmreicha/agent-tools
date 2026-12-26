@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Flag layout defects: edges with a small jog, uneven group padding, an
 off-center title, text or lines below WCAG contrast, lines through labels, and
-edge labels on borders or on each other, image icons without the standard tile,
+edge labels on borders or on each other, image icons without the standard tile
+or with invalid XML,
 icon labels moved off the bottom with no line there, and badges on labels.
 Usage: check-layout.py <file.drawio>
 """
+import base64
 import os
 import re
 import sys
@@ -283,12 +285,18 @@ def side_labels(cells):
 
 
 def tiles(cells, geo):
-    """Image icons (not screenshots) must carry embed-icons.py's standard tile."""
+    """Image icons (not screenshots) must carry embed-icons.py's standard tile and parse as XML."""
     out = []
     for i, c in cells.items():
         st, b = style(c.get("style")), geo.get(i)
         if st.get("shape") == "image" and b and max(b[2], b[3]) <= 100 and st.get("iconTile") != "1":
             out.append(f"{i}: icon has no tile; use a library shape, or image() + embed-icons.py (icons.md)")
+        svg = re.search(r"image=data:image/svg\+xml,([A-Za-z0-9+/=]+)", c.get("style") or "")
+        try:
+            if svg:
+                ET.fromstring(base64.b64decode(svg.group(1)))
+        except (ET.ParseError, ValueError) as e:
+            out.append(f"{i}: icon is not valid XML, so it renders blank ({e})")
     return out
 
 

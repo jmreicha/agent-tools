@@ -1,7 +1,7 @@
 ---
 name: conventions
 description: Where code lives and how the repo runs it. Matches the repo's existing dirs and entry points first. It adds no Makefile, Taskfile, or other build system, and otherwise sets up the house defaults: language-idiomatic code paths, a canonical script/ dir of thin shell scripts with one verb per task (bootstrap, setup, test, server, cibuild), a docs/ tree with one home per document, tool versions pinned in mise.toml, a pre-commit gate, CI pipelines that call script/cibuild, and Conventional Commits with semver releases cut by cocogitto. Use when deciding where a new file, module, or script goes, adding build, run, test, or lint entry points, setting up a new repo, adopting mise, tenv, pre-commit, or Renovate, setting up Python tooling (uv, ruff, ty, pyproject.toml), testing shell scripts (bats), adding a security scan (opengrep), adding or editing CI pipelines, writing commit messages, or setting up versioning, changelogs, or releases, or when the user asks "where does this go" or mentions scripts to rule them all.
-version: 1.4.0
+version: 1.5.0
 tags: [structure, scripts, cicd, mise]
 ---
 
@@ -94,7 +94,7 @@ A pipeline is a thin wrapper. It calls `script/cibuild` and holds only what the 
 
 ## Dependency updates
 
-`renovate.json` at the repo root. Pin everything, let the bot bump: package manifests, action digests, pre-commit hook revs, and the tools in `mise.toml`. Non major updates automerge overnight after a release-age wait. Major updates stay PRs. Use one update mechanism. A repo on Dependabot keeps it and doesn't add Renovate. [references/renovate.md](references/renovate.md)
+`renovate.json` at the repo root. Pin everything, let the bot bump: package manifests, action digests, pre-commit hook revs, and the tools in `mise.toml`. Automerge non major updates only when a bad one can break nothing but a dev machine or a CI check, such as linters, hooks, and their config, and only after every check passes. Anything that ships or deploys stays a PR, and so do major updates. Use one update mechanism. A repo on Dependabot keeps it and doesn't add Renovate. [references/renovate.md](references/renovate.md)
 
 ## Commits and releases
 

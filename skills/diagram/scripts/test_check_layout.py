@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Self-check for check-layout.py's title and contrast rules: python3 test_check_layout.py"""
+import base64
 import importlib.util
 import os
 import sys
@@ -89,7 +90,10 @@ assert has(found, "l1: label overlaps l2's label") or has(found, "l2: label over
 # Every non-library icon sits on the standard tile, which embed-icons.py adds.
 d = base()
 d.vertex("bare", "Okta", "shape=image;verticalLabelPosition=bottom;image=data:image/png,AA;", 300, 300, 60, 60)
-d.vertex("tiled", "Vault", "shape=image;verticalLabelPosition=bottom;iconTile=1;image=data:image/svg+xml,AA;", 500, 300, 60, 60)
+svg_uri = lambda svg: "data:image/svg+xml," + base64.b64encode(svg.encode()).decode()
+d.vertex("tiled", "Vault", "shape=image;verticalLabelPosition=bottom;iconTile=1;image=" + svg_uri("<svg/>") + ";", 500, 300, 60, 60)
+# An icon that isn't valid XML renders blank, with no error.
+d.vertex("blank", "Keda", "shape=image;verticalLabelPosition=bottom;iconTile=1;image=" + svg_uri('<svg><use xlink:href="#p"/></svg>') + ";", 700, 300, 60, 60)
 d.vertex("shot", "", "shape=image;image=data:image/png,AA;", 300, 500, 400, 300)
 # Older diagrams draw boundaries as plain empty boxes, not containers.
 d.vertex("zone", "", "rounded=1;whiteSpace=wrap;html=1;fillColor=none;", 900, 300, 200, 300)
@@ -99,6 +103,7 @@ d.edge("zl", "z1", "z2", label="crossing", label_at=-0.25)
 found = problems(d)
 assert not has(found, "zl: label sits on"), found
 assert has(found, "bare: icon has no tile"), found
+assert has(found, "blank: icon is not valid XML"), found
 assert not has(found, "tiled:") and not has(found, "shot:"), found
 
 # Icon labels go below; moving one is only for an icon with a line at its bottom.

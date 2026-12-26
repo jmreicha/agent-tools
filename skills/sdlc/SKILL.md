@@ -1,7 +1,7 @@
 ---
 name: sdlc
-description: Entry point for software work. Sets a measurable goal with done checks, finds the lifecycle stage (design, spec, test, implement, security review, observe, refactor, docs, ship, learn), and routes to the matching agent-tools skill and any domain skill, such as Terraform. Use when starting any coding, infrastructure, or docs task, when asked "where do I start", "set a goal", or "what does done look like", or when invoked as /sdlc.
-version: 2.1.0
+description: Entry point for software work. Sets a measurable goal with done checks, finds the lifecycle stage (design, spec, test, implement, security review, observe, refactor, docs, ship, learn), and routes to the matching agent-tools skill and any domain skill, such as Terraform. Splits a prompt that holds several tasks and runs the independent ones in parallel subagents. Use when starting any coding, infrastructure, or docs task, when one prompt asks for several things, when asked "where do I start", "set a goal", or "what does done look like", or when invoked as /sdlc.
+version: 2.2.0
 tags: [workflow, planning, routing]
 ---
 
@@ -35,6 +35,29 @@ Write this before any code. Keep it under 10 lines.
 ## Set the table
 
 For small and larger tasks, invoke `agent-tools:clean` before the first stage. It clears safe junk, installs the tools, and records the baseline test result, so a later failure is never one that was already there.
+
+## Split several tasks
+
+When one prompt holds two or more tasks, sort them before you start any. Run the isolated ones in parallel subagents, because one at a time makes the user wait for work that never depended on each other. This skill is the user's standing request for those subagents, so don't ask again.
+
+A task is **isolated** when all of these hold:
+
+- It needs no result, decision, or name from another task in the prompt.
+- You can list the files it will change, and no other task changes them. Shared files count, such as a lockfile, a changelog, or generated docs.
+- It needs no answer from the user. Ask every open question first, in one message.
+- It's bigger than the brief you'd write for it. Do a fix of a few lines yourself.
+- It changes nothing outside the repo. Applies, deploys, pushes, and tickets stay with you.
+
+Then run them:
+
+1. Show the split in a few lines: which tasks run in parallel, which wait, and what each one waits for.
+2. Set the table once, before anything starts. Subagents skip it.
+3. Start all the isolated tasks in one message, up to 5 at a time. Give each subagent its own goal contract, the files it owns, the stage and domain skills to load, and the smallest test command that covers its work.
+4. Tell each one to change only the files it owns, to leave git and the full test suite to you, and to stop and report when it needs another file. Everyone shares one working tree, so a stray `git stash` or formatter run breaks the others.
+5. Meanwhile, work on the tasks that aren't isolated, as long as they stay out of files a subagent owns.
+6. When all of them finish, read the combined diff, run each done check and the full suite yourself, and review the whole change once with `agent-tools:review`. A subagent's "done" is a claim until you've seen the output.
+
+Tasks that share files run in order, in one agent. Use a worktree to separate them only when the user asks for one.
 
 ## Route by stage
 
@@ -73,4 +96,4 @@ Right before any outward write, such as a PR, issue, ticket, or commit message, 
 
 ## Report
 
-End with the goal contract, each done check with its real output, the stages you skipped and why, and what's left.
+End with the goal contract, each done check with its real output, the stages you skipped and why, and what's left. For several tasks, give one line per task with its check, including any that failed or stopped.

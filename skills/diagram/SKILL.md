@@ -1,7 +1,7 @@
 ---
 name: diagram
 description: Use whenever the answer includes any diagram, including a short Mermaid flowchart or sequence diagram for a README or chat reply. Covers drawing, sketching, or visualizing architecture, infrastructure, network and traffic paths, request flows, pipelines, and systems as draw.io (.drawio), Excalidraw, or Mermaid, exporting a diagram to PNG, SVG, or PDF, and spotting when an existing doc would read better with a diagram.
-version: 1.2.0
+version: 1.2.1
 tags: [diagrams, drawio, excalidraw, architecture]
 ---
 
@@ -27,7 +27,7 @@ The look stays close to draw.io defaults. Color is for vendor icons and the occa
 
 - **Accurate.** Put each thing where it actually lives. Use a vendor icon only for the real product, and a plain box for a generic concept. Trace every edge that crosses a boundary to its real hops (DNS, then CDN, load balancer, NAT, IGW, or private endpoint, then service) before you draw it, including PrivateLink: a vendor hostname (`collector.newrelic.com`) can resolve to an endpoint inside the VPC instead of the internet. An edge drawn inside one VPC says the traffic stays private.
 
-- **Ask the platforms that already know.** When a security or inventory platform is connected (the Wiz MCP, or another CNAPP, CSPM, or CMDB tool), query it for every resource in scope before you draw. Pull its graph relationships (what connects to what, who can assume which role), its exposure and attack paths, and its open issues with their severity. Check the edges you drew from code or the CLI against it. Name it in the subtitle's sources (`Source: repo, AWS CLI, Wiz, 2026-12-09`). When it disagrees with the CLI or the repo, tell the user instead of quietly picking one. When nothing is connected, say which checks it would have added.
+- **Ask the platforms that already know.** When a security or inventory platform is connected (the Wiz MCP, or another CNAPP, CSPM, or CMDB tool), query it for every resource in scope before you draw. Pull its graph relationships (what connects to what, who can assume which role), its exposure and attack paths, and its open issues with their severity. Check the edges you drew from code or the CLI against it. Name it in the subtitle's sources (`Source: repo, AWS CLI, Wiz, 2026-12-09`). When it disagrees with the CLI or the repo, tell the user instead of quietly picking one.
   - In Wiz, issue search matches issue names, not resource names, and grouping issues by namespace returns unlabeled groups. Find a resource's findings with `graph_search` in free text (`RDS cluster <name> with its open configuration findings`), and an issue's blast radius with `get_issue_security_graph`.
 
 - **Specific names.** Label every account, resource, and service with its real name (`InternalServices-Stg (320343233951)`, `claude-gateway-prod-reports`), not a placeholder named after what it holds or does (`Claude Gateway account`). If the source gives only an ID, look the name up (`~/.aws/config`, `organizations describe-account`, tags, the repo). If you can't find it, use the ID alone.
@@ -167,6 +167,8 @@ A diagram that looks fine in the XML often isn't once it renders, so check it bo
 8. In a multipage file, when a fact changes on one page (a hop, port, or name), update every page that shows that node or edge.
 
 9. Confirm no `image=https` remains (see [references/icons.md](references/icons.md)). The `Updated` date is today. The subtitle's data date comes from the source, so the two can differ.
+
+10. When the file has a Security page and you had no security or inventory platform to query, say so in your reply, in one line that names what one like Wiz would add for these resources, such as attack paths, open issues, or relationships the source leaves out. Without it, the reader takes your inferred issues for a full scan.
 
 Export only when asked, and keep the diagram embedded so it stays editable:
 

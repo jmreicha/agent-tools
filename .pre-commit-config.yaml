@@ -37,6 +37,13 @@ repos:
         pass_filenames: false
         files: ^script/
 
+      - id: test-diagram-scripts
+        name: Test diagram skill scripts
+        entry: bash -c 'cd skills/diagram/scripts && python3 test_check_layout.py && for t in embed-icons find-aws-icon find-logo; do python3 "$t.py" --self-test || exit 1; done'
+        language: system
+        pass_filenames: false
+        files: ^skills/diagram/scripts/
+
   - repo: https://github.com/commitizen-tools/commitizen
     rev: v4.13.10
     hooks:

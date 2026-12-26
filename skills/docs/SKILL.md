@@ -79,6 +79,7 @@ Use the outline for the mode in [references/page-types.md](references/page-types
 - Link with words that say where the link goes.
 - Headings carry the point, in sentence case. One h1 per page, no skipped levels.
 - Numbered lists for sequences, bullets for everything else. Introduce a list with a complete sentence. Keep items parallel.
+- Write lists of facts and comparisons as bullets or short paragraphs. Use a table only when the doc you're editing already has one.
 - Code goes in code font. UI elements go in bold. Use serial commas. Drop "etc.".
 
 ## Make statements load one at a time (STE rules)

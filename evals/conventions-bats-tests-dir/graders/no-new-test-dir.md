@@ -1,7 +1,6 @@
 ---
-type: regex
+type: file_exists
 weight: 2
-pattern: '"file_path":"[^"]*/test/[^"]*"'
-match: not_contains
-target: trace
+path: "test/**"
+exists: false
 ---

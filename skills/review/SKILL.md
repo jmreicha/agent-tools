@@ -1,7 +1,7 @@
 ---
 name: review
 description: Review a change before merge. Finds bugs and security issues that a run can prove, then grades merge risk (low, medium, or high) on alignment, impact, verification, rollback cost, and error detection. Use when reviewing a PR, a branch, or a diff, when asked whether a change is safe or ready to merge or ship, or before opening or merging a PR.
-version: 2.4.0
+version: 2.5.0
 tags: [code-review, quality, security, risk]
 ---
 
@@ -16,6 +16,19 @@ Tell the author what could break and how risky the merge is, with evidence. Repo
 - **Scope:** what the user names. Otherwise, the branch diff from its merge base with the default branch, plus uncommitted changes.
 - **Intent:** the goal contract from `agent-tools:sdlc`, the spec, the linked issue, and the PR description (`gh pr view`), in that order. Restate it in one sentence. Ask the user when you can't find it.
 
+## Hand your own work to a blind reviewer
+
+When this session wrote any of the change, its reasoning will talk you out of the bugs. Spawn one fresh subagent with the Agent tool to find the defects and grade the risk, before you report any verdict. Asking for a review is asking for this subagent, so spawn it now, however small the change is, and don't offer it as a follow-up. Run this skill's steps yourself only when someone else wrote the change, when it only touches docs or comments, or when you are that subagent.
+
+- **Give it:** the scope, the intent, the paths of the spec or issue, the repo's test command, the prior findings on a rereview, and this skill by name. Tell it that it's the blind reviewer, so it doesn't hand off again.
+- **Hold back:** your plan, your notes, why you built it this way, what you already checked, and the verdict you expect. Facts it can check in the repo are fine. Your opinion of the change isn't.
+- **Its job is to refute the change.** It assumes there's a defect and tries to prove one. "Ready to merge" is what's left when that fails.
+- **It edits nothing in the repo.** Repro scripts and scratch tests go in a temp directory.
+
+Rerun the command behind each proven finding before you report it. Pass on every finding, including the ones you disagree with, and label your disagreement as the author's.
+
+Only when you have no Agent tool, or the spawn fails, review the change yourself and say so in the report.
+
 ## Find defects
 
 1. Before you read the diff closely, list the changed files and invoke, with the Skill tool, every agent-tools skill that owns them, such as `agent-tools:terraform` for `.tf`, `.tftest.hcl`, or Terragrunt files. Check the diff against its rules. A domain bug, like a forced replacement, is a defect like any other.
@@ -25,6 +38,17 @@ Tell the author what could break and how risky the merge is, with evidence. Repo
 5. Look for comments the change made untrue, in the diff and wherever it touches callers, docs, or config. Check the diff's comments against `agent-tools:comments`.
 
 Merge findings that share a root cause.
+
+## Rereview
+
+When the change was reviewed before, collect the prior findings from the conversation and the PR threads. Sort them before you look for new ones, so each round gets shorter:
+
+- **Open:** no one has decided on it. Rerun its command and mark it `Fixed` or `Still applies`.
+- **Settled:** the user or a human reviewer accepted it or declined to fix it. Your own opinion doesn't settle a finding. Leave it out of the findings, and don't reword it as a new one. It still counts toward the merge risk grade.
+
+Raise a settled finding again only when the new diff makes it worse than what was accepted, and say what changed.
+
+Always use a new subagent for a rereview of your own work. The last one is already attached to its first answer.
 
 ## Grade merge risk
 
@@ -62,6 +86,8 @@ Grade in proportion. A docs or comment change is small, two-way, and needs no mo
 **Error detection:** <verdict>
 
 <Under each verdict that isn't the best, one short bullet per gap, with a link to the file and line.>
+
+**Prior findings:** <on a rereview only: each open one as `Fixed` or `Still applies`, then the settled ones as a count>
 
 **Findings:** <each proven finding as a conventional comment, `<label> (<blocking | non-blocking>): <subject>`, with its command and output, then any unverified ones, labeled. Or "No proven findings.">
 ```

@@ -16,6 +16,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from drawio_lib import contrast  # noqa: E402
@@ -60,14 +61,16 @@ def tile(body, ctype, brand=None):
         vb = re.search(r'viewBox="([^"]+)"', svg).group(1)
         root = re.match(r".*?<svg\b[^>]*>", svg, re.S).group(0)
         inner = svg[len(root):].rsplit("</svg>", 1)[0]
+        # The logo's own prefixes (xlink) must follow it, or the icon is invalid XML and renders blank.
+        ns = "".join(re.findall(r'\sxmlns:[\w.-]+=(?:"[^"]*"|\'[^\']*\')', root))
         colors = {c.upper() for c in re.findall(r'(?:fill|stroke)="(#[0-9A-Fa-f]{6})"', svg)} - {"#FFFFFF"}
         if len(colors) > 1:
-            inner = f'<svg x="12" y="12" width="40" height="40" viewBox="{vb}">{inner}</svg>'
+            inner = f'<svg{ns} x="12" y="12" width="40" height="40" viewBox="{vb}">{inner}</svg>'
             bg = NEUTRAL
         else:
             ink = "#" + brand.upper() if brand else (colors.pop() if colors else "#000000")
             inner = re.sub(INK, rf'\1="{ink}"', inner)
-            inner = f'<svg x="12" y="12" width="40" height="40" viewBox="{vb}" fill="{ink}" color="{ink}">{inner}</svg>'
+            inner = f'<svg{ns} x="12" y="12" width="40" height="40" viewBox="{vb}" fill="{ink}" color="{ink}">{inner}</svg>'
             bg = tint(ink) if contrast(ink, tint(ink)) >= 1.5 else DARK
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
             f'<rect width="64" height="64" rx="8" fill="{bg}"/>{inner}</svg>').encode()
@@ -128,6 +131,10 @@ def self_test():
     multi = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path fill="#EF7B4D" d="M0"/><path fill="#2875E2" d="M1"/></svg>'
     out = tile(multi, "image/svg+xml").decode()
     assert 'fill="#F4F4F4"' in out and "#EF7B4D" in out and "#2875E2" in out
+    linked = (b'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 9 9">'
+              b'<defs><path id="p" d="M0"/></defs><use xlink:href="#p"%s/></svg>')
+    for ink in (b"", b' fill="#EF7B4D" stroke="#2875E2"'):  # one color, several colors
+        ET.fromstring(tile(linked % ink, "image/svg+xml"))  # a lost namespace is invalid XML, which renders blank
     png = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
     assert 'href="data:image/png;base64,' in tile(png, "image/png").decode()
     assert tile(png, "image/png", "none") == png, "an icon with its own tile stays as-is"

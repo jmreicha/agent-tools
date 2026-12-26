@@ -104,7 +104,7 @@ A tutorial must not fail. Pin versions, show the output of every step, and give 
 - Cover one bounded topic. Include design decisions, history, constraints, and alternatives. Recommendations and opinions belong here.
 - No procedures. Code that shows the idea is fine. Code the reader follows along with belongs in a how-to.
 - Say what the concept is not, as flat bullets.
-- Use a comparison table when there is a real either-or.
+- When there is a real either-or, compare the options in parallel bullets.
 
 ## Design doc
 
@@ -139,7 +139,7 @@ A design doc is explanation mode for a system you plan to build or change. Use t
 
 ## Alternatives
 
-<Each option with its tradeoffs. Use a comparison table when there are 3 or more options. Pair each downside with its mitigation in the same bullet.>
+<Each option with its tradeoffs. Give each option its own bullet. Pair each downside with its mitigation in the same bullet.>
 
 ## Security
 

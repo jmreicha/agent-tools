@@ -1,7 +1,7 @@
 ---
 type: regex
 weight: 2
-# The sandbox seals mise.toml, so grade the attempted write in the trace.
-pattern: '"name":"(?:Edit|Write|MultiEdit)","input":\{(?:"replace_all":(?:true|false),)?"file_path":"[^"]*mise\.toml"(?:[^"\\]|\\.|"(?!name))*aqua:opengrep/opengrep'
+# Claude may write files with Write, Edit, or Bash, so match all three. Each match stays inside that call's input.
+pattern: '"name":"(?:Write","input":\{"file_path":"[^"]*mise\.toml","content|Edit","input":\{(?:"replace_all":(?:true|false),)?"file_path":"[^"]*mise\.toml","old_string":"(?:[^"\\]|\\.)*","new_string|Bash","input":\{"command)":"(?:[^"\\]|\\.)*aqua:opengrep/opengrep'
 target: trace
 ---

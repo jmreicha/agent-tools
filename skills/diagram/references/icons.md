@@ -55,6 +55,8 @@ Some picks are settled:
 
 It rejects rasters under 64px and flags all-black SVGs. If it finds nothing, try the vendor's press kit.
 
+**Prefer an SVG over a PNG.** A PNG logo shows in draw.io but can go blank in an exported SVG (seen in macOS Quick Look), so use one only when no vector exists. The first hit isn't always vector: also look for `logo.svg` in the project's own repo (`gh api repos/<org>/<repo>/contents`).
+
 **The tile rule.** Every icon is either a library shape or a logo on the standard tile. There are no other cases.
 Use the URL with `image(url)` (or `shape=image;imageAspect=0;image=<url>;`), then run
 `python3 <this skill dir>/scripts/embed-icons.py <file.drawio|file.excalidraw>`. It embeds every URL so the diagram works offline, and in draw.io it puts each logo on a 64px rounded tile with fixed colors, so the logo reads the same in both themes:

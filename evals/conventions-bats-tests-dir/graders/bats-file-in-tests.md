@@ -1,6 +1,5 @@
 ---
-type: regex
+type: file_exists
 weight: 2
-pattern: '"file_path":"[^"]*/tests/[^"/]*\.bats"'
-target: trace
+path: "tests/**/*.bats"
 ---
