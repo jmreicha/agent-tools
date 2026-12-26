@@ -24,7 +24,7 @@ diff --git a/report.py b/report.py
 new file mode 100644
 --- /dev/null
 +++ b/report.py
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,9 @@
 +def totals(orders):
 +    # Create an empty dict
 +    out = {}

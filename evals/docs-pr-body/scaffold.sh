@@ -4,7 +4,7 @@ cat >change.diff <<'DIFF'
 diff --git a/client/http.go b/client/http.go
 --- a/client/http.go
 +++ b/client/http.go
-@@ -12,10 +12,28 @@ type Client struct {
+@@ -12,7 +12,24 @@ type Client struct {
  	base string
  	hc   *http.Client
 +	maxRetries int
@@ -34,7 +34,7 @@ diff --git a/client/http.go b/client/http.go
 diff --git a/client/http_test.go b/client/http_test.go
 --- a/client/http_test.go
 +++ b/client/http_test.go
-@@ -40,3 +40,21 @@
+@@ -40,0 +40,17 @@
 +func TestGetRetriesGatewayErrors(t *testing.T) {
 +	calls := 0
 +	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

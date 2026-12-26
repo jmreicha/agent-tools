@@ -4,7 +4,7 @@ cat >change.diff <<'DIFF'
 diff --git a/README.md b/README.md
 --- a/README.md
 +++ b/README.md
-@@ -3,7 +3,7 @@
+@@ -3,1 +3,1 @@
 -Run `make tset` to run the unit tests.
 +Run `make test` to run the unit tests.
 DIFF
