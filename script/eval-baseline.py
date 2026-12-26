@@ -32,14 +32,22 @@ def baseline_path(model):
     return REPO / "evals" / "baselines" / (model.replace("/", "-") + ".json")
 
 
+# The agent ran out of time or turns: graders may pass on half-done work, so the run fails.
+UNFINISHED = ("timed out after", "Reached maximum number of turns")
+
+
+def unfinished(run):
+    return any(m in (run.get("error") or "") for m in UNFINISHED)
+
+
 def _arm(runs):
-    # An errored run measures the harness, not the skill, so it doesn't count.
-    good = [r for r in runs or [] if not r.get("error")]
+    # Other errors measure the harness, not the skill, so those runs don't count.
+    good = [r for r in runs or [] if not r.get("error") or unfinished(r)]
     if not good:
         return None, {}, 0
-    score = round(sum(r["score"] for r in good) / len(good), 3)
+    score = round(sum(0 if unfinished(r) else r["score"] for r in good) / len(good), 3)
     names = {g["name"] for r in good for g in r["graders"]}
-    rates = {n: round(sum(g["passed"] for r in good for g in r["graders"] if g["name"] == n) / len(good), 3) for n in sorted(names)}
+    rates = {n: round(sum(g["passed"] and not unfinished(r) for r in good for g in r["graders"] if g["name"] == n) / len(good), 3) for n in sorted(names)}
     return score, rates, len(good)
 
 

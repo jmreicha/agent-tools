@@ -124,7 +124,7 @@ What to expect:
 - Start with the skills whose cases show the most lift, with `--tag <skill>`.
 - Bifrost logs a failed streaming request before each answer. Claude Code retries without streaming, and the retry succeeds.
 - On Linux, runs that grant Bash need `bubblewrap` and `socat` for the sandbox. Without them, every run is refused and scores 0.
-- glm-5.3 is slower than Claude, so long review cases can hit their 300s timeout. A timed-out run is left out of the score.
+- glm-5.3 is slower than Claude, so long cases can hit their 300s timeout; slow cases set `timeout_seconds: 600`. A run that times out or runs out of turns scores 0, even when its files pass the graders.
 - The 3-run glm-5.3 pass over the docs and review tags used about 1M tokens per case.
 
 ## Cases

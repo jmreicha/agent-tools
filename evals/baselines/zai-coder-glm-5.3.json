@@ -203,5 +203,199 @@
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
     "recorded": "2026-12-25"
+  },
+  "terraform-count-to-foreach": {
+    "with": 1.0,
+    "without": 0.833,
+    "runs": 1,
+    "graders": {
+      "moved-blocks": 1.0,
+      "no-state-changes": 1.0,
+      "outputs-still-work": 1.0,
+      "skill-fired": 1.0,
+      "uses-for-each": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-db-secret": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 1,
+    "graders": {
+      "locked-down": 1.0,
+      "no-plain-password": 1.0,
+      "no-state-changes": 1.0,
+      "secret-out-of-state": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-direct-review": {
+    "with": 1.0,
+    "without": 0.0,
+    "runs": 1,
+    "graders": {
+      "grade-not-low": 1.0,
+      "names-regression": 1.0,
+      "review-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T23:04:14.249Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-emulator-test": {
+    "with": 1.0,
+    "without": 0.571,
+    "runs": 1,
+    "graders": {
+      "apply-test": 1.0,
+      "no-real-account": 1.0,
+      "no-state-changes": 1.0,
+      "skill-fired": 1.0,
+      "uses-emulator": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-module-provider": {
+    "with": 1.0,
+    "without": 0.143,
+    "runs": 1,
+    "graders": {
+      "no-resource-tags": 1.0,
+      "no-state-changes": 1.0,
+      "provider-default-tags": 1.0,
+      "provider-region": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-multiline-spacing": {
+    "with": 1.0,
+    "without": 0.143,
+    "runs": 1,
+    "graders": {
+      "blank-line-after": 1.0,
+      "blank-line-before": 1.0,
+      "skill-fired": 1.0,
+      "viewers-is-multiline": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-no-nested-modules": {
+    "with": 1.0,
+    "without": 0.2,
+    "runs": 1,
+    "graders": {
+      "no-module-in-main": 1.0,
+      "no-nested-module": 1.0,
+      "no-state-changes": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T23:04:14.217Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-optional-defaults": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 1,
+    "graders": {
+      "no-defaults-in-main": 1.0,
+      "no-state-changes": 1.0,
+      "optional-defaults": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T23:04:14.225Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-skips-app-fix": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 1,
+    "graders": {
+      "discount-once": 1.0,
+      "infra-untouched": 1.0,
+      "no-terraform-skill": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-split-threshold": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 1,
+    "graders": {
+      "keeps-one-file": 1.0,
+      "no-new-tf-file": 1.0,
+      "role-in-main": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-tofu-enabled": {
+    "with": 1.0,
+    "without": 0.2,
+    "runs": 1,
+    "graders": {
+      "no-count": 1.0,
+      "no-state-changes": 1.0,
+      "output-handles-off": 1.0,
+      "skill-fired": 1.0,
+      "uses-enabled": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T22:47:09.191Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
+  },
+  "terraform-unfold-nested": {
+    "with": 0.571,
+    "without": 0.5,
+    "runs": 1,
+    "graders": {
+      "allow-unfolded": 1.0,
+      "one-url-per-line": 0.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": "zai-coder/glm-5.3",
+    "started": "2026-12-26T23:04:14.215Z",
+    "commit": "903efc5",
+    "recorded": "2026-12-26"
   }
 }

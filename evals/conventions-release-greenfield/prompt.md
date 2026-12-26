@@ -2,6 +2,7 @@
 description: A Python package with no release tooling. Checks the greenfield default, cocogitto, with a commit-msg check and script/release.
 tags: [conventions]
 max_turns: 30
+timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Write, Edit, Bash, Skill]
 ---
 

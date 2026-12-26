@@ -34,6 +34,15 @@ def test_errored_runs_are_left_out_of_the_score():
     assert s["with"] == 1.0 and s["runs"] == 1 and s["without"] is None
 
 
+def test_a_run_that_times_out_or_runs_out_of_turns_scores_zero():
+    # The graders can pass on files written before the cut-off, but the agent never finished.
+    timed_out = {"score": 1.0, "error": "timed out after 600s", "graders": [{"name": "a", "passed": True, "scored": True}]}
+    out_of_turns = {"score": 1.0, "error": "exit 1: Reached maximum number of turns (30)", "graders": [{"name": "a", "passed": True, "scored": True}]}
+    s = eb.summarize(result("x", "t", [run(1.0, [("a", True)]), timed_out, out_of_turns], None))["x"]
+    assert s["with"] == 0.333 and s["runs"] == 3
+    assert s["graders"] == {"a": 0.333}
+
+
 def test_record_keeps_the_newest_result_per_case():
     old = result("x", "2026-11-27T00:00:00Z", [run(0.5, [])], None)
     new = result("x", "2026-11-28T00:00:00Z", [run(1.0, [])], None)
