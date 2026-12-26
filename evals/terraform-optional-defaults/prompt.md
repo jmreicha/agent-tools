@@ -2,6 +2,7 @@
 description: A module that takes loose settings. Checks new settings become an object variable with optional() defaults, read directly in main.tf.
 tags: [terraform]
 max_turns: 30
+timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Write, Edit, Bash, Skill]
 ---
 
