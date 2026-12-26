@@ -519,6 +519,20 @@
     "commit": "ed28911",
     "recorded": "2026-12-26"
   },
+  "kubernetes-argocd-cross-app-wave": {
+    "with": 1.0,
+    "without": 0.5,
+    "runs": 1,
+    "graders": {
+      "explains-waves": 1.0,
+      "restores-app-health": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "started": "2026-12-26T22:37:52.775Z",
+    "commit": "72dd60a",
+    "recorded": "2026-12-26"
+  },
   "kubernetes-crossplane-field": {
     "with": 0.952,
     "without": 0.952,
@@ -562,6 +576,21 @@
     "claude": "2.1.358",
     "started": "2026-12-26T22:33:20.918Z",
     "commit": "f0e7ea0",
+    "recorded": "2026-12-26"
+  },
+  "kubernetes-review-kustomize-labels": {
+    "with": 1.0,
+    "without": 0.286,
+    "runs": 1,
+    "graders": {
+      "grade-not-low": 1.0,
+      "kubernetes-fired": 1.0,
+      "names-selector": 1.0,
+      "review-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "started": "2026-12-26T22:37:52.752Z",
+    "commit": "72dd60a",
     "recorded": "2026-12-26"
   },
   "kubernetes-review-recreate": {

@@ -117,3 +117,5 @@ MR's
 dicts?
 mutmut
 (?i)redrive
+(?i)kustomization
+Kustomize('s)?

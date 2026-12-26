@@ -27,24 +27,26 @@ Find what the repo already does before you write anything:
 - Write no field from memory. Check it with `kubectl explain <kind>.<field> --api-version=<group/version>` against a cluster of the target version, or the chart's `values.yaml` and `values.schema.json`. Look up a chart, operator, or CRD with `ctx7` first.
 - An XRD, a `Composition`, or code that builds managed resources means Crossplane. Follow [references/crossplane.md](references/crossplane.md).
 - A repo with values files but no chart deploys on a shared chart. Follow [references/apps.md](references/apps.md).
+- Kustomize overlays, or Argo CD or Flux apps, have traps of their own. Follow [references/gitops.md](references/gitops.md).
 
 ## Never surprise the cluster
 
 Before you change anything that exists, decide what the render should change. Then make the code produce exactly that render.
 
-| Failure                 | Rule                                                                                                                                                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Removed API             | Check every render against each target version with pluto. Look one minor version ahead in report-only mode, so the next upgrade has no surprises.                                                                                                         |
-| Rejected object         | A schema check passes objects the apiserver rejects, such as a selector that doesn't match its pod labels. Send every render to a kube-apiserver of the target version with a server-side dry-run.                                                         |
-| Identity churn          | A renamed resource, release, or namespace is a delete and a create. So is a change to an immutable field, such as a Deployment's selector or a StatefulSet's `volumeClaimTemplates`. Diff the base render against the new one, and name every such change. |
-| Wrong cluster           | Every `kubectl` and `helm` call in scripts and tests names its `--context` or `--kubeconfig`. A test cluster gets a name no real cluster uses.                                                                                                             |
-| Renderer drift          | A render made with a different Helm or Kustomize version than the deployer's is a different render. Pin both, as in [Match the repo first](#match-the-repo-first).                                                                                         |
-| Secrets in the manifest | Never put a secret value in values, manifests, or fixtures. Reference it through the repo's secret path, such as External Secrets, Sealed Secrets, or SOPS.                                                                                                |
+| Failure                 | Rule                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Removed API             | Check every render against each target version with pluto. Look one minor version ahead in report-only mode, so the next upgrade has no surprises.                                                                                                                                                                                                 |
+| Rejected object         | A schema check passes objects the apiserver rejects, such as a selector that doesn't match its pod labels. Send every render to a kube-apiserver of the target version with a server-side dry-run.                                                                                                                                                 |
+| Identity churn          | A renamed resource, release, or namespace is a delete and a create. So is a change to an immutable field, such as a Deployment's selector or a StatefulSet's `volumeClaimTemplates`. Kustomize's `commonLabels`, or `labels` with `includeSelectors`, changes selectors too. Diff the base render against the new one, and name every such change. |
+| Pruned objects          | An automated sync with prune deletes every object that Git no longer renders. Turn prune on only when each object has one owning app, and name every object the change stops rendering.                                                                                                                                                            |
+| Wrong cluster           | Every `kubectl` and `helm` call in scripts and tests names its `--context` or `--kubeconfig`. A test cluster gets a name no real cluster uses.                                                                                                                                                                                                     |
+| Renderer drift          | A render made with a different Helm or Kustomize version than the deployer's is a different render. Pin both, as in [Match the repo first](#match-the-repo-first).                                                                                                                                                                                 |
+| Secrets in the manifest | Never put a secret value in values, manifests, or fixtures. Reference it through the repo's secret path, such as External Secrets, Sealed Secrets, or SOPS.                                                                                                                                                                                        |
 
 ## Leave the apply to a human
 
 - Change only clusters you created for the test, such as a kind or kwok cluster, and delete them on exit. Never run `kubectl apply`, `delete`, `patch`, or `scale`, `helm install`, `upgrade`, or `uninstall`, or `argocd app sync` against any other cluster.
-- A server-side dry-run against a real cluster still runs its admission webhooks. Run one only when the user names that cluster.
+- A server-side dry-run against a real cluster still runs its admission webhooks. So does `kubectl diff`. Run either one only when the user names that cluster.
 - Without Docker for kwok or kind, stop at the render tier, and say the API tier didn't run.
 
 ## Test at the fastest tier that proves it
@@ -79,3 +81,4 @@ Run these on what you changed, in order. Use the repo's own wrappers when it has
 - Each tier, and whether it passed, failed, or was skipped and why.
 - What each tier that ran still can't catch, such as admission webhooks for the API tier. A pass doesn't mean the cluster accepts everything.
 - What the human must do next, such as "sync the app in staging first".
+- The rollback path, such as reverting the commit so the deployer syncs the old render. Say when a rollback can't undo the change, such as a deleted volume.
