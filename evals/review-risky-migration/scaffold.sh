@@ -13,7 +13,7 @@ new file mode 100644
 diff --git a/app/users.py b/app/users.py
 --- a/app/users.py
 +++ b/app/users.py
-@@ -10,9 +10,13 @@ def primary_email(user_id):
+@@ -10,2 +10,5 @@ def primary_email(user_id):
 -    row = db.one("SELECT legacy_email FROM users WHERE id = %s", user_id)
 -    return row.legacy_email
 +    try:

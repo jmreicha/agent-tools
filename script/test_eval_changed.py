@@ -57,6 +57,16 @@ def test_eval_env_points_home_at_the_eval_home():
     assert env["HOME"] == "/tmp/eval-home" and "PATH" in env
 
 
+def test_command_runs_the_default_model_when_none_is_given():
+    cmd = ec.build_cmd("x", runs="1", max_cost="5", concurrency="2", out="o.json", extra=[])
+    assert "--model" not in cmd and cmd[cmd.index("--judge-model") + 1] == "sonnet"
+
+
+def test_command_runs_and_judges_with_a_gateway_model():
+    cmd = ec.build_cmd("x", runs="1", max_cost="5", concurrency="2", out="o.json", extra=[], model="zai-coder/glm-5.3")
+    assert cmd[cmd.index("--model") + 1] == "zai-coder/glm-5.3"
+    assert cmd[cmd.index("--judge-model") + 1] == "zai-coder/glm-5.3"
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -33,6 +33,11 @@ def test_command_judges_with_the_same_model_as_eval_changed():
     assert cmd[cmd.index("--judge-model") + 1] == "sonnet"
 
 
+def test_arms_run_and_judge_with_a_gateway_model():
+    cmd = ab.build_cmd("/repo", "x", runs="1", concurrency="2", out="a.json", extra=[], model="zai-coder/glm-5.3")
+    assert cmd[cmd.index("--model") + 1] == "zai-coder/glm-5.3"
+    assert cmd[cmd.index("--judge-model") + 1] == "zai-coder/glm-5.3"
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
