@@ -76,6 +76,20 @@ def test_negative_lift_flags_only_cases_where_the_plugin_scores_below_no_plugin(
     assert eb.negative_lift(now) == ["hurts"]
 
 
+def test_claude_keeps_the_original_baseline_file():
+    assert eb.baseline_path(None) == eb.REPO / "evals" / "baseline.json"
+
+
+def test_each_gateway_model_gets_its_own_baseline_file():
+    assert eb.baseline_path("zai-coder/glm-5.3") == eb.REPO / "evals" / "baselines" / "zai-coder-glm-5.3.json"
+
+
+def test_summary_records_the_model_that_ran():
+    r = result("x", "t", [run(1.0, [])], None)
+    assert eb.summarize(r)["x"]["model"] is None
+    r["modelOverride"] = "zai-coder/glm-5.3"
+    assert eb.summarize(r)["x"]["model"] == "zai-coder/glm-5.3"
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

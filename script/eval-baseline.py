@@ -9,11 +9,13 @@ compare shows each case's lift over no plugin, now and in the baseline, and exit
 case regressed against the baseline or scores below no plugin.
 
 The baseline lives in evals/baseline.json and is committed, so every change is judged
-against the scores the last accepted version earned.
+against the scores the last accepted version earned. Runs on another model (--model, or
+EVAL_MODEL from script/eval-gateway) use evals/baselines/<model>.json instead.
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import date
@@ -21,6 +23,13 @@ from pathlib import Path
 
 REPO = Path(__file__).parent.parent
 BASELINE = REPO / "evals" / "baseline.json"
+
+
+def baseline_path(model):
+    # Each model earns different scores, so its runs are judged only against its own history.
+    if not model:
+        return BASELINE
+    return REPO / "evals" / "baselines" / (model.replace("/", "-") + ".json")
 
 
 def _arm(runs):
@@ -45,6 +54,7 @@ def summarize(result):
             "runs": runs,
             "graders": graders,
             "claude": result.get("claudeVersion"),
+            "model": result.get("modelOverride"),
             "started": result.get("startedAt"),
         }
     return out
@@ -102,16 +112,19 @@ def main():
     ap.add_argument("action", choices=["record", "compare"])
     ap.add_argument("results", nargs="+", type=Path, help="Result files from claude plugin eval --json")
     ap.add_argument("--tolerance", type=float, default=0.1, help="Allowed drop before a case counts as a regression (default: 0.1)")
+    ap.add_argument("--model", default=os.environ.get("EVAL_MODEL"), help="Model the results came from; picks its baseline file (default: $EVAL_MODEL, else Claude)")
     args = ap.parse_args()
 
+    path = baseline_path(args.model)
     results = [json.loads(p.read_text()) for p in args.results]
-    baseline = json.loads(BASELINE.read_text()) if BASELINE.exists() else {}
+    baseline = json.loads(path.read_text()) if path.exists() else {}
 
     if args.action == "record":
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
         updated = record(baseline, results, commit)
-        BASELINE.write_text(json.dumps(updated, indent=2) + "\n")
-        print(f"Recorded {len(updated)} cases in {BASELINE.relative_to(REPO)}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(updated, indent=2) + "\n")
+        print(f"Recorded {len(updated)} cases in {path.relative_to(REPO)}")
         return 0
 
     now = {}

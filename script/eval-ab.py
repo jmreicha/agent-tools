@@ -12,6 +12,7 @@ results land in evals/results/ab-<timestamp>/.
 import argparse
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -38,11 +39,11 @@ _spec.loader.exec_module(ec)
 JUDGE_MODEL = "sonnet"
 
 
-def build_cmd(plugin, case, runs, concurrency, out, extra):
+def build_cmd(plugin, case, runs, concurrency, out, extra, model=None):
     # Both arms load a plugin, so the no-plugin run would only add cost.
     return [
         "claude", "plugin", "eval", str(plugin), "--case", case, "--runs", runs, "--concurrency", concurrency,
-        "--ablation", "none", "--judge-model", JUDGE_MODEL, "--scaffold", "--trust-plugin", "--no-publish",
+        "--ablation", "none", *ec.model_args(model, JUDGE_MODEL), "--scaffold", "--trust-plugin", "--no-publish",
         "--allow-tools", "Write", "Edit", "Bash", "--json", str(out), *extra,
     ]
 
@@ -67,6 +68,7 @@ def main():
     ap.add_argument("--runs", default="2", help="Runs per case and arm (default: 2)")
     ap.add_argument("--concurrency", default="3", help="Agent runs at once per arm (default: 3)")
     ap.add_argument("--tolerance", type=float, default=0.1, help="Drop in B that counts as worse (default: 0.1)")
+    ap.add_argument("--model", default=os.environ.get("EVAL_MODEL"), help="Model to run and judge with, through script/eval-gateway (default: $EVAL_MODEL, else Claude)")
     args, extra = ap.parse_known_args()
     extra = [a for a in extra if a != "--"]
 
@@ -78,7 +80,7 @@ def main():
         outs = []
         for i, case in enumerate(args.case):
             out = out_dir / f"{name}-{i}.json"
-            cmd = build_cmd(plugin.resolve(), case, args.runs, args.concurrency, out, extra)
+            cmd = build_cmd(plugin.resolve(), case, args.runs, args.concurrency, out, extra, args.model)
             log = subprocess.run(cmd, cwd=plugin, env=env, capture_output=True, text=True)
             (out_dir / f"{name}-{i}.log").write_text(log.stdout + log.stderr)
             outs.append(out)

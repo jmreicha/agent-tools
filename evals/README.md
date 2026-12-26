@@ -90,6 +90,40 @@ script/eval-ab.py /tmp/agent-tools-b --case 'diagram-*' --runs 2
 
 Pin `--model` and `--judge-model` when you compare runs, so a model change doesn't look like a skill change.
 
+## Run against another model
+
+The same cases, graders, and scripts can test a non-Claude model, such as glm-5.3, through a gateway with an Anthropic-compatible route, such as [Bifrost](https://docs.getbifrost.ai/). Claude Code still runs the agent loop, so only the model changes.
+
+1. Point at the gateway and its key. The key can come from a variable, a file, or 1Password:
+
+   ```bash
+   export EVAL_GATEWAY_URL=https://crablet-bifrost.taile89db.ts.net/anthropic
+   export EVAL_GATEWAY_KEY_FILE=~/.config/agent-tools/bifrost-evals-vk   # or EVAL_GATEWAY_KEY_REF=op://<vault>/<item>/credential
+   ```
+
+2. Put `script/eval-gateway <model>` in front of any eval command. Use the model name the gateway knows:
+
+   ```bash
+   script/eval-gateway zai-coder/glm-5.3 script/eval-changed.py --runs 3
+   script/eval-gateway zai-coder/glm-5.3 script/eval-ab.py /tmp/agent-tools-b --case 'docs-*' --runs 3
+   script/eval-gateway zai-coder/glm-5.3 claude plugin eval . --tag review --runs 1 \
+     --model zai-coder/glm-5.3 --judge-model zai-coder/glm-5.3 \
+     --scaffold --trust-plugin --no-publish --allow-tools Write Edit Bash --json evals/results/glm-review.json
+   ```
+
+3. Record and compare with the same prefix. The model gets its own baseline in `evals/baselines/<model>.json`, so its scores are judged only against its own history:
+
+   ```bash
+   script/eval-gateway zai-coder/glm-5.3 script/eval-baseline.py record evals/results/glm-review.json
+   ```
+
+What to expect:
+
+- The model under test is also the judge for LLM graders, because the gateway can't serve Claude. Its LLM-grader scores are softer than Sonnet's, so don't compare its numbers with `evals/baseline.json`. The question each model's baseline answers is whether the skill helps that model.
+- The cost line in the output is a Claude list-price estimate. Check usage in the gateway instead.
+- One case with both arms and one run used about 20 requests and 140k tokens on glm-5.3, mostly cached prompt. The suite is about 9M tokens per run, so start with the skills whose cases show the most lift, with `--tag <skill>`.
+- Bifrost logs a failed streaming request before each answer. Claude Code retries without streaming, and the retry succeeds.
+
 ## Cases
 
 | Case                             | Checks                                                                                                                                                                  |
