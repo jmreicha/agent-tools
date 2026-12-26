@@ -53,23 +53,23 @@
     "recorded": "2026-12-25"
   },
   "docs-pr-template": {
-    "with": 0.727,
+    "with": 1.0,
     "without": 0.606,
     "runs": 3,
     "graders": {
       "briefing": 1.0,
-      "fills-template": 0.667,
-      "jira-linked": 0.667,
-      "no-em-dash": 0.667,
-      "no-extra-sections": 0.667,
-      "no-jira-label": 0.667,
-      "skill-fired": 0.667
+      "fills-template": 1.0,
+      "jira-linked": 1.0,
+      "no-em-dash": 1.0,
+      "no-extra-sections": 1.0,
+      "no-jira-label": 1.0,
+      "skill-fired": 1.0
     },
     "claude": "2.1.358",
     "model": "zai-coder/glm-5.3",
-    "started": "2026-12-26T03:09:17.576Z",
-    "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "started": "2026-12-26T13:29:26.580Z",
+    "commit": "1ac890b",
+    "recorded": "2026-12-26"
   },
   "docs-readme": {
     "with": 0.879,
@@ -145,19 +145,19 @@
     "recorded": "2026-12-25"
   },
   "review-docs-only": {
-    "with": 0.125,
+    "with": 0.733,
     "without": 0.167,
-    "runs": 2,
+    "runs": 3,
     "graders": {
-      "grade-low": 0.0,
-      "proportionate": 0.5,
-      "skill-fired": 0.5
+      "grade-low": 0.667,
+      "proportionate": 1.0,
+      "skill-fired": 0.667
     },
     "claude": "2.1.358",
     "model": "zai-coder/glm-5.3",
-    "started": "2026-12-26T03:09:17.576Z",
-    "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "started": "2026-12-26T13:24:00.552Z",
+    "commit": "1ac890b",
+    "recorded": "2026-12-26"
   },
   "review-risky-migration": {
     "with": 0.867,
