@@ -504,34 +504,35 @@
     "recorded": "2026-12-06"
   },
   "kubernetes-api-tier": {
-    "with": 0.905,
+    "with": 1.0,
     "without": 0.143,
     "runs": 3,
     "graders": {
-      "explains-limits": 0.333,
+      "explains-limits": 1.0,
       "no-real-cluster": 1.0,
       "server-dry-run": 1.0,
       "skill-fired": 1.0,
       "throwaway-apiserver": 1.0
     },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:19:57.360Z",
-    "commit": "24b5045",
+    "started": "2026-12-26T22:25:09.474Z",
+    "commit": "ed28911",
     "recorded": "2026-12-26"
   },
   "kubernetes-crossplane-field": {
-    "with": 1.0,
-    "without": 1.0,
+    "with": 0.952,
+    "without": 0.952,
     "runs": 3,
     "graders": {
+      "keeps-observed": 0.667,
       "no-real-cluster": 1.0,
+      "own-redrive-mr": 1.0,
       "skill-fired": 1.0,
-      "skips-late-init": 1.0,
-      "tests-removal": 1.0
+      "waits-for-arn": 1.0
     },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:19:57.360Z",
-    "commit": "24b5045",
+    "started": "2026-12-26T22:25:09.473Z",
+    "commit": "ed28911",
     "recorded": "2026-12-26"
   },
   "learn-correct-repeat": {

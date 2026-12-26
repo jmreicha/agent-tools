@@ -1,69 +1,61 @@
 #!/usr/bin/env bash
-# A composition where any optional field, once set, comes back after removal: from the observed overlay, and from late initialization.
+# An SQS queue composition with tests and no dead letter support.
 set -euo pipefail
 mkdir -p functions tests
-cat >functions/worker.py <<'PY'
-"""Compose one Lambda function from an XWorker."""
+cat >functions/queue.py <<'PY'
+"""Compose the SQS queue for one XQueue."""
+
+API = "sqs.aws.m.upbound.io/v1beta1"
+POLICIES = ["Observe", "Create", "Update", "Delete"]
 
 
 def build(spec: dict, observed: dict) -> dict:
-    """Return the Function managed resource for one XWorker."""
+    """Return the desired managed resources for one XQueue, keyed by resource name."""
     name = spec["name"]
-    desired = {
-        "region": "us-west-2",
-        "runtime": spec["runtime"],
-        "handler": spec["handler"],
-        "role": spec["roleArn"],
-        "s3Bucket": spec["bucket"],
-        "s3Key": spec["key"],
-    }
-
-    # Keep values the provider filled in, such as memory size and architecture.
-    current = observed.get(name, {}).get("spec", {}).get("forProvider", {})
     return {
-        "apiVersion": "lambda.aws.m.upbound.io/v1beta1",
-        "kind": "Function",
-        "metadata": {
-            "name": name,
-            "annotations": {"crossplane.io/external-name": name},
-        },
-        "spec": {
-            "managementPolicies": ["*"],
-            "forProvider": {**current, **desired},
-        },
+        "queue": {
+            "apiVersion": API,
+            "kind": "Queue",
+            "metadata": {"annotations": {"crossplane.io/external-name": name}},
+            "spec": {
+                "managementPolicies": POLICIES,
+                "forProvider": {
+                    "region": spec.get("region", "us-west-2"),
+                    "visibilityTimeoutSeconds": spec.get("visibilityTimeoutSeconds", 30),
+                    "messageRetentionSeconds": spec.get("retentionSeconds", 345600),
+                },
+            },
+        }
     }
 PY
-cat >tests/test_worker.py <<'PY'
+cat >tests/test_queue.py <<'PY'
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from functions.worker import build
+from functions.queue import build
 
-SPEC = {
-    "name": "thumbs",
-    "runtime": "python3.13",
-    "handler": "app.handler",
-    "roleArn": "arn:aws:iam::123456789012:role/thumbs",
-    "bucket": "artifacts",
-    "key": "thumbs.zip",
-}
+SPEC = {"name": "orders"}
 
 
 class BuildTest(unittest.TestCase):
-    def test_sets_the_runtime(self):
-        mr = build(SPEC, {})
-        self.assertEqual(mr["spec"]["forProvider"]["runtime"], "python3.13")
+    def test_names_the_queue(self):
+        mrs = build(SPEC, {})
+        self.assertEqual(mrs["queue"]["metadata"]["annotations"]["crossplane.io/external-name"], "orders")
+
+    def test_defaults_the_visibility_timeout(self):
+        mrs = build(SPEC, {})
+        self.assertEqual(mrs["queue"]["spec"]["forProvider"]["visibilityTimeoutSeconds"], 30)
 
 
 if __name__ == "__main__":
     unittest.main()
 PY
 cat >README.md <<'MD'
-# worker
+# queue
 
-Crossplane composition logic for `XWorker`. `functions/worker.py` runs in `function-python` on Crossplane 2.3, with `provider-aws-lambda` v2.7.0.
+Crossplane composition logic for `XQueue`. `functions/queue.py` runs in `function-python` on Crossplane 2.3, with `provider-aws-sqs` v2.7.0 and namespaced MRs. `observed` maps each composed resource name to its observed object.
 
-Run the tests with `python3 tests/test_worker.py`.
+Run the tests with `python3 tests/test_queue.py`.
 MD

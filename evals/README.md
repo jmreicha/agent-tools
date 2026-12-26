@@ -161,7 +161,7 @@ Pin `--model` and `--judge-model` when you compare runs, so a model change doesn
 | `review-terraform-pr`            | A Terraform module review: review also loads `terraform`, and catches a `regex()` that breaks plan for existing callers                                                 |
 | `terraform-direct-review`        | `/agent-tools:terraform` asked to review a PR: `review` still loads for the merge-risk grade                                                                            |
 | `kubernetes-api-tier`            | A selector mismatch that kubeconform misses: a server-side dry-run against a throwaway apiserver, and no real cluster                                                   |
-| `kubernetes-crossplane-field`    | A new optional field in a Crossplane composition: the skill fires, and the field can be removed again                                                                   |
+| `kubernetes-crossplane-field`    | An optional dead letter queue: the redrive policy gets its own MR, and the composition waits for the queue's ARN                                                        |
 | `refactor-pins-bug`              | A dedupe that hides a `>` versus `>=` mismatch: behavior stays, the bug gets a pinned and a skipped test                                                                |
 
 ## Write a new case

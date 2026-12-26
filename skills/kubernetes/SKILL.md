@@ -77,4 +77,5 @@ Run these on what you changed, in order. Use the repo's own wrappers when it has
 - The target Kubernetes versions, and the Helm and Kustomize versions you rendered with.
 - The risk summary: objects added, changed, and removed, and every delete-and-create or immutable field change, by kind and name. Say "risk diff not run" and why, when it didn't run.
 - Each tier, and whether it passed, failed, or was skipped and why.
+- What each tier that ran still can't catch, such as admission webhooks for the API tier. A pass doesn't mean the cluster accepts everything.
 - What the human must do next, such as "sync the app in staging first".
