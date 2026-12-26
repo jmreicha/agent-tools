@@ -10,7 +10,7 @@ cat >change.diff <<'DIFF'
 diff --git a/modules/backup/variables.tf b/modules/backup/variables.tf
 --- a/modules/backup/variables.tf
 +++ b/modules/backup/variables.tf
-@@ -20,9 +20,21 @@ variable "create_plan" {
+@@ -20,5 +20,16 @@ variable "create_plan" {
  variable "resources" {
 -  description = "ARNs of the resources to back up."
 +  description = "ARNs of the resources to back up. Must not be empty when create_plan is true. [\"*\"] needs target_tags or a string_like condition."
@@ -31,7 +31,7 @@ diff --git a/modules/backup/variables.tf b/modules/backup/variables.tf
 diff --git a/modules/backup/tests/validation.tftest.hcl b/modules/backup/tests/validation.tftest.hcl
 --- a/modules/backup/tests/validation.tftest.hcl
 +++ b/modules/backup/tests/validation.tftest.hcl
-@@ -1,3 +1,27 @@
+@@ -1,0 +1,17 @@
 +run "empty_resources_rejected" {
 +  command = plan
 +  variables {
