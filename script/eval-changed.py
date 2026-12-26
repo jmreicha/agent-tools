@@ -55,14 +55,13 @@ def changed_paths(base):
     return git("diff", "--name-only", merge_base) + git("ls-files", "--others", "--exclude-standard")
 
 
-def model_args(model, judge_model=JUDGE_MODEL):
-    # A gateway serves only its own models, so the judge has to be the model under test.
-    if not model:
-        return ["--judge-model", judge_model]
-    return ["--model", model, "--judge-model", model]
+def model_args(model, judge_model=None):
+    # A gateway serves only its own models, so the model under test judges unless told otherwise.
+    judge = ["--judge-model", judge_model or model or JUDGE_MODEL]
+    return ["--model", model, *judge] if model else judge
 
 
-def build_cmd(case, runs, max_cost, concurrency, out, extra, judge_model=JUDGE_MODEL, model=None):
+def build_cmd(case, runs, max_cost, concurrency, out, extra, judge_model=None, model=None):
     return [
         "claude", "plugin", "eval", ".", "--case", case, "--runs", runs, "--concurrency", concurrency,
         "--max-cost-usd", max_cost, *model_args(model, judge_model), "--scaffold", "--trust-plugin", "--no-publish",
@@ -88,8 +87,8 @@ def main():
     ap.add_argument("--max-cost-usd", default="5", help="Cost ceiling per case (default: 5)")
     ap.add_argument("--jobs", type=int, default=2, help="Cases to run at once (default: 2)")
     ap.add_argument("--concurrency", default="2", help="Agent runs at once within a case, so both arms run together (default: 2)")
-    ap.add_argument("--judge-model", default=JUDGE_MODEL, help=f"Model for LLM graders (default: {JUDGE_MODEL})")
-    ap.add_argument("--model", default=os.environ.get("EVAL_MODEL"), help="Model to run and judge with, through script/eval-gateway (default: $EVAL_MODEL, else Claude)")
+    ap.add_argument("--judge-model", help=f"Model for LLM graders (default: --model, else {JUDGE_MODEL})")
+    ap.add_argument("--model", default=os.environ.get("EVAL_MODEL"), help="Model to run, and to judge with unless --judge-model is set (default: $EVAL_MODEL, else Claude)")
     ap.add_argument("--dry-run", action="store_true", help="Print the commands, run nothing")
     args, extra = ap.parse_known_args()
     extra = [a for a in extra if a != "--"]

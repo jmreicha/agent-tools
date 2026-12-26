@@ -88,7 +88,7 @@ script/eval-ab.py /tmp/agent-tools-b --case 'diagram-*' --runs 2
 - The output lists each case's A score, B score, the change, and the graders B lost. The command exits 1 when B is worse by more than `--tolerance` (default 0.1).
 - Results and logs go to `evals/results/ab-<timestamp>/`. Use 2 or more runs: one run can't tell a real change from noise.
 
-Pin `--model` and `--judge-model` when you compare runs, so a model change doesn't look like a skill change.
+Pin `--model` and `--judge-model` when you compare runs, so a model change doesn't look like a skill change. `--model` alone also makes that model the judge. In `eval-changed.py`, it also compares against that model's own baseline, and warns when there isn't one.
 
 ## Run against another model
 
@@ -97,7 +97,7 @@ The same cases, graders, and scripts can test a non-Claude model, such as glm-5.
 1. Point at the gateway and its key. The key can come from a variable, a file, or 1Password:
 
    ```bash
-   export EVAL_GATEWAY_URL=https://crablet-bifrost.taile89db.ts.net/anthropic
+   export EVAL_GATEWAY_URL=https://<gateway>/anthropic
    export EVAL_GATEWAY_KEY_FILE=~/.config/agent-tools/bifrost-evals-vk   # or EVAL_GATEWAY_KEY_REF=op://<vault>/<item>/credential
    ```
 

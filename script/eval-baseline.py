@@ -127,6 +127,9 @@ def main():
         print(f"Recorded {len(updated)} cases in {path.relative_to(REPO)}")
         return 0
 
+    if not path.exists():
+        print(f"No baseline at {path.relative_to(REPO)}, so nothing was checked for regressions.", file=sys.stderr)
+
     now = {}
     for result in sorted(results, key=lambda r: r.get("startedAt") or ""):
         now.update(summarize(result))

@@ -25,6 +25,8 @@ if [ -z "$key" ]; then
     exit 2
 fi
 
+# Claude Code sends this key too, as x-api-key, so it would reach the gateway.
+unset ANTHROPIC_API_KEY
 export ANTHROPIC_BASE_URL=$EVAL_GATEWAY_URL ANTHROPIC_AUTH_TOKEN=$key
 # Claude Code calls its smaller tiers for side tasks, and the gateway can't serve Claude models.
 export ANTHROPIC_MODEL=$model ANTHROPIC_DEFAULT_OPUS_MODEL=$model ANTHROPIC_DEFAULT_SONNET_MODEL=$model ANTHROPIC_DEFAULT_HAIKU_MODEL=$model

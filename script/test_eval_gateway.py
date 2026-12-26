@@ -33,6 +33,13 @@ def test_refuses_to_run_without_a_key():
     assert p.returncode != 0 and "key" in p.stderr.lower()
 
 
+def test_keeps_the_anthropic_key_away_from_the_gateway():
+    # Claude Code sends ANTHROPIC_API_KEY as x-api-key even when an auth token is set.
+    p = gateway("zai-coder/glm-5.3", "env", EVAL_GATEWAY_URL="https://gw.example/anthropic", EVAL_GATEWAY_KEY="sk-bf-test", ANTHROPIC_API_KEY="dummy")
+    assert p.returncode == 0, p.stderr
+    assert "ANTHROPIC_API_KEY=" not in p.stdout
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

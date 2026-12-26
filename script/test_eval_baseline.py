@@ -1,4 +1,8 @@
 import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("eb", Path(__file__).parent / "eval-baseline.py")
@@ -89,6 +93,14 @@ def test_summary_records_the_model_that_ran():
     assert eb.summarize(r)["x"]["model"] is None
     r["suite"] = {"modelOverride": "zai-coder/glm-5.3"}
     assert eb.summarize(r)["x"]["model"] == "zai-coder/glm-5.3"
+
+def test_compare_warns_when_the_model_has_no_baseline():
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "r.json"
+        f.write_text(json.dumps(result("x", "t", [run(1.0, [])], None)))
+        p = subprocess.run([sys.executable, str(Path(__file__).parent / "eval-baseline.py"), "compare", str(f), "--model", "no-such-model"], capture_output=True, text=True)
+    assert "No baseline" in p.stderr and "no-such-model.json" in p.stderr
+
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

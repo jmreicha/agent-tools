@@ -67,6 +67,12 @@ def test_command_runs_and_judges_with_a_gateway_model():
     assert cmd[cmd.index("--model") + 1] == "zai-coder/glm-5.3"
     assert cmd[cmd.index("--judge-model") + 1] == "zai-coder/glm-5.3"
 
+def test_an_explicit_judge_wins_over_the_model_under_test():
+    cmd = ec.build_cmd("x", runs="1", max_cost="5", concurrency="2", out="o.json", extra=[], judge_model="sonnet", model="opus")
+    assert cmd[cmd.index("--model") + 1] == "opus"
+    assert cmd[cmd.index("--judge-model") + 1] == "sonnet"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
