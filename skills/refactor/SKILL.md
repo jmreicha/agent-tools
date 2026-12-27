@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Change the structure of code without changing its behavior. Pins current behavior with tests first, deletes before it adds, moves in small steps that keep the tests green, and reports any bug it finds instead of fixing it. Use when asked to refactor, clean up, restructure, simplify, deduplicate, extract, split, rename, or reorganize code, or to remove duplication or dead code.
+description: Change the structure of code without changing its behavior. Pins current behavior with tests first, deletes before it adds, moves in small steps that keep the tests green, and reports any bug it finds instead of fixing it. Use when asked to refactor, clean up, restructure, simplify, deduplicate, extract, split, rename, or reorganize code, or to remove duplication, dead code, or structural drift, such as tests named for a deleted script.
 version: 1.1.0
 tags: [refactoring, quality, tdd]
 ---
@@ -15,7 +15,7 @@ A refactor that adds a feature or fixes a bug is two changes. Do the refactor fi
 
 ## Find the targets
 
-When the user names no code, or asks you to find duplication or dead code, follow [references/find.md](references/find.md) to list the targets. Refactor the confirmed ones.
+When the user names no code, asks you to find duplication or dead code, or has just moved, renamed, or deleted a file, follow [references/find.md](references/find.md) to list the targets. Refactor the confirmed ones.
 
 ## Pin the behavior
 
