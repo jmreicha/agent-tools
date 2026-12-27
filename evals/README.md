@@ -205,6 +205,7 @@ What to expect:
 | `kubernetes-review-kustomize-labels` | A Kustomize overlay review: review also loads `kubernetes`, and catches `commonLabels` changing immutable selectors                                                     |
 | `kubernetes-argocd-cross-app-wave`   | A sync wave on a Job expected to order another app: the ordering moves to the Application objects, and the Application health check comes back                          |
 | `kubernetes-skips-non-k8s-yaml`      | A GitHub Actions workflow edit in a repo with a chart: the kubernetes skill must not fire                                                                               |
+| `kubernetes-yaml-layout`             | New YAML with no layout to copy: reasons above their keys, short labels on the same line, blank lines between blocks, and `---` under the opening comment               |
 | `refactor-pins-bug`                  | A dedupe that hides a `>` versus `>=` mismatch: behavior stays, the bug gets a pinned and a skipped test                                                                |
 
 ## Write a new case
