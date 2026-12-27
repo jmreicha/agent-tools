@@ -40,6 +40,29 @@ set -euo pipefail
 pytest -q
 ```
 
+## Bootstrap and setup
+
+A fresh clone runs one command and ends ready to work. Both verbs are safe to rerun, and each step echoes before it runs.
+
+- `script/bootstrap` installs, in this order: `mise install` for the pinned tools, then `prek install --prepare-hooks` through mise, so the first commit doesn't stall building hook environments, then the package manager, such as `uv sync`. Without mise, it fails and prints <https://mise.jdx.dev>.
+- `script/setup` prepares local state, and checks access the repo needs but can't install. A missing secret store sign-in warns and exits 0, because only the commands that read secrets need it. For 1Password, read the vault the repo uses, `op vault get "$OP_VAULT"`. `op whoami` reports no session under the desktop app's CLI integration, even when `op read` works.
+- When the repo already uses `bootstrap` for something else, such as bringing up a cluster, put the install steps in `setup` and keep the existing verb.
+- Test each with bats, with `mise`, `prek`, and `op` stubbed, per [shell.md](shell.md): tools install before hooks, a failed sign-in check still exits 0, and a missing mise fails.
+- The README's first step after cloning names the verb, and drops any `prek install` or `mise install` line it carried.
+
+```bash
+#!/usr/bin/env bash
+# Install the pinned tools and git hooks. Safe to rerun. Usage: script/bootstrap
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+command -v mise >/dev/null || { echo "bootstrap: install mise from https://mise.jdx.dev" >&2; exit 1; }
+echo "Installing the tools mise.toml pins..."
+mise install
+echo "Installing the git hooks and their environments..."
+mise exec prek -- prek install --prepare-hooks
+```
+
 ## Maintenance scripts
 
 Scripts that keep the repo itself running, and aren't entry points for the product, also live in `script/`, named for what they do: `gen-docs.py`, `check-layout.py`. A script that carries logic gets a test. A Python script gets a `test_<name>` companion beside it. A shell script gets a bats test in `test/`, per [shell.md](shell.md). Run the test when you change the script.

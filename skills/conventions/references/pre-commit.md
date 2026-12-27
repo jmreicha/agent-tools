@@ -44,7 +44,7 @@ CI runs the manual tiers. Locally, `prek run --hook-stage manual --all-files`.
 ```
 
 - Anything slower than about 5 seconds moves to `stages: [manual]`. So does anything that costs money, such as evals.
-- `script/bootstrap` runs `prek install`, or `pre-commit install`, so a fresh clone gets the git hooks.
+- `script/bootstrap` runs `prek install --prepare-hooks`, or `pre-commit install`, so a fresh clone gets the git hooks. See [scripts.md](scripts.md#bootstrap-and-setup).
 - When the repo has a `renovate.json`, validate it from the gate too, with the `renovate-config-validator` hook.
 
 ## Parity with CI
