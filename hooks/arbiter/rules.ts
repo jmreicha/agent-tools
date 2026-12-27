@@ -25,6 +25,7 @@ export type Matcher = {
   wrapped_by?: string | string[];
   env?: Record<string, string>;
   regex?: string;
+  dir?: string | string[];
   path?: string | string[];
   piped_to?: Matcher;
 };
@@ -81,7 +82,17 @@ const RULE_KEYS = [
   "enabled",
   "tests",
 ];
-const MATCHER_KEYS = ["cmd", "args", "flags", "wrapped_by", "env", "regex", "path", "piped_to"];
+const MATCHER_KEYS = [
+  "cmd",
+  "args",
+  "flags",
+  "wrapped_by",
+  "env",
+  "regex",
+  "dir",
+  "path",
+  "piped_to",
+];
 const ACTIONS = ["deny", "ask", "warn", "rewrite"];
 const OUTCOMES = ["deny", "ask", "rewrite", "warn", "allow"];
 const TO_KEYS = ["prefix", "cmd", "flags", "env"];
@@ -148,6 +159,10 @@ function checkMatcher(m: unknown, where: string, out: string[]) {
   if ("regex" in m) {
     if (isStr(m.regex) && REGEX.test(m.regex)) patterns.push(m.regex);
     else out.push(`${where}.regex must be written /body/flags`);
+  }
+  if ("dir" in m) {
+    if (strOrStrs(m.dir)) patterns.push(...[m.dir].flat());
+    else out.push(`${where}.dir must be a string or list of strings`);
   }
   if ("piped_to" in m) {
     checkMatcher(m.piped_to, `${where}.piped_to`, out);

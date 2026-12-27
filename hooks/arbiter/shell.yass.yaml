@@ -11,7 +11,7 @@ INPUT:
   - MUST: "take one string, the `command` argument of a Bash tool call, as Claude passed it"
 RETURN:
   - MUST: "return an ordered list of sub-commands, one per simple command in the input, in the order they appear in the text, except that substitution sub-commands come before the sub-command containing them because they run first"
-  - MUST: "give each sub-command the fields `raw`, `cmd`, `args`, `flags`, `env`, `wrappers`, `words`, `pipe`, `stage`, `redirects`, and `spans`"
+  - MUST: "give each sub-command the fields `raw`, `cmd`, `args`, `flags`, `env`, `wrappers`, `words`, `pipe`, `stage`, `redirects`, and `spans`, plus `dir` when the folder it runs in is certain"
   - MUST: "set `raw` to the simple command's source text with surrounding whitespace trimmed; a wrapper and the command it wraps share the same `raw`"
   - MUST: "end a simple command at each unquoted `&&`, `||`, `;`, `|`, `&`, or newline"
   - MUST: "split words on unquoted runs of space (0x20) and tab (0x09)"
@@ -53,6 +53,10 @@ RETURN:
   - MUST: "resolve `$N` inside a `name() {…}` or `function name {…}` body to the `N`th word of every call of a function defined in the input"
   - MUST: "resolve `$N` after `set -- words` to the `N`th word of every list those words can produce, splitting each unquoted variable value on whitespace"
   - MUST: "keep a sub-command as written when any variable in it is unresolved: never assigned, assigned a value holding `$(…)`, backticks, or other `$` forms, bound by `read`, `getopts`, `mapfile`, `readarray`, `select`, or `printf -v`, assigned an array, a `for` without `in` or with `$` or glob words, `$N` outside a function body or with a call lacking that word, or more than 32 combinations"
+  - MUST: "set `dir` only when the sub-command can't run in any other folder: after `cd X` joined to it by `&&`, after `cd X || exit` or `|| return`, after a lone `cd X` under `set -e`, or, for `git`, from its own `-C X`"
+  - MUST: "resolve `X` to an absolute, `~`, or `$TMPDIR` path with `.` and `..` removed, joining a relative `X` to the folder already known, writing an unassigned `$HOME` as `~`, and writing `$(mktemp -d)` as `$TMPDIR/mktemp`"
+  - MUST: "leave `dir` absent when `X` has more than one possible value or none that is known, after `pushd`, `popd`, `eval`, `source`, or a call to a function defined in the input, in a function body or block that doesn't set the folder itself, and in a `bash -c` script or substitution that doesn't"
+  - MUST: "leave `dir` absent for a command behind a wrapper that can change folder (`env`, `sudo`, `doas`, `uv`, `find`, `xargs`, `watch`), unless `git -C` gives an absolute path, and for `git` with `--git-dir`, `--work-tree`, `GIT_DIR`, or `GIT_WORK_TREE`"
   - MUST: "drop the sub-command for a `name()` function definition's name"
   - MUST-NOT: "resolve variables in `cmd` or `redirects`, or when called with `{ expand: false }`"
 ERROR:

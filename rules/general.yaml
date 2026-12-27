@@ -31,8 +31,22 @@ rules:
 
   - id: general/ask-reset-hard
     match: { cmd: git, args: [reset], flags: [--hard] }
+    # Work in a temp folder is disposable.
+    unless: { dir: ["/tmp/*", "/private/tmp/*", "$TMPDIR/*"] }
     action: ask
     description: git reset --hard discards uncommitted work.
     tests:
-      ask: ["git reset --hard HEAD~1"]
-      allow: ["git reset --soft HEAD~1", "git reset HEAD file"]
+      ask:
+        [
+          "git reset --hard HEAD~1",
+          "cd /tmp/x; git reset --hard",
+          "cd /tmp/x && cd /repo && git reset --hard",
+        ]
+      allow:
+        [
+          "git reset --soft HEAD~1",
+          "git reset HEAD file",
+          "git -C /tmp/x reset --hard",
+          "cd /private/tmp/x && git reset --hard HEAD~1",
+          'd=$(mktemp -d) && cd "$d" && git reset --hard',
+        ]

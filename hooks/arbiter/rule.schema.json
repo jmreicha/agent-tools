@@ -9,11 +9,15 @@
     "disable": {
       "description": "Rule ids from lower layers to turn off.",
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "rules": {
       "type": "array",
-      "items": { "$ref": "#/definitions/rule" }
+      "items": {
+        "$ref": "#/definitions/rule"
+      }
     }
   },
   "definitions": {
@@ -23,8 +27,15 @@
     },
     "patterns": {
       "oneOf": [
-        { "$ref": "#/definitions/pattern" },
-        { "type": "array", "items": { "$ref": "#/definitions/pattern" } }
+        {
+          "$ref": "#/definitions/pattern"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/pattern"
+          }
+        }
       ]
     },
     "matcher": {
@@ -40,26 +51,46 @@
         "args": {
           "description": "Positional args, in order but not necessarily adjacent. A nested list means any of.",
           "type": "array",
-          "items": { "$ref": "#/definitions/patterns" }
+          "items": {
+            "$ref": "#/definitions/patterns"
+          }
         },
         "flags": {
           "description": "All of these flags present, compared exactly (--context also matches --context=x).",
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "wrapped_by": {
           "description": "Runs inside any of these wrappers (sudo, env, aws-vault, op, ...).",
-          "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
         },
         "env": {
           "description": "Inline NAME=value assignments; values are patterns.",
           "type": "object",
-          "additionalProperties": { "$ref": "#/definitions/pattern" }
+          "additionalProperties": {
+            "$ref": "#/definitions/pattern"
+          }
         },
         "regex": {
           "description": "/regex/flags searched in the sub-command's raw text.",
           "type": "string",
           "pattern": "^/.*/[imsu]*$"
+        },
+        "dir": {
+          "description": "The folder the command is known to run in, from git -C, cd X && ..., or cd X || exit. Globs; leading ~ is your home, and $TMPDIR also covers mktemp -d.",
+          "$ref": "#/definitions/patterns"
         },
         "path": {
           "description": "Glob against file_path for file tools, and Bash redirect targets; leading ~ is your home.",
@@ -72,20 +103,42 @@
       },
       "not": {
         "anyOf": [
-          { "required": ["path", "cmd"] },
-          { "required": ["path", "args"] },
-          { "required": ["path", "flags"] },
-          { "required": ["path", "wrapped_by"] },
-          { "required": ["path", "env"] },
-          { "required": ["path", "regex"] },
-          { "required": ["path", "piped_to"] }
+          {
+            "required": ["path", "cmd"]
+          },
+          {
+            "required": ["path", "args"]
+          },
+          {
+            "required": ["path", "flags"]
+          },
+          {
+            "required": ["path", "wrapped_by"]
+          },
+          {
+            "required": ["path", "env"]
+          },
+          {
+            "required": ["path", "regex"]
+          },
+          {
+            "required": ["path", "piped_to"]
+          },
+          {
+            "required": ["path", "dir"]
+          }
         ]
       }
     },
     "testInputs": {
       "description": "Inputs, or for a repeat rule, sequences of inputs and { tool: <name> } bare calls.",
       "oneOf": [
-        { "type": "array", "items": { "type": "string" } },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         {
           "type": "array",
           "items": {
@@ -93,12 +146,18 @@
             "minItems": 1,
             "items": {
               "oneOf": [
-                { "type": "string" },
+                {
+                  "type": "string"
+                },
                 {
                   "type": "object",
                   "additionalProperties": false,
                   "required": ["tool"],
-                  "properties": { "tool": { "type": "string" } }
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    }
+                  }
                 }
               ]
             }
@@ -109,11 +168,15 @@
     "matchers": {
       "description": "A matcher, or a list meaning any of them.",
       "oneOf": [
-        { "$ref": "#/definitions/matcher" },
+        {
+          "$ref": "#/definitions/matcher"
+        },
         {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/definitions/matcher" }
+          "items": {
+            "$ref": "#/definitions/matcher"
+          }
         }
       ]
     },
@@ -160,12 +223,16 @@
             "flags": {
               "description": "Flag -> replacement flag, or null to drop it (and a value a template read).",
               "type": "object",
-              "additionalProperties": { "type": ["string", "null"] }
+              "additionalProperties": {
+                "type": ["string", "null"]
+              }
             },
             "env": {
               "description": "NAME -> null drops that leading assignment.",
               "type": "object",
-              "additionalProperties": { "type": "null" }
+              "additionalProperties": {
+                "type": "null"
+              }
             }
           }
         },
@@ -213,15 +280,25 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "deny": { "$ref": "#/definitions/testInputs" },
-            "ask": { "$ref": "#/definitions/testInputs" },
+            "deny": {
+              "$ref": "#/definitions/testInputs"
+            },
+            "ask": {
+              "$ref": "#/definitions/testInputs"
+            },
             "rewrite": {
               "description": "Input command -> expected rewritten command.",
               "type": "object",
-              "additionalProperties": { "type": "string" }
+              "additionalProperties": {
+                "type": "string"
+              }
             },
-            "warn": { "$ref": "#/definitions/testInputs" },
-            "allow": { "$ref": "#/definitions/testInputs" }
+            "warn": {
+              "$ref": "#/definitions/testInputs"
+            },
+            "allow": {
+              "$ref": "#/definitions/testInputs"
+            }
           }
         }
       }

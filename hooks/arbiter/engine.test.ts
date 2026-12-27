@@ -431,3 +431,25 @@ test("set -- positional profiles are judged by every value", () => {
   expect(bash(loop("audit/lytxread", "payer/lytxread"), LYTXREAD).action).toBe("allow");
   expect(bash(loop("audit/lytxread", "payer/admin"), LYTXREAD).action).toBe("ask");
 });
+
+test("dir matches the folder a command is known to run in", () => {
+  const rs = rules(`
+rules:
+  - id: git/ask-commit
+    match: { cmd: git, args: [commit] }
+    unless: { dir: ["/tmp/*", "$TMPDIR/*", "~/scratch/*"] }
+    action: ask
+  - id: git/no-prod
+    match: { cmd: git, args: [push], dir: "/prod/*" }
+`);
+  const act = (c: string) => bash(c, rs).action;
+  expect(act("git commit")).toBe("ask");
+  expect(act("cd /tmp/x && git commit")).toBe("allow");
+  expect(act("cd /tmp/x; git commit")).toBe("ask");
+  expect(act("git -C /tmp/x commit && git commit")).toBe("ask");
+  expect(act("cd $(mktemp -d) && git commit")).toBe("allow");
+  expect(act("git -C ~/scratch/x commit")).toBe("allow");
+  expect(act("git -C /home/u/scratch/x commit")).toBe("allow");
+  expect(act("git push")).toBe("allow");
+  expect(act("git -C /prod/x push")).toBe("deny");
+});

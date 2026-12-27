@@ -56,7 +56,7 @@ function inOrder(want: (string | string[])[], have: string[]): boolean {
   return true;
 }
 
-function matchSub(m: Matcher, s: SubCommand, subs: SubCommand[]): boolean {
+function matchSub(m: Matcher, s: SubCommand, subs: SubCommand[], home: string): boolean {
   if (m.cmd !== undefined && !like(m.cmd, s.cmd)) return false;
   if (m.args !== undefined && !inOrder(m.args, s.args)) return false;
   if (m.flags !== undefined && !m.flags.every((f) => s.flags.includes(f))) return false;
@@ -70,9 +70,16 @@ function matchSub(m: Matcher, s: SubCommand, subs: SubCommand[]): boolean {
   if (m.regex !== undefined && !pattern(m.regex).test(s.raw)) return false;
   if (
     m.piped_to !== undefined &&
-    !subs.some((t) => t.pipe === s.pipe && t.stage > s.stage && matchSub(m.piped_to!, t, subs))
+    !subs.some(
+      (t) => t.pipe === s.pipe && t.stage > s.stage && matchSub(m.piped_to!, t, subs, home),
+    )
   )
     return false;
+  if (m.dir !== undefined) {
+    if (s.dir === undefined) return false;
+    const at = expandHome(s.dir, home);
+    if (!list(m.dir).some((p) => pattern(expandHome(p, home)).test(at))) return false;
+  }
   return true;
 }
 
@@ -82,10 +89,10 @@ const target = (t: string, home: string) => {
   return p.startsWith("/") ? p : `./${p}`;
 };
 
-const onSub = (ms: Matcher[], s: SubCommand, subs: SubCommand[]) =>
-  ms.some((m) => m.path === undefined && matchSub(m, s, subs));
-const firesOn = (r: Rule, s: SubCommand, subs: SubCommand[]) =>
-  onSub(r.match, s, subs) && !onSub(r.unless, s, subs);
+const onSub = (ms: Matcher[], s: SubCommand, subs: SubCommand[], home: string) =>
+  ms.some((m) => m.path === undefined && matchSub(m, s, subs, home));
+const firesOn = (r: Rule, s: SubCommand, subs: SubCommand[], home: string) =>
+  onSub(r.match, s, subs, home) && !onSub(r.unless, s, subs, home);
 
 function fires(r: Rule, subs: SubCommand[], file: string | undefined, home: string): boolean {
   const onFile = (ms: Matcher[], f: string) =>
@@ -93,7 +100,7 @@ function fires(r: Rule, subs: SubCommand[], file: string | undefined, home: stri
       (m) => m.path !== undefined && list(m.path).some((p) => pattern(expandHome(p, home)).test(f)),
     );
   if (!r.match.length) return true;
-  if (subs.some((s) => firesOn(r, s, subs))) return true;
+  if (subs.some((s) => firesOn(r, s, subs, home))) return true;
   const files = [
     ...(file === undefined ? [] : [file]),
     ...subs.flatMap((s) => [...s.redirects, ...s.args].map((t) => target(t, home))),
@@ -337,7 +344,7 @@ export function rewrite(command: string, v: Verdict, home: string): Rewritten {
   const edits: Edit[] = [];
   for (const r of v.fired.filter((r) => r.action === "rewrite"))
     // Edit each sub-command as written once, however many variants of it fired.
-    for (const s of new Set(subs.filter((s) => firesOn(r, s, subs)).map(original))) {
+    for (const s of new Set(subs.filter((s) => firesOn(r, s, subs, home)).map(original))) {
       if (!s.spans) return { error: "the command is too complex to rewrite safely" };
       const e = editsFor(r, s, command);
       if ("error" in e) return e;

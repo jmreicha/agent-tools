@@ -221,6 +221,16 @@ identical commands. Here, the third identical test run with no edit in between g
     allow: [[pytest -x, { tool: Edit }, pytest -x, pytest -x]]
 ```
 
+**Excuse temp folders.** `dir` is the folder a command is known to run in, from `git -C`,
+`cd X && …`, or `cd X || exit`. After a plain `cd X;` it's unknown, so the rule still fires.
+
+```yaml
+- id: git/ask-commit
+  match: { cmd: git, args: [commit] }
+  unless: { dir: ["/tmp/*", "/private/tmp/*", "$TMPDIR/*"] }
+  action: ask
+```
+
 **Fall back to a regex** when structure can't express it. `regex` searches one simple command's
 text.
 

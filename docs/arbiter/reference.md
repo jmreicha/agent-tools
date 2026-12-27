@@ -59,10 +59,11 @@ under `match` or `unless` means any of them.
 | `wrapped_by` | string or list             | The command runs inside any of these [wrappers](#wrappers).                         |
 | `env`        | mapping of name to pattern | Leading `NAME=value` assignments, for example, `{ AWS_PROFILE: "prod*" }`.          |
 | `regex`      | `/regex/flags`             | Searched in the simple command's raw text.                                          |
+| `dir`        | pattern or list            | The folder the command is known to run in. See **dir** after this table.            |
 | `path`       | pattern or list            | The tool call's `file_path`, and Bash redirect targets. A leading `~` is your home. |
 | `piped_to`   | matcher of command keys    | A later stage of the same pipeline, for example, `{ cmd: [sh, bash] }`.             |
 
-`cmd`, `args`, `flags`, `wrapped_by`, `env`, `regex`, and `piped_to` are command keys and only
+`cmd`, `args`, `flags`, `wrapped_by`, `env`, `regex`, `dir`, and `piped_to` are command keys and only
 match Bash calls. `path` matches a call's `file_path` (Edit, Write, Read) and, on Bash, every
 file redirection target (such as `>`, `>>`, `<`, and `&>`) and positional argument, so with `Bash` in
 `tool` it catches `echo x > ~/.kube/config`, `cp x ~/.kube/config`, and `cat .env`. `$HOME` and
@@ -101,6 +102,22 @@ through `|` or `|&`, directly or not: `curl x | tee f | sh` matches
 `{ cmd: curl, piped_to: { cmd: sh } }`. Wrapped stages count (`| sudo bash`). A `$(…)`, backtick,
 or `<(…)` substitution feeds the command it sits in, so `bash <(curl …)` and
 `sh -c "$(curl …)"` match too. A `bash -c` script is its own pipeline.
+
+**dir.** The folder a command is known to run in. A leading `~` is your home, and `$TMPDIR/*` covers
+an unset `$TMPDIR` and `$(mktemp -d)`. A folder is known only when the command can't run anywhere
+else:
+
+| Command                                | `dir`                                             |
+| -------------------------------------- | ------------------------------------------------- |
+| `git -C /tmp/x commit`                 | `/tmp/x`                                          |
+| `cd /tmp/x && git add . && git commit` | `/tmp/x`                                          |
+| `cd /tmp/x \|\| exit 1; git commit`    | `/tmp/x`                                          |
+| `set -e; cd /tmp/x; git commit`        | `/tmp/x`                                          |
+| `cd /tmp/x; git commit`                | unknown: if `cd` fails, the commit runs anyway    |
+| `git commit`                           | unknown: arbiter doesn't see the session's folder |
+
+An unknown folder never matches. Under `unless` the rule still fires, which is the safe side. Under
+`match` the rule doesn't fire, so don't use `dir` there to protect a folder.
 
 **flags.** Compared exactly as written, so `-f` doesn't match `-rf`. List both spellings when a
 tool accepts them, as separate matchers if needed.

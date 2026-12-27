@@ -104,6 +104,9 @@ content: |
     wrapped_by  string or list of strings                   (command field)
     env         mapping of NAME to string or glob           (command field)
     regex       /regex/                                     (command field)
+    dir         glob or list of globs for the folder the command
+                is known to run in; leading ~ means the user's
+                home                                        (command field)
     piped_to    a matcher of command fields, for a later
                 stage of the same pipeline                  (command field)
     path        string glob or list of globs; leading ~ means the user's home

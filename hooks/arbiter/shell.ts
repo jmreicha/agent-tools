@@ -1,4 +1,6 @@
 // Bash command string -> simple commands. Spec: shell.yass.yaml
+import { folder, GIT_ENV, Tracker, type Trail } from "./dir.ts";
+
 export type SubCommand = {
   raw: string;
   cmd: string;
@@ -10,6 +12,8 @@ export type SubCommand = {
   pipe: number;
   stage: number;
   redirects: string[];
+  // The folder it runs in; absent when that isn't certain.
+  dir?: string;
   // Where words sit in the parsed input; absent when the text was derived (bash -c, eval).
   spans?: Spans;
 };
@@ -31,6 +35,7 @@ type Scope = {
   braces: boolean[];
   pendingFn: boolean;
   inFn: WeakSet<SubCommand>;
+  trails: WeakMap<SubCommand, Trail>;
 };
 let scope: Scope;
 const newScope = (): Scope => ({
@@ -40,6 +45,7 @@ const newScope = (): Scope => ({
   braces: [],
   pendingFn: false,
   inFn: new WeakSet(),
+  trails: new WeakMap(),
 });
 // Variants of one sub-command point back to it, so rewrites splice the text as written.
 const origins = new WeakMap<SubCommand, SubCommand>();
@@ -158,6 +164,7 @@ class Lexer {
   // Commands until EOF, or until the `)` closing a `$(` / `<(` when inSub.
   list(inSub: boolean, wrappers: string[]): SubCommand[] {
     const out: SubCommand[] = [];
+    const cwd = new Tracker();
     let depth = 0;
     let pipe = pipes++;
     let stage = 0;
@@ -190,6 +197,14 @@ class Lexer {
       for (const b of own) Object.assign(b, { pipe, stage });
       const last = own.at(-1);
       last?.redirects.push(...x.redirects);
+      const trail = cwd.command(
+        words,
+        last ?? null,
+        stage,
+        inFunction(),
+        scope.fns.has(last?.cmd ?? ""),
+      );
+      for (const b of own) scope.trails.set(b, trail);
       out.push(...built);
       if (last && SHELLS.has(last.cmd))
         for (const h of x.herestrings) out.push(...new Lexer(h).list(false, wrappers));
@@ -205,8 +220,15 @@ class Lexer {
       } else if (c === "(") depth++;
       else if (c === "\n") this.readHeredocs();
       let piped = false;
+      const next = this.s[this.i];
+      if (c === "(" || c === ")") cwd.operator(c);
+      else if (c === ";") cwd.operator(c);
+      else if (c === "\n") {
+        // A blank line, or a line that continues after `&&`, ends nothing.
+        if (words.length) cwd.operator(";");
+      } else if (next === c) cwd.operator(c === "&" ? "&&" : "||");
+      else cwd.operator(c === "&" ? "&" : "|");
       if (c === "&" || c === "|") {
-        const next = this.s[this.i];
         // `|` and `|&` continue a pipeline; `||`, `&&`, and `&` end it.
         piped = c === "|" && next !== "|";
         if (next === c || (c === "|" && next === "&")) this.i++;
@@ -564,16 +586,42 @@ function expand(subs: SubCommand[], command: string): SubCommand[] {
     return lists;
   };
 
+  // The one value of a `cd` or `git -C` word. An unset $TMPDIR stays as written, $HOME becomes ~,
+  // and a plain `mktemp -d` is some folder in $TMPDIR.
+  const MKTEMP = /^(\$\(mktemp -d\)|`mktemp -d`)/;
+  // Stands for the unset $TMPDIR while other variables resolve.
+  const TMP = "\0";
+  const place = (w: string, inFn: boolean): string | null => {
+    const word = w.replace(MKTEMP, `${TMP}/mktemp`).replace(REF, (ref, a, b) => {
+      const name = a ?? b;
+      const vals = scope.vars.get(name);
+      if (scope.unknown.has(name)) return ref;
+      if (!vals) return name === "TMPDIR" ? TMP : name === "HOME" ? "~" : ref;
+      return vals.length === 1 && MKTEMP.exec(vals[0].value)?.[0] === vals[0].value
+        ? `${TMP}/mktemp`
+        : ref;
+    });
+    const vals = text(word, inFn, 0);
+    return vals?.length === 1 ? vals[0].replace(TMP, "$TMPDIR") : null;
+  };
+  const gitMoved = GIT_ENV.some((k) => scope.vars.has(k) || scope.unknown.has(k));
+  const locate = (s: SubCommand, from: SubCommand): SubCommand => {
+    if (gitMoved && s.cmd === "git") return s;
+    const dir = folder(s, scope.trails.get(from) ?? null, (w) => place(w, scope.inFn.has(from)));
+    if (dir !== undefined) s.dir = dir;
+    return s;
+  };
+
   return subs.flatMap((s) => {
     const inFn = scope.inFn.has(s);
     const envKeys = Object.keys(s.env);
     const parts = [...s.words, ...envKeys.map((k) => s.env[k])];
-    if (!parts.some((p) => p.includes("$"))) return [s];
+    if (!parts.some((p) => p.includes("$"))) return [locate(s, s)];
     // One choice list per word; the variants are their cross product.
     const choices = parts.map((p) => (p.includes("$") ? text(p, inFn, 0) : [p]));
-    if (choices.some((c) => !c)) return [s];
+    if (choices.some((c) => !c)) return [locate(s, s)];
     const total = choices.reduce((n, c) => n * c!.length, 1);
-    if (total > MAX_VARIANTS) return [s];
+    if (total > MAX_VARIANTS) return [locate(s, s)];
     let combos: string[][] = [[]];
     for (const c of choices) combos = combos.flatMap((p) => c!.map((v) => [...p, v]));
     return combos.map((vals) => {
@@ -586,7 +634,7 @@ function expand(subs: SubCommand[], command: string): SubCommand[] {
       };
       v.redirects = s.redirects;
       origins.set(v, s);
-      return v;
+      return locate(v, s);
     });
   });
 }
