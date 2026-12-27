@@ -1,7 +1,7 @@
 ---
 name: docs
 description: Use whenever you write, edit, tighten, rewrite, or review prose that people read, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, issue bodies, incident notes, and status updates. Covers Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose.
-version: 3.4.0
+version: 3.4.1
 tags: [documentation, writing, style]
 ---
 
@@ -140,6 +140,7 @@ Readers land on one section from search, and agents retrieve one chunk at a time
 ## Voice and specifics
 
 - PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. For a PR body, follow [Write a PR description](#write-a-pr-description).
+- Write commit subjects and PR titles in lowercase, including the first word after the type: `fix(api): retry on 502`, not `Fix(api): Retry on 502`. Keep the real case of names, such as `README`, `GitHub`, or a symbol from the code. When the repo's history clearly uses another style, match that.
 - Issue and ticket bodies use the Issue outline in [references/page-types.md](references/page-types.md), which requires a Why.
 - Don't paste agent logs, SHA lists, or metric tables. Link them.
 - Diagrams: invoke the **diagram** skill (`agent-tools:diagram`) for every diagram, including Mermaid. It owns the house style, when to suggest a diagram, and how to embed one. Don't draw diagrams by hand.
