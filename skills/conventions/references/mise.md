@@ -15,7 +15,7 @@ python = "3.12.7"
 # Project CLIs, by backend, with the reason wherever it isn't obvious.
 "aqua:opengrep/opengrep" = "2.1.0" # Signed binary, not on PyPI or npm.
 "npm:oxlint" = "6.1.0"
-"pipx:pre-commit" = "4.0.1"
+prek = "0.6.2"
 ```
 
 ## Split from the global config

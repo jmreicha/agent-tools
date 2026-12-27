@@ -7,14 +7,14 @@ repos:
   - repo: local
     hooks:
       - id: gen-skills-docs
-        name: Generate skills docs
+        name: generate skills docs
         entry: python3 script/gen-skills-docs.py
         language: system
         pass_filenames: false
         always_run: true
 
       - id: test-skills
-        name: Check skill names, descriptions, and links
+        name: check skill names, descriptions, and links
         entry: python3 script/test_skills.py
         language: system
         pass_filenames: false
@@ -23,7 +23,7 @@ repos:
       # Evals cost money and take minutes, so run them only on request:
       # pre-commit run eval-changed --hook-stage manual
       - id: eval-changed
-        name: Run evals for changed skills
+        name: run evals for changed skills
         entry: python3 script/eval-changed.py
         language: system
         pass_filenames: false
@@ -31,14 +31,14 @@ repos:
         stages: [manual]
 
       - id: test-scripts
-        name: Test repo scripts
+        name: test repo scripts
         entry: bash -c 'for t in script/test_*.py; do python3 "$t" || exit 1; done'
         language: system
         pass_filenames: false
         files: ^script/
 
       - id: test-diagram-scripts
-        name: Test diagram skill scripts
+        name: test diagram skill scripts
         entry: bash -c 'cd skills/diagram/scripts && python3 test_check_layout.py && for t in embed-icons find-aws-icon find-logo; do python3 "$t.py" --self-test || exit 1; done'
         language: system
         pass_filenames: false
@@ -48,22 +48,30 @@ repos:
     rev: v4.13.10
     hooks:
       - id: commitizen
+        name: check commit messages (commitizen)
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
       - id: check-added-large-files
+        name: check for large files
       - id: check-json
+        name: check json syntax
       - id: check-merge-conflict
+        name: check for merge conflict markers
       - id: check-yaml
+        name: check yaml syntax
         args: [--allow-multiple-documents]
       - id: end-of-file-fixer
+        name: end files with one newline
       - id: trailing-whitespace
+        name: trim trailing whitespace
 
   - repo: https://github.com/oxc-project/mirrors-oxfmt
     rev: v0.79.0
     hooks:
       - id: oxfmt
+        name: format javascript, typescript, json, yaml, and markdown (oxfmt)
         types_or: [javascript, ts, json, yaml, markdown]
         # Templates are Jinja, and formatting breaks the YAML they render.
         exclude: ^skills/[^/]+/templates/
@@ -72,36 +80,43 @@ repos:
     rev: v1.94.0
     hooks:
       - id: oxlint
+        name: lint javascript and typescript (oxlint)
 
   - repo: https://github.com/rvben/rumdl-pre-commit
     rev: v0.3.5
     hooks:
       - id: rumdl
+        name: lint markdown (rumdl)
 
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.2
     hooks:
       - id: codespell
+        name: check spelling (codespell)
         args: ["--skip=*.yaml"]
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
+        name: lint shell scripts (shellcheck)
 
   - repo: https://github.com/scop/pre-commit-shfmt
     rev: v3.12.0-2
     hooks:
       - id: shfmt
+        name: format shell scripts (shfmt)
         args: ["-w", "-s", "-i", "4"]
 
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:
       - id: actionlint
+        name: lint github actions workflows (actionlint)
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.24.1
     hooks:
       - id: zizmor
+        name: scan github actions workflows for security issues (zizmor)
         args: ["--min-severity", "medium", "--min-confidence", "medium"]

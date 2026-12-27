@@ -200,21 +200,22 @@
     "recorded": "2026-12-13"
   },
   "conventions-python-tooling": {
-    "with": 0.833,
-    "without": 0.25,
+    "with": 1.0,
+    "without": 0.583,
     "runs": 3,
     "graders": {
       "dev-deps-in-pyproject": 1.0,
-      "gate-runs-ruff-and-ty": 0.333,
+      "gate-runs-ruff-and-ty": 1.0,
       "no-other-tools": 1.0,
       "ruff-config": 1.0,
       "skill-fired": 1.0,
       "uses-uv-and-prek": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T14:04:04.921Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-27T17:27:05.306Z",
+    "commit": "0ac4e02",
+    "recorded": "2026-12-27"
   },
   "conventions-release-greenfield": {
     "with": 1.0,
@@ -621,6 +622,30 @@
     "started": "2026-12-26T22:32:07.033Z",
     "commit": "f0e7ea0",
     "recorded": "2026-12-26"
+  },
+  "kubernetes-yaml-layout": {
+    "with": 1.0,
+    "without": 0.476,
+    "runs": 2,
+    "graders": {
+      "blank-before-nested-comments": 1.0,
+      "blank-before-separator": 1.0,
+      "comments-say-why": 1.0,
+      "comments-touch-keys": 1.0,
+      "documents-tight": 1.0,
+      "groups-related-keys": 1.0,
+      "labels-on-same-line": 1.0,
+      "manifests-open-with-comment": 1.0,
+      "object-opens-with-separator": 1.0,
+      "object-split-in-blocks": 1.0,
+      "skill-fired": 1.0,
+      "values-open-with-comment": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-27T17:00:21.800Z",
+    "commit": "0ac4e02",
+    "recorded": "2026-12-27"
   },
   "learn-correct-repeat": {
     "with": 1.0,

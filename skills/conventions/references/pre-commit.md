@@ -34,7 +34,15 @@ CI runs the manual tiers. Locally, `prek run --hook-stage manual --all-files`.
 
 - A fixer rewrites files, and its rewrites stay mechanical, so no human reviews its diffs. A check fails.
 - Scope every hook: `files:` for the paths it owns, `pass_filenames: false` for repo wide scripts, `types_or` for file kinds, and one top level `exclude:` for archive dirs.
-- Name a hook for what it does, with the tool in parentheses: `lint shell scripts (shellcheck)`.
+- Give every hook a `name`, including hooks from a remote repo, whose default names each follow their own style. Write it in lowercase as a verb and what it acts on, then the tool in parentheses, so the output reads as one list. Leave the parentheses off when there's no tool to name, as with the small checks from `pre-commit-hooks`:
+
+```yaml
+- id: shellcheck
+  name: lint shell scripts (shellcheck)
+- id: trailing-whitespace
+  name: trim trailing whitespace
+```
+
 - Anything slower than about 5 seconds moves to `stages: [manual]`. So does anything that costs money, such as evals.
 - `script/bootstrap` runs `prek install`, or `pre-commit install`, so a fresh clone gets the git hooks.
 - When the repo has a `renovate.json`, validate it from the gate too, with the `renovate-config-validator` hook.
