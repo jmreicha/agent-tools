@@ -22,34 +22,7 @@ The contract: a pipeline calls `script/cibuild` and holds only what the platform
 
 <!-- vale Google.Headings = YES -->
 
-`.github/workflows/ci.yml`:
-
-```yaml
-name: CI
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  ci:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@<pin>
-      - uses: jdx/mise-action@<pin> # Installs the versions in mise.toml, cached.
-      - run: script/cibuild
-```
-
-- Pin third party actions to a full commit SHA, not a tag. Renovate keeps the pins fresh: see [renovate.md](renovate.md).
-- Lint the pipeline with `actionlint`, and run a security pass with `zizmor`.
-- Run `actionlint` locally before pushing. A workflow that fails on syntax wasted a CI run.
+Invoke `agent-tools:ci` before you write or change a workflow. It owns the workflow layout, SHA pins, security rules, and the `arbitre` checks. The job it writes installs the tools from `mise.toml` and runs `script/cibuild`.
 
 <!-- vale Google.Headings = NO -->
 

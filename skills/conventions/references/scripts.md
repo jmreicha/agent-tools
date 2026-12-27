@@ -27,7 +27,7 @@ Drop the verbs the repo doesn't need. A library has `bootstrap` and `test`, and 
 ## Rules
 
 - One job per verb. A verb that needs a flag for a second job is two verbs.
-- Thin. A verb composes the real commands and implements no logic. When a verb grows logic, move the logic into the product, such as a CLI subcommand or a lib function, and let the verb call it.
+- Thin. A verb composes the real commands and implements no logic. When a verb grows logic, move it into the product, such as a CLI subcommand or a lib function, or into its own tested script, and let the verb call it.
 - Executable, with a shebang. In Bash, `set -euo pipefail`, and echo each step before it runs, so a failure names the step it died in.
 - Write it in the repo's stack, whatever that is. The calling convention is what stays fixed: `script/<verb>` from the repo root.
 - Add a verb when a command is about to be documented twice, in the README, CI, or a done check. Then point every copy at the verb.
@@ -65,7 +65,18 @@ mise exec prek -- prek install --prepare-hooks
 
 ## Maintenance scripts
 
-Scripts that keep the repo itself running, and aren't entry points for the product, also live in `script/`, named for what they do: `gen-docs.py`, `check-layout.py`. A script that carries logic gets a test. A Python script gets a `test_<name>` companion beside it. A shell script gets a bats test in `test/`, per [shell.md](shell.md). Run the test when you change the script.
+Scripts that keep the repo itself running, and aren't entry points for the product, also live in `script/`, named for what they do: `gen-docs.py`, `check-layout.py`. A script that carries logic gets a test in the same change. A Python script gets a `test_<name>` companion beside it. A shell script gets a bats test in `test/`, per [shell.md](shell.md). Run the test when you change the script.
+
+## Move long logic into a script
+
+Logic embedded in another file, such as a workflow step, a hook's `entry`, a Dockerfile `RUN`, or a task runner target, can't be run or tested on its own. As a rule of thumb, once it passes about 30 lines of code, move it into a script in the repo's `script/` or `scripts/` folder, and test it. Move it sooner when it has branches worth testing, or when a second place needs it.
+
+- Leave one line behind that calls the script. Put the tool that embeds it in charge of nothing but the inputs.
+- Take input through arguments or environment variables, not through the caller's own syntax, so the script runs the same on a laptop.
+- Write the test in the same change, and commit it. Cover each rule the script enforces, with one input that passes and one that fails. A command you ran once to check it isn't a test.
+- Make `script/test` run it, so CI does too. Without a `script/test`, add the test to the command CI already runs.
+- When you add to logic that's already over the line, move it first with its behavior unchanged, then add the new part. When you only pass by, tell the user and leave it.
+- Past a few hundred lines, or once it needs data structures, write it in the repo's main language instead of shell.
 
 ## What calling them looks like
 

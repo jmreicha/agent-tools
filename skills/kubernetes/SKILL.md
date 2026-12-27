@@ -1,7 +1,7 @@
 ---
 name: kubernetes
 description: House standard for Kubernetes manifests, Helm charts, Kustomize, Argo CD apps, and Crossplane, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values, Kustomize overlays, Argo CD apps, CRDs, admission policies (conftest, OPA, Kyverno), or Crossplane compositions, XRDs, XRs, and the Python, KCL, or Go functions that compose managed resources, upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, pluto, kwok, or kind e2e.
-version: 0.3.0
+version: 0.3.1
 tags: [infrastructure, kubernetes, helm, kustomize, argocd, crossplane]
 ---
 
@@ -31,58 +31,7 @@ Find what the repo already does before you write anything:
 
 ## Lay out YAML in blocks
 
-Give each block of a YAML file room, so a reader can scan it. This covers manifests, values, and config files such as Talos patches. Match a repo that already uses another layout.
-
-- Open the file with a comment that says what it configures, then a blank line.
-- In a file of objects, even just one, put `---` after that blank line, right above the first object. It separates the opening comment from the object. A values file has no `---`.
-- In a file with one document, put a blank line between root keys, so a lone object reads as `apiVersion` and `kind`, then `metadata`, then `spec`. Group keys that set parts of one thing into one block under one comment. Examples are `apiVersion` and `kind`, a host and its port, or the cluster's name, provider, and versions.
-- In a file with several documents, such as Talos patches, each document is one block. Keep it tight, and put a blank line before each `---`.
-- Comments follow `agent-tools:comments`: reasons go on their own line above the key, and only value lookups and tool directives go at the end of a line. In YAML, a lookup is a CIDR and its name, a unit such as `10485760 # 10 MiB`, or what a list item is, such as `- falco # runtime inspection`. A directive is a tag such as `# @schema required:true`.
-- Leave no blank line between a comment and its key. The comment covers every key down to the next blank line.
-- When a block needs several comments, break it up, so each comment sits above its own small group with a blank line before it. Inside a nested map, the first key needs no blank line.
-
-```yaml
-# Values for the lab cluster: the core layer only. Apply with scripts/bootstrap lab.
-
-# The cluster, and the platform release it runs.
-clusterName: lab
-kubernetesVersion: "1.34"
-gitRevision: v2.1.0
-
-# Every node serves the API locally, so the CNI needs no load balancer for it.
-apiServerHost: localhost
-apiServerPort: 7445
-
-secretRefs:
-  # Credentials file and token for the secret store.
-  storeCredentials: lab/store-credentials
-  storeToken: lab/store-token
-
-  # Read-only, because Argo CD only pulls from the repo.
-  repoToken: lab/repo-token
-
-allowedCIDRs:
-  - 192.168.10.0/24 # home LAN
-  - 100.64.0.0/10 # Tailscale
-```
-
-A manifest with one object:
-
-```yaml
-# Lets the add-ons in this folder read secrets from the shared store.
-
----
-apiVersion: external-secrets.io/v1
-kind: ClusterSecretStore
-
-metadata:
-  name: shared
-
-spec:
-  provider:
-    kubernetes:
-      remoteNamespace: secrets
-```
+Before you write or edit any YAML, read [the house YAML layout](../conventions/references/yaml.md) and follow it: an opening comment, `---` above the first object, blank lines between blocks, and each reason directly above its key. Match a repo that already uses another layout.
 
 ## Never surprise the cluster
 

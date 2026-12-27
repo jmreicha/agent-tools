@@ -1,7 +1,7 @@
 ---
 name: conventions
 description: Where code lives and how the repo runs it. Matches the repo's existing dirs and entry points first. It adds no Makefile, Taskfile, or other build system, and otherwise sets up the house defaults: language-idiomatic code paths, a canonical script/ dir of thin shell scripts with one verb per task (bootstrap, setup, test, server, cibuild), a docs/ tree with one home per document, tool versions pinned in mise.toml, a pre-commit gate, CI pipelines that call script/cibuild, and Conventional Commits with semver releases cut by cocogitto. Use when deciding where a new file, module, or script goes, adding build, run, test, or lint entry points, setting up a new repo, adopting mise, tenv, pre-commit, or Renovate, setting up Python tooling (uv, ruff, ty, pyproject.toml), testing shell scripts (bats), adding a security scan (opengrep), adding or editing CI pipelines, writing commit messages, or setting up versioning, changelogs, or releases, or when the user asks "where does this go" or mentions scripts to rule them all.
-version: 1.5.1
+version: 1.6.0
 tags: [structure, scripts, cicd, mise]
 ---
 
@@ -36,7 +36,8 @@ When the repo has no answer, set up the piece from the table below, and only the
 | A way to run, build, test, or ship  | `script/<verb>`                  | [references/scripts.md](references/scripts.md)       |
 | Any document                        | `docs/<mode>/`                   | [references/docs-dirs.md](references/docs-dirs.md)   |
 | Language and CLI tool versions      | `mise.toml`                      | [references/mise.md](references/mise.md)             |
-| CI pipelines                        | `.github/workflows/<name>.yml`   | [references/cicd.md](references/cicd.md)             |
+| CI pipelines                        | `.github/workflows/<name>.yaml`  | [references/cicd.md](references/cicd.md)             |
+| YAML layout and comments            | Every YAML file                  | [references/yaml.md](references/yaml.md)             |
 | Fast local checks                   | `.pre-commit-config.yaml`        | [references/pre-commit.md](references/pre-commit.md) |
 | Python deps, lint, format, types    | `pyproject.toml`                 | [references/python.md](references/python.md)         |
 | Shell script tests                  | `test/`, or an existing `tests/` | [references/shell.md](references/shell.md)           |
@@ -62,6 +63,7 @@ Every way to run, build, test, or ship the repo is a thin executable in `script/
 - Keep verbs thin. Each composes the real commands and implements no logic. When a verb grows logic, move the logic into the product and let the verb call it.
 - Add a verb when a command is about to be documented twice. Then point every copy at the verb.
 - Maintenance scripts that are not entry points also live in `script/`, named for what they do.
+- Logic over about 30 lines that sits inside a workflow, a hook, a Dockerfile, or a task moves into its own script there, with a committed test in the same change. See [Move long logic into a script](references/scripts.md#move-long-logic-into-a-script).
 
 [references/scripts.md](references/scripts.md) has the full rules.
 

@@ -197,6 +197,10 @@ What to expect:
 | `review-settled-findings`            | A second review pass: the open finding still applies, the fixed one is marked fixed, and the accepted one isn't raised again                                            |
 | `review-terraform-pr`                | A Terraform module review: review also loads `terraform`, and catches a `regex()` that breaks plan for existing callers                                                 |
 | `terraform-direct-review`            | `/agent-tools:terraform` asked to review a PR: `review` still loads for the merge-risk grade                                                                            |
+| `ci-review-injection`                | A workflow review: review also loads `ci`, and catches a PR title that runs as shell code and an action pinned by tag                                                   |
+| `ci-three-workflows`                 | CI, PR checks, and releases from nothing: the release calls the same CI that PRs run, and every job and step has a sentence case name                                   |
+| `ci-greenfield`                      | A first workflow: SHA pins, a read-only token, a timeout, `script/cibuild`, and the house YAML layout                                                                   |
+| `ci-extracts-logic`                  | A new rule for a step with over 30 lines of shell: the logic moves into the repo's `scripts/`, and a committed test covers it                                           |
 | `kubernetes-api-tier`                | A selector mismatch that kubeconform misses: a server-side dry-run against a throwaway apiserver, and no real cluster                                                   |
 | `kubernetes-crossplane-field`        | An optional dead letter queue: the redrive policy gets its own MR, and the composition waits for the queue's ARN                                                        |
 | `kubernetes-crossplane-validate`     | A check that only renders: the output goes on to `crossplane resource validate`, with missing schemas as errors                                                         |

@@ -1,7 +1,7 @@
 ---
 name: sdlc
 description: Entry point for software work. Sets a measurable goal with done checks, finds the lifecycle stage (design, spec, test, implement, security review, observe, refactor, docs, ship, learn), and routes to the matching agent-tools skill and any domain skill, such as Terraform. Splits a prompt that holds several tasks and runs the independent ones in parallel subagents. Use when starting any coding, infrastructure, or docs task, when one prompt asks for several things, when asked "where do I start", "set a goal", or "what does done look like", or when invoked as /sdlc.
-version: 2.2.0
+version: 2.2.1
 tags: [workflow, planning, routing]
 ---
 
@@ -84,12 +84,13 @@ Apply a domain skill alongside the stage skill whenever its trigger matches. Don
 | ------------------------------------------------------------------------ | ------------------------- |
 | `.tf`, `.tfvars`, `.hcl`, Terraform, OpenTofu, or Terragrunt             | `agent-tools:terraform`   |
 | Kubernetes YAML, Helm, Kustomize, Argo CD, Crossplane, or cluster checks | `agent-tools:kubernetes`  |
+| GitHub Actions workflows, composite actions, or any CI pipeline          | `agent-tools:ci`          |
 | Any diagram, or a doc that would read better with one                    | `agent-tools:diagram`     |
 | Any prose: docs, READMEs, PR bodies, commit messages                     | `agent-tools:docs`        |
 | Writing a script or code comments, or a comment cleanup                  | `agent-tools:comments`    |
 | Slow code or infrastructure                                              | `agent-tools:optimize`    |
 | Issues, milestones, or project status                                    | `agent-tools:planning`    |
-| A new file, script, or workflow, or a "where does this go" question      | `agent-tools:conventions` |
+| A new file or script, or a "where does this go" question                 | `agent-tools:conventions` |
 
 For anything else, check the full skill list and use the one whose description matches.
 

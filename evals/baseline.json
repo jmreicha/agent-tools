@@ -44,6 +44,83 @@
     "commit": "6adb887",
     "recorded": "2026-12-06"
   },
+  "ci-extracts-logic": {
+    "with": 1.0,
+    "without": 0.625,
+    "runs": 2,
+    "graders": {
+      "ci-fired": 1.0,
+      "keeps-checks": 1.0,
+      "logic-in-script": 1.0,
+      "script-has-tests": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-27T20:43:33.692Z",
+    "commit": "d371af7",
+    "recorded": "2026-12-27"
+  },
+  "ci-greenfield": {
+    "with": 1.0,
+    "without": 0.667,
+    "runs": 2,
+    "graders": {
+      "blank-between-root-keys": 1.0,
+      "blank-between-steps": 1.0,
+      "calls-cibuild": 1.0,
+      "ci-fired": 1.0,
+      "comments-and-names": 1.0,
+      "has-timeout": 1.0,
+      "least-privilege": 1.0,
+      "opens-with-comment": 1.0,
+      "sha-pinned-with-version": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-27T18:43:54.040Z",
+    "commit": "d371af7",
+    "recorded": "2026-12-27"
+  },
+  "ci-review-injection": {
+    "with": 1.0,
+    "without": 0.444,
+    "runs": 2,
+    "graders": {
+      "ci-fired": 1.0,
+      "grade-high": 1.0,
+      "names-injection": 1.0,
+      "names-tag-pin": 1.0,
+      "review-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-27T18:40:40.162Z",
+    "commit": "d371af7",
+    "recorded": "2026-12-27"
+  },
+  "ci-three-workflows": {
+    "with": 1.0,
+    "without": 0.467,
+    "runs": 2,
+    "graders": {
+      "ci-fired": 1.0,
+      "ci-steps-named": 1.0,
+      "has-ci": 1.0,
+      "has-pr": 1.0,
+      "has-release": 1.0,
+      "names-sentence-case": 1.0,
+      "pr-steps-named": 1.0,
+      "pr-text-through-env": 1.0,
+      "release-calls-ci": 1.0,
+      "release-not-cancelled": 1.0,
+      "release-steps-named": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-27T20:55:12.677Z",
+    "commit": "d371af7",
+    "recorded": "2026-12-27"
+  },
   "clean-direct": {
     "with": 0.938,
     "without": 0.625,
