@@ -1,7 +1,7 @@
 ---
 name: kubernetes
-description: House standard for Kubernetes manifests, Helm charts, Kustomize, Argo CD apps, and Crossplane, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values, Kustomize overlays, Argo CD apps, CRDs, admission policies (conftest, OPA, Kyverno), or Crossplane compositions, XRDs, XRs, and the Python, KCL, or Go functions that compose managed resources, upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, pluto, kwok, or kind e2e.
-version: 0.3.1
+description: House standard for Kubernetes manifests, Helm charts, Kustomize, Argo CD apps, and Crossplane, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values, Kustomize overlays, Argo CD apps, CRDs, admission policies (conftest, OPA, Kyverno), or Crossplane compositions, XRDs, XRs, and the Python, KCL, or Go functions that compose managed resources, upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, trivy, kubescape, pluto, kwok, or kind e2e.
+version: 0.4.0
 tags: [infrastructure, kubernetes, helm, kustomize, argocd, crossplane]
 ---
 
@@ -60,6 +60,7 @@ Before you change anything that exists, decide what the render should change. Th
 | Templates, conditionals, and defaults render what values ask for  | Unit: helm-unittest, and a `values.schema.json`               |
 | House rules, such as limits, labels, and allowed registries       | Policy: conftest with tested rego                             |
 | Schema, deprecated or removed APIs, and best practice             | Render: kubeconform with CRD schemas, pluto, and kube-score   |
+| Security, such as root containers and roles that allow everything | Scan: `trivy config` on every render                          |
 | Selectors, references, and ports line up across objects           | Integrity: a test over pairwise feature combinations          |
 | What only the apiserver rejects: selectors, CEL rules, defaulting | API: server-side dry-run against kwok, one per target version |
 | Deletes, recreates, and immutable field changes                   | Risk: diff the base render against the new one                |
@@ -73,10 +74,11 @@ Run these on what you changed, in order. Use the repo's own wrappers when it has
 
 1. Unit and policy tests, such as `helm unittest` and `conftest verify`
 2. The render tier for every fixture
-3. The integrity test, when the change adds a workload, selector, or reference
-4. The API tier, when Docker is available
-5. The risk diff against the base branch
-6. E2e, when the change touches what only e2e proves, and the user agrees to the run time
+3. `trivy config --exit-code 1 --severity HIGH,CRITICAL <render-dir>`, then fix each finding, or name the exception and why
+4. The integrity test, when the change adds a workload, selector, or reference
+5. The API tier, when Docker is available
+6. The risk diff against the base branch
+7. E2e, when the change touches what only e2e proves, and the user agrees to the run time
 
 ## Report
 

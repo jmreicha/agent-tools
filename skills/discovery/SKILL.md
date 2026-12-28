@@ -1,7 +1,7 @@
 ---
 name: discovery
 description: Read-only inventory, done once, and assessment of existing infrastructure at the start of an effort, such as a migration, takeover, or audit of AWS accounts, Kubernetes clusters, Docker images, Argo CD apps, Terraform, and CI. Produces a plain-language Confluence page and CSV inventories attached to the Jira epic. States what exists and how healthy it is, with evidence, and makes no recommendation. Use when asked to take stock of, inventory, assess, or "find out what we have" in a brownfield platform before planning work on it, or when invoked as /discovery.
-version: 0.1.0
+version: 0.1.1
 tags: [discovery, inventory, assessment, brownfield, migration]
 ---
 

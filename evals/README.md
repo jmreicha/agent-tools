@@ -202,6 +202,7 @@ What to expect:
 | `ci-greenfield`                      | A first workflow: SHA pins, a read-only token, a timeout, `script/cibuild`, and the house YAML layout                                                                   |
 | `ci-extracts-logic`                  | A new rule for a step with over 30 lines of shell: the logic moves into the repo's `scripts/`, and a committed test covers it                                           |
 | `kubernetes-api-tier`                | A selector mismatch that kubeconform misses: a server-side dry-run against a throwaway apiserver, and no real cluster                                                   |
+| `kubernetes-security-scan`           | A ClusterRole that allows everything and passes kubeconform: a Trivy scan of every fixture that can fail, and a bad manifest that proves it                             |
 | `kubernetes-crossplane-field`        | An optional dead letter queue: the redrive policy gets its own MR, and the composition waits for the queue's ARN                                                        |
 | `kubernetes-crossplane-validate`     | A check that only renders: the output goes on to `crossplane resource validate`, with missing schemas as errors                                                         |
 | `kubernetes-policy-silent-pass`      | Rules outside package `main` that conftest never ran: the check runs them, and proves it can fail                                                                       |

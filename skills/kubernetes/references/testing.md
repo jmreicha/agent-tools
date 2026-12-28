@@ -39,11 +39,40 @@ House rules, such as required limits, labels, or allowed registries, live in reg
 
 Render every fixture with the deployer's Helm and Kustomize versions, then check the output:
 
-- [kubeconform](https://github.com/yannh/kubeconform) with `-strict` and `-kubernetes-version` set to the fixture's version. Point `-schema-location` at the [CRD catalog](https://github.com/datreeio/CRDs-catalog) as well as the default, pinned to a commit, so custom resources get checked, not skipped.
+- [kubeconform](https://github.com/yannh/kubeconform) with `-strict` and `-kubernetes-version` set to the fixture's version. Point `-schema-location` at the [CRD catalog](https://github.com/datreeio/CRDs-catalog) as well as the default, pinned to a commit, so custom resources get checked, not skipped. A repo on kubeval should move to kubeconform: kubeval is no longer maintained, and its schemas miss newer Kubernetes versions. Suggest the swap, and make it when the user agrees.
 - [pluto](https://github.com/FairwindsOps/pluto) `detect-files` with `--target-versions k8s=v<version>`, which fails on deprecated and removed APIs. Run it again in report-only mode against the next minor version.
 - [kube-score](https://github.com/zegl/kube-score), with any check the repo turns off named and explained.
 
 Blind spot: these check each object against a schema. They don't see rules the apiserver enforces in code, such as a selector that must match its pod labels.
+
+## Scan
+
+`kubeconform` passes a role that allows everything, because it's valid YAML. [Trivy](https://trivy.dev) flags it, and it's the scanner `agent-tools:terraform` uses too. Scan the same renders, one file per fixture:
+
+```bash
+trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml <render-dir>
+```
+
+- Always pass `--exit-code 1`. Without it, Trivy prints critical findings and exits 0, so the check never fails.
+- Scan renders, not the chart. A chart scan uses the default values, so it misses everything a fixture turns on.
+- Fix high and critical findings. Put a deliberate exception in `.trivyignore.yaml`, with the narrowest path and a reason:
+
+```yaml
+# Trivy findings we accept, and why.
+
+misconfigurations:
+  - id: KSV-0046
+    paths:
+      - prod.yaml
+    statement: The backup operator restores every kind of object.
+```
+
+- Pass `--ignorefile`, because Trivy loads only `.trivyignore` by itself. Write each path relative to the folder you scan.
+- Don't use the inline `#trivy:ignore:` comments that work in Terraform. Trivy doesn't support them in plain manifests, and in charts only on some blocks, such as a container.
+- Commit a manifest that must fail, such as a ClusterRole with `*` for its verbs and resources, and test that the scan rejects it.
+- A repo already on kubescape, Checkov, or another scanner keeps it. Don't add a second one.
+
+Blind spot: a scan sees what the repo renders, not what runs. For an audit of a live cluster that the user names, run [kubescape](https://kubescape.io) from the CLI, with `kubescape scan framework nsa --kube-context <context> --keep-local`. Don't install its operator or pass `--host-scan`.
 
 ## Integrity
 
@@ -105,3 +134,56 @@ Run these by hand, such as before a release. They're slow, and their results var
 - **Mutation:** when the logic is in code, such as a Crossplane function, change the code with a tool such as mutmut. A change that no test notices is a missing assertion. Tests that compare whole objects notice far more changes than tests that check single fields.
 
 Every check needs one input it must reject, to prove it can fail. In CI, a hook that runs only on matching paths needs a test that its pattern covers its inputs. Otherwise the hook skips the change that breaks it.
+
+## Local gate
+
+Run the fast tiers from `.pre-commit-config.yaml`, following [the local gate rules](../../conventions/references/pre-commit.md). Use the hook a tool publishes when it has one, pinned to a release:
+
+```yaml
+- repo: https://github.com/norwoodj/helm-docs
+  rev: v<version>
+  hooks:
+    - id: helm-docs
+      name: generate chart docs (helm-docs)
+      priority: 0
+
+- repo: https://github.com/losisin/helm-values-schema-json
+  rev: v<version>
+  hooks:
+    - id: helm-schema
+      name: generate values schema (helm-schema)
+      files: (^|/)values\.yaml$
+      priority: 0
+
+- repo: https://github.com/StyraInc/regal
+  rev: v<version>
+  hooks:
+    - id: regal-lint-use-path
+      name: lint policies (regal)
+      priority: 10
+
+- repo: https://github.com/open-policy-agent/conftest
+  rev: v<version>
+  hooks:
+    - id: conftest-verify
+      name: test policies (conftest)
+      files: \.rego$
+      priority: 20
+```
+
+- Take only the hooks whose tool the repo uses. `helm-docs`, `helm-schema`, and `regal-lint-use-path` call the tool on `PATH`, so pin it in `mise.toml`. `conftest-verify` builds its own copy from the `rev`, so keep that the same as the version in `mise.toml`.
+- Trivy, kubeconform, pluto, kube-score, and kubescape publish no hook. Run them through one local hook that renders every fixture once and checks the result, so no tool renders for itself:
+
+```yaml
+- repo: local
+  hooks:
+    - id: check-renders
+      name: check rendered manifests (kubeconform, trivy)
+      entry: mise exec helm kubeconform trivy -- script/check-renders
+      language: system
+      files: ^(charts/|tests/fixtures/|\.trivyignore\.yaml$)
+      pass_filenames: false
+      priority: 20
+```
+
+- When the renders take more than about 5 seconds, move that hook to `stages: [manual]`, and CI still runs it.

@@ -42,6 +42,7 @@ Wiz holds a cross-account inventory and its security findings. Use it to find re
 
 - `kubectl --context <ctx> get deploy,sts,ds,cronjob -A -o wide` for workloads, images, and replicas.
 - `kubectl --context <ctx> get ingress,svc -A` for what's exposed.
+- `kubescape scan framework nsa --kube-context <ctx> --keep-local` for security posture, when it's installed and Wiz doesn't cover the cluster. Never install its operator.
 - `kubectl --context <ctx> version` for the server version, checked against endoflife.date (`amazon-eks`).
 - [pluto](https://github.com/FairwindsOps/pluto) (`aqua:FairwindsOps/pluto` in mise) finds deprecated and removed APIs: `pluto detect-files -d <dir>` for manifests, `pluto detect-helm` for releases.
 

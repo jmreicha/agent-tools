@@ -1,7 +1,7 @@
 ---
 name: terraform
 description: House standard for Terraform, OpenTofu, and Terragrunt, built around the ways IaC changes go wrong in production, such as recreated resources, secrets in state, oversize blast radius, and unreviewed applies. Matches the repo's existing layout, tool, and module style first. Use whenever writing, changing, reviewing, refactoring, testing, or debugging .tf, .tftest.hcl, Terragrunt files (terragrunt.hcl, root.hcl), creating modules, moving resources between addresses or state, upgrading providers, or setting up IaC checks and pipelines. Load it before you edit or test any .tf file, even when the request names only the resource, such as a NAT gateway or a bucket, and never says Terraform. That includes small edits, such as adding a local, a list entry, or a map key in main.tf.
-version: 2.2.0
+version: 2.2.1
 tags: [infrastructure, terraform, opentofu, terragrunt, iac]
 ---
 
@@ -110,7 +110,7 @@ Run these steps in order on the roots and modules you changed. Skip a tool that 
 1. `terraform fmt -recursive`
 2. `terraform init -backend=false`, then `terraform validate`, in each changed root and module
 3. `tflint --recursive`
-4. `trivy config .`, then fix high and critical findings, or name each exception and why.
+4. `trivy config --exit-code 1 --severity HIGH,CRITICAL .`, then fix high and critical findings, or name each exception and why.
 5. `terraform test`, when the module has tests
 6. `terraform-docs`, when you changed a module's variables or outputs. See [references/modules.md](references/modules.md#docs).
 7. `terraform plan -out=tfplan`, when credentials and a backend are available

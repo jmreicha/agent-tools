@@ -33,9 +33,10 @@ Check the provider schema for a `_wo` argument before you assume one exists.
 ## Scanning
 
 ```bash
-trivy config .
+trivy config --exit-code 1 --severity HIGH,CRITICAL .
 ```
 
+- Always pass `--exit-code 1`. Without it, Trivy prints findings and exits 0, so a gate never fails.
 - Run it on every change. Fix high and critical findings.
 - When a finding is a deliberate exception, suppress it inline with the rule ID and a reason:
 
