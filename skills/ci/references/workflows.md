@@ -48,9 +48,18 @@ The title and description go through `env:`, because anyone can write them. The 
 
 ```bash
 #!/usr/bin/env bash
-# Check a PR's title and description. Usage: TITLE=<title> BODY=<body> script/check-pr
+
+# Check a PR's title and description.
+# Usage: TITLE=<title> BODY=<body> script/check-pr
+
 set -euo pipefail
-: "${TITLE:?}" "${BODY=}"
+
+title=${TITLE:?set TITLE}
+body=${BODY:-}
+# A repo with no template has nothing to compare.
+template=$(cat .github/pull_request_template.md 2>/dev/null || true)
+
+squash() { tr -d '[:space:]' <<<"$1"; }
 
 fail() {
   echo "::error title=$1::$2"
@@ -58,15 +67,11 @@ fail() {
 }
 
 echo "==> Checking the title"
-cog verify "$TITLE" || fail "PR title" "Use a Conventional Commit, such as 'fix(api): retry on 502'."
+cog verify "$title" || fail "PR title" "Use a Conventional Commit, such as 'fix(api): retry on 502'."
 
 echo "==> Checking the description"
-squash() { tr -d '[:space:]'; }
-body=$(squash <<<"$BODY")
-# A repo with no template has nothing to compare.
-template=$(squash <.github/pull_request_template.md 2>/dev/null) || template=
-[[ -n $body ]] || fail "PR description" "Say what changes and why."
-[[ $body != "$template" ]] || fail "PR description" "Fill in the template."
+[[ -n $(squash "$body") ]] || fail "PR description" "Say what changes and why."
+[[ $(squash "$body") != "$(squash "$template")" ]] || fail "PR description" "Fill in the template."
 ```
 
 `test/check-pr.bats`, with the helpers from [shell.md](../../conventions/references/shell.md):

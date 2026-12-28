@@ -1,7 +1,7 @@
 ---
 name: comments
 description: House rules for comments in code and scripts, and a sweep that cleans slop comments out of a repo or path. Use whenever writing or editing a script, function, or module, when reviewing comments, when asked to clean up, strip, or fix comments, or when invoked as /comments.
-version: 1.1.0
+version: 1.2.0
 tags: [comments, quality, refactoring]
 ---
 
@@ -24,9 +24,42 @@ Apply the rules to the comments you write and the lines your change touches. Eve
   - Tool directives that must sit on that line: `# noqa`, `# type: ignore`, `// eslint-disable-line`, `#nosec`, `# tflint-ignore`.
 - **Tags** sit on their own line, as `TAG: <what and why>`, with an issue link when one exists, such as `TODO(#123): ...`. Tags are `TODO`, `FIXME`, `HACK`, `WARNING`, and `NOTE`. A `HACK` links to what it works around. Name a team or an issue as the owner, not a person.
 - **The language's doc format.** Describe a function, class, or module in its native doc comment: a Python docstring, godoc above a Go func, JSDoc, rustdoc `///`. A comment inside a function that describes the function becomes its docstring. Trim doc comments to the contract, and keep them.
-- **Scripts get one line, then output.** One comment line under the shebang says what the script is for and how to run it: `# Back up the DB to S3. Usage: script/backup-db.sh [--dry-run]`. In a language with a doc format, that line is a one-line module docstring. Every step is an `echo` or `print`. Past that line, a script carries only why comments, directives, and lookups.
+- **Scripts get a header, then output.** The header says what the script is for and how to run it. In shell, that's a purpose line and a `# Usage:` line, laid out as in [Lay out a shell script](#lay-out-a-shell-script). In a language with a doc format, it's a one-line module docstring. Every step is an `echo` or `print`. Past the header, a script carries only why comments, directives, and lookups.
 - **Now, not history.** A comment describes the code as it is. What changed, what it used to do, and which bug a line fixes go in the commit message or PR.
 - **Stale is a bug.** A comment the code no longer matches, and commented-out code, go. Git history keeps the old version.
+
+## Lay out a shell script
+
+Every new shell script opens with these blocks, in this order, with one blank line after each:
+
+1. The shebang.
+2. The header: a purpose line, then a `# Usage:` line.
+3. The `set` line.
+4. Every global variable: arguments, required environment variables, paths, and constants. None is first set further down. A variable that only one function uses is `local` to it.
+
+Functions come next, then the steps.
+
+```bash
+#!/usr/bin/env bash
+
+# Back up the database to S3, because the managed snapshots expire after 7 days.
+# Usage: DATABASE_URL=<url> script/backup-db <bucket>
+
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+bucket=${1:?usage: script/backup-db <bucket>}
+url=${DATABASE_URL:?set DATABASE_URL}
+file="$root/tmp/$(date +%F).sql.gz"
+
+echo "==> Dumping the database"
+pg_dump "$url" | gzip >"$file"
+
+echo "==> Uploading to $bucket"
+aws s3 cp "$file" "s3://$bucket/"
+```
+
+A value that a step works out, such as an ID an API returns, is set at that step. When you edit an existing script, keep its layout unless the user asks for this one.
 
 ## Sweep
 
@@ -35,7 +68,7 @@ Run a sweep only when the user asks to clean up comments. Then edit the files. S
 1. List the files: `git ls-files`, minus generated, vendored, and lock files. If the repo runs ruff, `ruff check --select ERA001,FIX` lists commented-out code and tags.
 2. Apply every rule to every comment in scope, one directory or module per batch:
    - Delete narration, restatements, stale comments, and commented-out code.
-   - Turn narration in scripts into `echo` or `print` at the same spot. Add the purpose and usage line when a script has none.
+   - Turn narration in scripts into `echo` or `print` at the same spot. Add the header when a script has none.
    - In app code, turn narration of a step worth seeing at runtime (a call out, a write) into a debug log, and delete the rest.
    - Turn comments that describe a function into its native doc comment.
    - Move end-of-line prose onto its own line above the code.

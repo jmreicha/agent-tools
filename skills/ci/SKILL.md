@@ -1,7 +1,7 @@
 ---
 name: ci
 description: House standard for CI pipelines, mainly GitHub Actions, built around the ways workflows go wrong, such as a PR title that runs as shell code, a skipped job that passes a required check, a mutable action tag, and a cancelled deploy. Pins every action to a commit SHA and checks every workflow with arbitre. Matches the repo's existing pipeline first. Use whenever writing, changing, reviewing, or debugging anything under .github/workflows, a composite action (action.yml), a reusable workflow, a GitLab pipeline, or arbitre, actionlint, or zizmor config, or when setting up CI, required checks, caching, a matrix, workflow permissions, OIDC, or a release or deploy job.
-version: 0.1.0
+version: 0.1.1
 tags: [ci, github-actions, security, infrastructure]
 ---
 

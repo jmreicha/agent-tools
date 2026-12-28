@@ -29,6 +29,7 @@ Drop the verbs the repo doesn't need. A library has `bootstrap` and `test`, and 
 - One job per verb. A verb that needs a flag for a second job is two verbs.
 - Thin. A verb composes the real commands and implements no logic. When a verb grows logic, move it into the product, such as a CLI subcommand or a lib function, or into its own tested script, and let the verb call it.
 - Executable, with a shebang. In Bash, `set -euo pipefail`, and echo each step before it runs, so a failure names the step it died in.
+- Open every shell script with the shebang, header, `set` line, and global variables, with a blank line after each. See [Lay out a shell script](../../comments/SKILL.md#lay-out-a-shell-script).
 - Write it in the repo's stack, whatever that is. The calling convention is what stays fixed: `script/<verb>` from the repo root.
 - Add a verb when a command is about to be documented twice, in the README, CI, or a done check. Then point every copy at the verb.
 
@@ -36,7 +37,12 @@ A short `script/test` is enough to show the shape:
 
 ```bash
 #!/usr/bin/env bash
+
+# Run the test suite.
+# Usage: script/test
+
 set -euo pipefail
+
 pytest -q
 ```
 
@@ -52,8 +58,12 @@ A fresh clone runs one command and ends ready to work. Both verbs are safe to re
 
 ```bash
 #!/usr/bin/env bash
-# Install the pinned tools and git hooks. Safe to rerun. Usage: script/bootstrap
+
+# Install the pinned tools and git hooks. Safe to rerun.
+# Usage: script/bootstrap
+
 set -euo pipefail
+
 cd "$(dirname "$0")/.."
 
 command -v mise >/dev/null || { echo "bootstrap: install mise from https://mise.jdx.dev" >&2; exit 1; }

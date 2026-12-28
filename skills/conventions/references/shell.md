@@ -91,7 +91,9 @@ bats-mock expects calls in a fixed order. When a script makes many calls in an o
 
 ```bash
 #!/usr/bin/env bash
+
 # Test stub: records every call, and STUB_* variables pick the scenario.
+
 echo "kubectl $*" >>"$CALLS"
 case "$*" in
   *"get secret"*) [[ " ${STUB_EXISTING_SECRETS:-} " == *" $3 "* ]] ;;

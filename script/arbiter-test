@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
+
 # Runs every rule's inline tests through the real mod: shipped rules/, your
 # user rules, and hooks/arbiter/examples (as a temp project layer). Then checks
 # rule.schema.json still matches rules.ts.
+# Usage: script/arbiter-test
+
 set -euo pipefail
+
 repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
+
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/.claude/rules/arbiter"
 cp "$repo"/hooks/arbiter/examples/*.yaml "$tmp/.claude/rules/arbiter/"

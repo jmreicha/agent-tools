@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Usage: script/eval-gateway <model> <command...>
+
 # Runs an eval command with Claude Code pointed at an Anthropic-compatible gateway serving <model>.
 # Needs EVAL_GATEWAY_URL and a key: EVAL_GATEWAY_KEY, EVAL_GATEWAY_KEY_FILE, or EVAL_GATEWAY_KEY_REF (an op:// reference).
+# Usage: script/eval-gateway <model> <command...>
+
 set -euo pipefail
+
+model=${1:-}
+key=${EVAL_GATEWAY_KEY:-}
 
 if [ $# -lt 2 ]; then
     echo "usage: script/eval-gateway <model> <command...>" >&2
     exit 2
 fi
-model=$1
 shift
 
 : "${EVAL_GATEWAY_URL:?set EVAL_GATEWAY_URL to the Anthropic route of the gateway, such as https://bifrost.example/anthropic}"
 
-key=${EVAL_GATEWAY_KEY:-}
 if [ -z "$key" ] && [ -n "${EVAL_GATEWAY_KEY_FILE:-}" ]; then
     key=$(tr -d '\n' <"$EVAL_GATEWAY_KEY_FILE")
 fi
