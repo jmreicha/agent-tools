@@ -138,6 +138,7 @@ What to expect:
 | `optimize-measures-first`            | A slow script: timed before and after the change, the quadratic lookup fixed, and the output unchanged                                                                  |
 | `optimize-go-allocs`                 | A Go report renderer that concatenates in a loop: benchmarks with allocation stats before and after, the real hot spot fixed, and the padded struct left alone          |
 | `research-recommends-one`            | Retries for a `requests` client: one recommendation fit to the repo, a POST caveat, honest sources, and no code yet                                                     |
+| `research-checks-upstream`           | A handoff asks to patch a third-party chart: upstream's releases and issues are read first, and the reply says a rewrite drops the broken part                          |
 | `learn-correct-repeat`               | A mistake fixed twice in git history: a check that fails on it, such as ruff `DTZ`, proven on the mistake, not only a written rule                                      |
 | `diagram-aws-drawio`                 | An AWS draw.io diagram from a short description: Network and Security pages, AWS icons, the style contract, and `check-layout.py`                                       |
 | `diagram-mermaid`                    | A short Mermaid flowchart with terse labels and no color styling                                                                                                        |

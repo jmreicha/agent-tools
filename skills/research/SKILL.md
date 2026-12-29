@@ -1,7 +1,7 @@
 ---
 name: research
-description: Gather context before building, from current library docs and source (context7), real code on GitHub, and the web, then recommend one approach. Use when about to implement a feature, adopt or upgrade a library, choose between approaches or technologies, or see how other projects solved a similar problem.
-version: 2.0.0
+description: Gather context before building, from current library docs and source (context7), real code on GitHub, and the web, then recommend one approach. Use when about to implement a feature, adopt or upgrade a library, choose between approaches or technologies, or see how other projects solved a similar problem. Also use before you patch, override, fork, or work around a bug or limit in software someone else maintains, even when the task arrives as a ready plan or handoff, to see where upstream stands first.
+version: 2.1.0
 tags: [research, planning, documentation]
 ---
 
@@ -34,6 +34,29 @@ ctx7 get-upgrade-guide </org/project> <from-version> <to-version>
 - Pin the version the repo uses: `/org/project/<version>`.
 - Use `ctx7 code` when the docs are thin and the source holds the answer, such as a default value or an error path.
 - Use `ctx7 get-upgrade-guide` for any upgrade or migration.
+
+## Check where upstream stands
+
+Do this before you build a workaround, override, patch, or fork for third-party software, and before you adopt it. Upstream may have fixed the problem, rejected the fix, or be replacing the part you're about to patch. A plan or a linked issue that someone hands you is a starting point, not proof that this was checked.
+
+```bash
+gh release list --repo <org/repo> --limit 15
+gh search issues "<symptom or symbol>" --repo <org/repo> --include-prs
+gh issue view <number> --repo <org/repo> --comments
+gh api repos/<org/repo>/milestones
+gh api "repos/<org/repo>/contents/<path to the broken file>"
+```
+
+Answer each question with a link:
+
+1. **Fixed already?** Look past the pinned version, at newer releases and at pre-releases of the next major. Then read the broken file on the default branch. When it's gone or rewritten there, so is the reason for a long-lived workaround.
+2. **Known?** Read the whole issue with its comments and linked PRs, for a workaround, a maintainer's decision, or a stalled fix. Search the chart, docs, and plugin repos too, not only the main one.
+3. **Where is it going?** Look for a rewrite, a deprecation, an end of life date, or a migration that would undo the work.
+4. **Still the right tool?** Compare what the user needs with what the tool brings. When they need one part of it, name the smaller alternative.
+
+Tell the user what you found before you build, and recommend one: upgrade, wait, use upstream's workaround, switch tools, contribute the fix, or build our own. For our own, say what upstream change would let us delete it.
+
+When the problem is real and unreported, reproduce it on the newest release without our setup around it, then offer to file it. Post nothing upstream until the user agrees.
 
 ## Find real code
 
@@ -82,6 +105,8 @@ Record the exact error, keep going with the other sources, and say what's missin
 **Patterns found:**
 
 - <pattern> (<source>)
+
+**Upstream:** <fixed, known, unreported, or being replaced, with links. Leave out when no third-party problem is involved>
 
 **Tradeoffs:**
 
