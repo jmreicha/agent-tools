@@ -40,7 +40,7 @@ def build_cmd(plugin, case, runs, concurrency, out, extra, model=None, judge_mod
     return [
         "claude", "plugin", "eval", str(plugin), "--case", case, "--runs", runs, "--concurrency", concurrency,
         "--ablation", "none", *ec.model_args(model, judge_model), "--scaffold", "--trust-plugin", "--no-publish",
-        "--allow-tools", "Write", "Edit", "Bash", "--json", str(out), *extra,
+        "--allow-tools", *ec.GRANTED_TOOLS, "--json", str(out), *extra,
     ]
 
 

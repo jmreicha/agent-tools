@@ -48,3 +48,8 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
     print("ok")
+
+
+def test_command_grants_the_same_tools_as_eval_changed():
+    cmd = ab.build_cmd("/repo", "x", runs="1", concurrency="2", out="a.json", extra=[])
+    assert cmd[cmd.index("--allow-tools") + 1 : cmd.index("--json")] == list(ab.ec.GRANTED_TOOLS)

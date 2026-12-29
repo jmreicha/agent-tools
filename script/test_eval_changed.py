@@ -25,6 +25,12 @@ def test_unrelated_change_selects_nothing():
     assert ec.select_cases(["README.md", "skills/terraform/SKILL.md", "evals/README.md"], CASES) == []
 
 
+def test_command_grants_web_tools_for_research_cases():
+    cmd = ec.build_cmd("x", runs="1", max_cost="5", concurrency="2", out="o.json", extra=[])
+    granted = cmd[cmd.index("--allow-tools") + 1 : cmd.index("--json")]
+    assert {"WebFetch", "WebSearch"} <= set(granted)
+
+
 def test_runs_three_per_case_by_default():
     assert ec.parse_args([])[0].runs == "3"
 

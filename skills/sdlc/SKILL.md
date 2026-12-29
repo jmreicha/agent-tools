@@ -1,7 +1,7 @@
 ---
 name: sdlc
 description: Entry point for software work. Sets a measurable goal with done checks, finds the lifecycle stage (design, spec, test, implement, security review, observe, refactor, docs, ship, learn), and routes to the matching agent-tools skill and any domain skill, such as Terraform. Splits a prompt that holds several tasks and runs the independent ones in parallel subagents. Use when starting any coding, infrastructure, or docs task, when one prompt asks for several things, when asked "where do I start", "set a goal", or "what does done look like", or when invoked as /sdlc.
-version: 2.3.0
+version: 2.3.2
 tags: [workflow, planning, routing]
 ---
 
@@ -27,7 +27,7 @@ Write this before any code. Keep it under 10 lines.
 ```
 
 - Write every done check so the transcript proves it: a command and the output it must print. "Tests pass" is vague. "`go test ./retry/...` exits 0" is a check.
-- When the work patches, overrides, or works around software someone else maintains, run the upstream check in `agent-tools:research` first, and add its answer to the contract as `**Upstream:**`. Do this even when a handoff or ticket already names the fix.
+- When the work patches, overrides, or works around software someone else maintains, invoke `agent-tools:research` first and run its upstream check, and add its answer to the contract as `**Upstream:**`. Do this even when a handoff or ticket already names the fix.
 - Quote the repo's entry points in done checks: `script/test` or `make test` when they exist. A check that quotes the verb survives a tool change.
 - Never delete, skip, or weaken a test to meet a check.
 - After 3 failed attempts at the same check, stop. Report the root cause and the decision you need.
@@ -35,7 +35,7 @@ Write this before any code. Keep it under 10 lines.
 
 ## Set the table
 
-For small and larger tasks, invoke `agent-tools:clean` before the first stage. It clears safe junk, installs the tools, and records the baseline test result, so a later failure is never one that was already there.
+For small and larger tasks, invoke `agent-tools:clean` before the first stage, even when the task is one function in one file. It clears safe junk, installs the tools, and records the baseline test result, so a later failure is never one that was already there.
 
 ## Split several tasks
 

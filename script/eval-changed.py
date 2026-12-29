@@ -23,6 +23,9 @@ EVALS = REPO / "evals"
 # get a home with only the Claude login: config, keychain, and git identity.
 HOME_LINKS = (".claude", ".claude.json", ".gitconfig", "Library")
 
+# A case still gets only the tools its allowed_tools lists, so web access reaches just the research cases.
+GRANTED_TOOLS = ("Write", "Edit", "Bash", "WebFetch", "WebSearch")
+
 # Haiku misreads long traces, such as a benchmark run before an edit, so judge with Sonnet.
 JUDGE_MODEL = "sonnet"
 
@@ -65,7 +68,7 @@ def build_cmd(case, runs, max_cost, concurrency, out, extra, judge_model=None, m
     return [
         "claude", "plugin", "eval", ".", "--case", case, "--runs", runs, "--concurrency", concurrency,
         "--max-cost-usd", max_cost, *model_args(model, judge_model), "--scaffold", "--trust-plugin", "--no-publish",
-        "--allow-tools", "Write", "Edit", "Bash", "--json", str(out), *extra,
+        "--allow-tools", *GRANTED_TOOLS, "--json", str(out), *extra,
     ]
 
 

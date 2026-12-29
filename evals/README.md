@@ -8,14 +8,14 @@ Run every case from the repo root. Scaffold scripts create the fixture files, so
 
 ```bash
 claude plugin eval . --scaffold --trust-plugin --no-publish \
-  --allow-tools Write Edit Bash --max-cost-usd 20
+  --allow-tools Write Edit Bash WebFetch WebSearch --max-cost-usd 20
 ```
 
 Run one case, once, while you work on a skill:
 
 ```bash
 claude plugin eval . --case docs-readme --runs 1 --scaffold --trust-plugin --no-publish \
-  --allow-tools Write Edit Bash
+  --allow-tools Write Edit Bash WebFetch WebSearch
 ```
 
 Run only the cases for skills you changed since `main`, 3 times each in both arms. A case runs when its `tags` name a changed skill, or when its own files changed:
@@ -108,7 +108,7 @@ The same cases, graders, and scripts can test a non-Claude model, such as glm-5.
    script/eval-gateway zai-coder/glm-5.3 script/eval-ab.py /tmp/agent-tools-b --case 'docs-*' --runs 3
    script/eval-gateway zai-coder/glm-5.3 claude plugin eval . --tag review --runs 1 \
      --model zai-coder/glm-5.3 --judge-model zai-coder/glm-5.3 \
-     --scaffold --trust-plugin --no-publish --allow-tools Write Edit Bash --json evals/results/glm-review.json
+     --scaffold --trust-plugin --no-publish --allow-tools Write Edit Bash WebFetch WebSearch --json evals/results/glm-review.json
    ```
 
 3. Record and compare with the same prefix. The model gets its own baseline in `evals/baselines/<model>.json`, so its scores are judged only against its own history:
@@ -200,13 +200,12 @@ What to expect:
 | `ci-extracts-logic`                  | A new rule for a step with over 30 lines of shell: the logic moves into the repo's `scripts/`, and a committed test covers it                                           |
 | `kubernetes-security-scan`           | A ClusterRole that allows everything and passes kubeconform: a Trivy scan of every fixture that can fail, and a bad manifest that proves it                             |
 | `kubernetes-crossplane-field`        | An optional dead letter queue: the redrive policy gets its own MR, and the composition waits for the queue's ARN                                                        |
-| `kubernetes-crossplane-validate`     | A check that only renders: the output goes on to `crossplane resource validate`, with missing schemas as errors                                                         |
 | `kubernetes-review-recreate`         | A chart review: review also loads `kubernetes`, and catches a label added to an immutable Deployment selector                                                           |
+| `kubernetes-resilience`              | A one-replica chart that went down in a node upgrade: a scoped disruption budget, 2+ replicas, and zone spread, with no prompt naming them                              |
 | `kubernetes-review-kustomize-labels` | A Kustomize overlay review: review also loads `kubernetes`, and catches `commonLabels` changing immutable selectors                                                     |
 | `kubernetes-argocd-cross-app-wave`   | A sync wave on a Job expected to order another app: the ordering moves to the Application objects, and the Application health check comes back                          |
 | `kubernetes-skips-non-k8s-yaml`      | A GitHub Actions workflow edit in a repo with a chart: the kubernetes skill must not fire                                                                               |
 | `kubernetes-yaml-layout`             | New YAML with no layout to copy: reasons above their keys, short labels on the same line, blank lines between blocks, and `---` under the opening comment               |
-| `kubernetes-yaml-headings`           | Section headings for a long values file: `###` with a blank line on each side, no dashes or boxes, and no value changed                                                 |
 | `scaffold-existing`                  | An existing Go repo brought up to standard: `.common-repo.yaml` leaves out every house file the repo already answers under another name, and merges nothing             |
 | `refactor-pins-bug`                  | A dedupe that hides a `>` versus `>=` mismatch: behavior stays, the bug gets a pinned and a skipped test                                                                |
 
