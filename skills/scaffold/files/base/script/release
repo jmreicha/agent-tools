@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+
+# Tag the next version from the commits since the last one, and publish a GitHub release. CI runs it on main.
+# Usage: script/release   (needs push access, and gh with GH_TOKEN)
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+version='^v[0-9]+\.[0-9]+\.[0-9]+$'
+
+# On a tagged commit, cog still proposes the next patch, so a rerun would publish an empty release.
+tagged=$(git tag --points-at HEAD --sort=v:refname | grep -E "$version" | tail -n1) || true
+if [ -n "$tagged" ]; then
+    if gh release view "$tagged" >/dev/null 2>&1; then
+        echo "Already released as $tagged."
+        exit 0
+    fi
+    echo "Finishing $tagged, which was tagged but never published..."
+    git push origin "$tagged"
+    gh release create "$tagged" --verify-tag --generate-notes
+    exit 0
+fi
+
+# The dry run prints only the next tag when there's something to release.
+next=$(mise exec cocogitto -- cog bump --auto --dry-run 2>/dev/null | tail -n1) || true
+if [[ ! $next =~ $version ]]; then
+    echo "Nothing to release."
+    exit 0
+fi
+echo "Releasing $next..."
+mise exec cocogitto -- cog bump --auto
+git push origin "$next"
+gh release create "$next" --verify-tag --generate-notes

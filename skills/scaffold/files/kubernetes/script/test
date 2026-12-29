@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+# Run the charts' unit tests, then dry-run every render against a real apiserver. --unit stops after the first.
+# Usage: script/test [--unit]
+
+set -euo pipefail
+
+# The tools and target versions come from mise.toml.
+[ -n "${KUBERNETES_VERSION:-}" ] || exec mise exec -- "$0" "$@"
+cd "$(dirname "$0")/.."
+
+echo "Running the chart unit tests..."
+while read -r chart; do
+    untt "$chart"
+done < <(git ls-files --cached --others --exclude-standard -- '*_test.yaml' | sed -n 's|/tests/.*||p' | sort -u)
+[ "${1:-}" != --unit ] || exit 0
+
+# CI must never skip this quietly.
+if [ "${CI:-}" != true ] && ! docker info >/dev/null 2>&1; then
+    echo "Docker isn't running, so the apiserver check was skipped. CI runs it."
+    exit 0
+fi
+script/verify-api

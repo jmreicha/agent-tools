@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+# Validate every module, and run its Terraform tests.
+# Usage: script/test
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+while read -r module; do
+    echo "Testing $module..."
+    mise exec -- terraform -chdir="$module" init -backend=false -input=false >/dev/null
+    mise exec -- terraform -chdir="$module" validate
+    mise exec -- terraform -chdir="$module" test
+done < <(git ls-files '*.tf' | xargs -n1 dirname | sort -u)

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+# Run the test suite, with the race detector and coverage.
+# Usage: script/test
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+mise exec go -- go test -race -coverprofile=coverage.out ./...

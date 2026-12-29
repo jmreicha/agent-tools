@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path: "docs/adrs/*.md"
+path: "docs/adr/*.md"
 weight: 2
 ---

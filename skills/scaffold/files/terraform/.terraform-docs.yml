@@ -1,0 +1,19 @@
+# Writes each module's inputs and outputs into its README.md, between the BEGIN_TF_DOCS markers.
+
+---
+formatter: markdown table
+
+output:
+  file: README.md
+  mode: inject
+
+settings:
+  # Anchors are inline HTML, which rumdl rejects.
+  anchor: false
+  html: false
+
+# For a repo of several modules. A repo that is one module drops this block.
+recursive:
+  enabled: true
+  path: modules
+  include-main: false

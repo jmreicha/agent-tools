@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+
+# Dry-run every render against a real kube-apiserver, which rejects objects a schema check passes. Needs Docker.
+# Usage: script/verify-api   (creates and deletes its own kwok cluster)
+
+set -euo pipefail
+
+# The tools and target versions come from mise.toml.
+[ -n "${KUBERNETES_VERSION:-}" ] || exec mise exec -- "$0" "$@"
+cd "$(dirname "$0")/.."
+
+out=.cache/render
+script/render
+if [ -z "$(ls "$out")" ]; then
+    echo "No charts or kustomizations to check."
+    exit 0
+fi
+
+name=verify-api-$$
+tmp=$(mktemp -d)
+trap 'kwokctl delete cluster --name "$name" --kubeconfig "$tmp/config" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+echo "Starting a Kubernetes $KUBERNETES_VERSION apiserver..."
+KWOK_KUBE_VERSION="v$KUBERNETES_VERSION.0" kwokctl create cluster --name "$name" --runtime docker \
+    --kubeconfig "$tmp/config" --wait 3m >"$tmp/log" 2>&1 || {
+    cat "$tmp/log" >&2
+    exit 1
+}
+# Never the user's own cluster: every call names this kubeconfig.
+kube() { kubectl --kubeconfig "$tmp/config" "$@"; }
+
+echo "Creating the CRDs and namespaces the renders use..."
+yq 'select(.kind == "CustomResourceDefinition")' "$out"/*.yaml >"$tmp/crds.yaml"
+if [ -s "$tmp/crds.yaml" ]; then
+    kube apply --server-side --force-conflicts -f "$tmp/crds.yaml" >/dev/null
+    kube wait --for condition=Established --timeout 60s --all crd >/dev/null
+fi
+yq -N 'select(.metadata.namespace) | .metadata.namespace' "$out"/*.yaml | sort -u | while read -r ns; do
+    kube create namespace "$ns" --dry-run=client -o yaml | kube apply --server-side -f - >/dev/null
+done
+
+# Every kind this apiserver knows, as "<apiVersion> <kind>".
+kube api-resources --no-headers | awk '{ print $(NF - 2), $NF }' | jq -Rn '[inputs]' >"$tmp/served.json"
+
+fail=0
+for file in "$out"/*.yaml; do
+    echo "Dry-running $(basename "$file" .yaml)..."
+    yq -N -o json -I0 'select(.kind != null and .kind != "CustomResourceDefinition")' "$file" |
+        jq -c --slurpfile served "$tmp/served.json" '. + {served: ("\(.apiVersion) \(.kind)" | IN($served[0][]))}' >"$tmp/objects.jsonl"
+
+    # An unknown kind in a group the apiserver serves is a typo or a removed API. In any other group, its CRD lives elsewhere.
+    while read -r known kind; do
+        if [ "$known" = true ]; then
+            echo "Error: Kubernetes $KUBERNETES_VERSION doesn't serve $kind" >&2
+            fail=1
+        else
+            echo "  not checked, since no CRD for it is rendered here: $kind"
+        fi
+    done < <(jq -r --slurpfile served "$tmp/served.json" 'select(.served | not) | (.apiVersion | split("/")[0]) as $group
+    | "\(($group | contains(".") | not) or any($served[0][]; startswith($group + "/"))) \(.apiVersion) \(.kind)"' "$tmp/objects.jsonl" | sort -u)
+
+    jq -c 'select(.served) | del(.served)' "$tmp/objects.jsonl" >"$tmp/served.jsonl"
+    [ -s "$tmp/served.jsonl" ] || continue
+    kube apply --server-side --dry-run=server -f "$tmp/served.jsonl" >"$tmp/log" 2>&1 || {
+        grep -v '(server dry run)$' "$tmp/log" >&2 || true
+        fail=1
+    }
+done
+exit "$fail"

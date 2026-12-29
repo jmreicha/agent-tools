@@ -8,7 +8,7 @@ prek is the house runner: a drop in for pre-commit configs that runs hooks concu
 
 ## Tiers
 
-State the tiers in a comment at the top of the config, and give every hook its tier as `priority`:
+State the tiers in a comment at the top of the config, and give every hook its tier as `priority`. In a long config, head each tier with a `###` [heading](yaml.md#headings), such as `### Fixers`:
 
 | Priority | Tier                                              | Examples                                   |
 | -------- | ------------------------------------------------- | ------------------------------------------ |

@@ -17,7 +17,7 @@ docs/
 | --------------------- | ----------------------------------------------------------------------------- | ------------------ |
 | README                | Repo root. A short how-to: install and first run, linking into `docs/`.       | `agent-tools:docs` |
 | CHANGELOG             | Repo root, Keep a Changelog format.                                           | `agent-tools:docs` |
-| ADR                   | `docs/adrs/`                                                                  | `agent-tools:adr`  |
+| ADR                   | `docs/adr/`                                                                   | `agent-tools:adr`  |
 | Design doc            | `docs/explanation/`                                                           | `agent-tools:docs` |
 | RFC                   | `docs/explanation/`                                                           | `agent-tools:docs` |
 | Runbook               | `docs/how-to/`                                                                | `agent-tools:docs` |

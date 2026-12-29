@@ -1,0 +1,8 @@
+# For a Go repo that ships as an image. Listed after base and go. All seeded, as in base.
+
+---
+- include:
+    - ".dockerignore"
+    - ".github/workflows/image.yaml"
+    - "Dockerfile"
+  if-exists: preserve

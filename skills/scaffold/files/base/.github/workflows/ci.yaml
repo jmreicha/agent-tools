@@ -1,0 +1,36 @@
+# Runs every check on each PR. release.yaml calls it for each push to main.
+
+---
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One group per PR. On main, one per commit, so a new push never cancels a release's checks.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools from mise.toml
+        uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+
+      - name: Run the gate and tests
+        env:
+          # Tools that download plugins hit the shared runner's rate limit without it.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: script/cibuild

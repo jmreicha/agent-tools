@@ -82,6 +82,19 @@ def test_eval_prompts_call_skills_by_plugin_name():
             assert word not in names, f"{f}: /{word} must be /agent-tools:{word}"
 
 
+def test_scaffold_types_extend_base():
+    # common-repo can't merge these without losing comments, so each type repeats base and adds to the end.
+    files = SKILLS / "scaffold" / "files"
+    types = [d for d in files.iterdir() if d.is_dir() and d.name != "base"]
+    assert types, f"{files}: no repo types"
+    for t in types:
+        for name in (".pre-commit-config.yaml", ".gitignore", "mise.toml"):
+            if not (t / name).exists():
+                continue
+            base = (files / "base" / name).read_text()
+            assert (t / name).read_text().startswith(base), f"{t / name}: doesn't start with base/{name}"
+
+
 if __name__ == "__main__":
     test_name_is_one_word_matching_folder()
     test_description_fits()
@@ -90,4 +103,5 @@ if __name__ == "__main__":
     test_local_links_resolve()
     test_kubernetes_yaml_rules_match_the_shared_copy()
     test_eval_prompts_call_skills_by_plugin_name()
+    test_scaffold_types_extend_base()
     print("ok")

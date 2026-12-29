@@ -1,0 +1,13 @@
+# Listed after base, so these replace its files of the same name. All seeded, as in base.
+
+---
+- include:
+    - ".gitignore"
+    - ".pre-commit-config.yaml"
+    - ".regal.yaml"
+    - "mise.toml"
+    - "script/check-render"
+    - "script/render"
+    - "script/test"
+    - "script/verify-api"
+  if-exists: preserve

@@ -2,7 +2,7 @@
 name: kubernetes
 description: House standard for Kubernetes manifests, Helm charts, Kustomize, Argo CD apps, and Crossplane, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values, Kustomize overlays, Argo CD apps, CRDs, admission policies (conftest, OPA, Kyverno), or Crossplane compositions, XRDs, XRs, and the Python, KCL, or Go functions that compose managed resources, upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, trivy, kubescape, pluto, kwok, or kind e2e.
 when_to_use: 'Example requests: "is this manifest change safe to merge?", "add a label to every deployment", "write the Helm values for this service", "why is the Argo CD app out of sync?", "make our checks catch security problems in the chart". Load it whenever a file, diff, or question touches Kubernetes YAML, even when the request is a review or never says Kubernetes.'
-version: 0.6.2
+version: 0.6.3
 tags: [infrastructure, kubernetes, helm, kustomize, argocd, crossplane]
 ---
 
@@ -41,6 +41,7 @@ Follow these rules in every manifest, values, and config file you write or edit.
 - Comments follow `agent-tools:comments`: reasons go on their own line above the key, and only value lookups and tool directives go at the end of a line. In YAML, a lookup is a CIDR and its name, a unit such as `10485760 # 10 MiB`, or what a list item is, such as `- falco # runtime inspection`. A directive is a tag such as `# @schema required:true`.
 - Leave no blank line between a comment and its key. The comment covers every key down to the next blank line.
 - When a block needs several comments, break it up, so each comment sits above its own small group with a blank line before it. Inside a nested map, the first key needs no blank line.
+- In a file too long to see on one screen, mark sections with `### Title` headings, with a blank line on each side. Follow [the heading rules](../conventions/references/yaml.md#headings).
 
 ## Never surprise the cluster
 

@@ -1,0 +1,102 @@
+# The commit gate, run by prek. script/bootstrap installs it, and script/cibuild runs all of it.
+# Tiers by priority: 0 fixers, 10 read-only checks, 20 fast tests, 30 slow checks (stages: [manual]).
+
+---
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        name: trim trailing whitespace
+        priority: 0
+      - id: end-of-file-fixer
+        name: end files with one newline
+        priority: 0
+      - id: check-yaml
+        name: check yaml syntax
+        args: [--allow-multiple-documents]
+        # Helm templates aren't YAML until rendered.
+        exclude: (^|/)templates/
+        priority: 10
+      - id: check-merge-conflict
+        name: check for merge conflict markers
+        priority: 10
+      - id: check-added-large-files
+        name: check for large files
+        priority: 10
+      - id: check-shebang-scripts-are-executable
+        name: check scripts with shebangs are executable
+        priority: 10
+      - id: check-executables-have-shebangs
+        name: check executables have shebangs
+        priority: 10
+      - id: check-case-conflict
+        name: check for file names that differ only by case
+        priority: 10
+      - id: check-symlinks
+        name: check for broken symlinks
+        priority: 10
+
+  - repo: local
+    hooks:
+      - id: oxfmt
+        name: format json, yaml, markdown, and toml (oxfmt)
+        entry: mise exec npm:oxfmt -- oxfmt
+        language: system
+        types_or: [json, yaml, markdown, toml]
+        exclude: (^|/)templates/
+        priority: 1
+
+      - id: rumdl
+        name: lint markdown (rumdl)
+        entry: mise exec rumdl -- rumdl check
+        language: system
+        types: [markdown]
+        priority: 10
+
+      - id: shellcheck
+        name: lint shell scripts (shellcheck)
+        entry: mise exec shellcheck -- shellcheck
+        language: system
+        types: [shell]
+        priority: 10
+
+      - id: gitleaks
+        name: scan staged changes for secrets (gitleaks)
+        entry: mise exec gitleaks -- gitleaks git --pre-commit --staged --redact
+        language: system
+        pass_filenames: false
+        priority: 10
+
+      - id: arbitre
+        name: lint github actions files (arbitre)
+        entry: mise exec github:jdx/arbitre -- arbitre
+        language: system
+        files: ^(\.github/workflows/.*\.ya?ml|(.*/)?action\.ya?ml)$
+        priority: 10
+
+      - id: yass
+        name: check specs (yass)
+        entry: mise exec github:shakefu/yass -- sh -c 'yass validate && yass lint'
+        language: system
+        files: \.yass\.yaml$
+        pass_filenames: false
+        priority: 10
+
+      - id: adrs-doctor
+        name: check architecture decision records (adrs)
+        entry: mise exec github:joshrotenberg/adrs -- adrs doctor
+        language: system
+        files: ^docs/adr/
+        pass_filenames: false
+        priority: 10
+
+      # The commit type decides the next version.
+      - id: cog-verify
+        name: check commit message (cocogitto)
+        entry: mise exec cocogitto -- cog verify --file
+        language: system
+        stages: [commit-msg]

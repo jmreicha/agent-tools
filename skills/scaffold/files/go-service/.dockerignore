@@ -1,0 +1,9 @@
+# Nothing here changes the binary, so it shouldn't bust the build cache or end up in a layer.
+.cache/
+.env*
+.git/
+.github/
+dist/
+docs/
+script/
+*.md

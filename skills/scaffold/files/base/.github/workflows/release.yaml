@@ -1,0 +1,53 @@
+# Runs CI on each push to main, then tags and publishes a release when the commits call for one.
+
+---
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  # A release cut off halfway leaves a tag with no artifacts, and every push gets its turn.
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yaml
+    permissions:
+      contents: read
+
+  release:
+    name: Release
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      # Pushes the tag and creates the GitHub release.
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The next version comes from every commit since the last tag.
+          fetch-depth: 0
+          # script/release pushes the tag.
+          persist-credentials: true
+
+      - name: Install tools from mise.toml
+        uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+        with:
+          # A cache another run wrote could end up in the release.
+          cache: false
+
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: script/release

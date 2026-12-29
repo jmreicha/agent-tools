@@ -1,0 +1,5 @@
+# Releases are tags only: a protected main refuses a bump commit, and GitHub writes the release notes.
+tag_prefix = "v"
+ignore_merge_commits = true
+disable_bump_commit = true
+disable_changelog = true

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+
+# Render every Helm chart and kustomization into .cache/render, one file each. --lint lints the charts instead.
+# A chart renders once per values file in its ci/ folder, or once with its defaults when it has none.
+# Usage: script/render [--lint]
+
+set -euo pipefail
+
+# The tools and target versions come from mise.toml.
+[ -n "${KUBERNETES_VERSION:-}" ] || exec mise exec -- "$0" "$@"
+cd "$(dirname "$0")/.."
+
+out=.cache/render
+if [ "${1:-}" != --lint ]; then
+    rm -rf "$out"
+    mkdir -p "$out"
+fi
+files() { git ls-files --cached --others --exclude-standard -- "$@" | sort -u; }
+
+parent=
+while read -r file; do
+    chart=$(dirname "$file")
+    # A subchart renders with its parent, and a library chart doesn't render.
+    [[ -n $parent && $chart/ == "$parent"/* ]] && continue
+    parent=$chart
+    [ "$(yq '.type // "application"' "$file")" = library ] && continue
+    if [ "$(yq '.dependencies | length' "$file")" != 0 ] && ! helm dependency list "$chart" | awk 'NR > 1 && NF && $NF != "ok" && $NF != "unpacked" { exit 1 }'; then
+        echo "Downloading $chart's dependencies..." >&2
+        helm dependency update "$chart" >/dev/null
+    fi
+    name=$(yq .name "$file")
+    shopt -s nullglob
+    fixtures=("$chart"/ci/*.yaml)
+    shopt -u nullglob
+    for values in "${fixtures[@]:-}"; do
+        args=(${values:+--values "$values"})
+        if [ "${1:-}" = --lint ]; then
+            helm lint --strict --quiet "$chart" ${args[@]+"${args[@]}"}
+            continue
+        fi
+        fixture=$(basename "${values:-default}" .yaml)
+        helm template "$name" "$chart" --namespace "$name" --include-crds --skip-tests \
+            --kube-version "$KUBERNETES_VERSION" ${args[@]+"${args[@]}"} >"$out/${chart//\//-}-$fixture.yaml"
+    done
+done < <(files '*Chart.yaml')
+[ "${1:-}" != --lint ] || exit 0
+
+while read -r file; do
+    # A component only works inside another kustomization.
+    [ "$(yq .kind "$file")" = Component ] && continue
+    dir=$(dirname "$file")
+    kustomize build "$dir" >"$out/${dir//\//-}.yaml"
+done < <(files '*kustomization.yaml' '*kustomization.yml')

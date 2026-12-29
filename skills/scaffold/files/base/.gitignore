@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.rumdl_cache/
+
+# Editors
+.idea/
+.vscode/
+*.swp

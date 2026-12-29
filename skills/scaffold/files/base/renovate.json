@@ -1,0 +1,10 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "14 days",
+  "prConcurrentLimit": 5,
+  "recreateWhen": "always",
+  "vulnerabilityAlerts": { "labels": ["security"] },
+  "pre-commit": { "enabled": true }
+}

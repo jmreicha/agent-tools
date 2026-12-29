@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+# Run the test suite.
+# Usage: script/test
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+mise exec uv -- uv run --frozen pytest

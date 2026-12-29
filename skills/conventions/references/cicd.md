@@ -38,6 +38,10 @@ ci:
     - script/cibuild
 ```
 
+## Layout
+
+Every pipeline file, on any platform, follows [the house YAML layout](yaml.md): an opening comment, blank lines between jobs, reasons above their keys, and `###` headings when the file is long.
+
 ## The drift rule
 
 When a pipeline grows a command, an inline `pytest`, a build step, a curl, move the lines into a verb and call the verb from both places. Two copies of one command drift apart, and then CI proves something local never runs.

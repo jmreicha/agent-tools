@@ -1,7 +1,7 @@
 ---
 name: conventions
 description: Where code lives and how the repo runs it. Matches the repo's existing dirs and entry points first. It adds no Makefile, Taskfile, or other build system, and otherwise sets up the house defaults: language-idiomatic code paths, a canonical script/ dir of thin shell scripts with one verb per task (bootstrap, setup, test, server, cibuild), a docs/ tree with one home per document, tool versions pinned in mise.toml, a pre-commit gate, CI pipelines that call script/cibuild, and Conventional Commits with semver releases cut by cocogitto. Use when deciding where a new file, module, or script goes, adding build, run, test, or lint entry points, setting up a new repo, adopting mise, tenv, pre-commit, or Renovate, setting up Python tooling (uv, ruff, ty, pyproject.toml), testing shell scripts (bats), adding a security scan (opengrep), adding or editing CI pipelines, writing commit messages, or setting up versioning, changelogs, or releases, or when the user asks "where does this go" or mentions scripts to rule them all.
-version: 1.6.1
+version: 1.6.2
 tags: [structure, scripts, cicd, mise]
 ---
 
@@ -26,7 +26,7 @@ git ls-files | rg --ignore-case '^(Makefile|makefile|justfile|Justfile|Taskfile\
 - A script dir under another name (`scripts/`, `bin/`, `tools/`) is the repo's canonical dir. Add to it and keep its naming.
 - When the repo has an answer for the piece you need, stop here. Restructure only when the user asks.
 
-When the repo has no answer, set up the piece from the table below, and only the pieces the task needs.
+When the repo has no answer, set up the piece from the table below, and only the pieces the task needs. To set up a whole repo, or bring one up to standard, use `agent-tools:scaffold`, which copies these files instead of writing them.
 
 ## House defaults
 
@@ -69,11 +69,11 @@ Every way to run, build, test, or ship the repo is a thin executable in `script/
 
 ## Docs
 
-Every document has exactly one home. `docs/` has one folder per Diátaxis mode, plus `docs/adrs/`:
+Every document has exactly one home. `docs/` has one folder per Diátaxis mode, plus `docs/adr/`:
 
 ```text
 docs/
-  adrs/          Decisions, via agent-tools:adr
+  adr/           Decisions, via agent-tools:adr
   tutorials/     Learning-oriented
   how-to/        Task-oriented, including runbooks
   reference/     Lookup: API, CLI, config

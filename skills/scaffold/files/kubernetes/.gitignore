@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.rumdl_cache/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Kubernetes. Renders, schemas, and the chart dependencies Chart.lock pins.
+/.cache/
+**/charts/*.tgz

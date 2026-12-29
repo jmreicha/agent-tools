@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+# Ready a fresh clone for work: script/bootstrap, then local state it can't install. Safe to rerun.
+# Usage: script/setup
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+script/bootstrap
+if [ -f .env.example ] && [ ! -f .env ]; then
+    echo "Creating .env from .env.example. Fill in its values."
+    cp .env.example .env
+fi
+echo "Ready. Run script/cibuild to check everything."

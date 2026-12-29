@@ -1,0 +1,7 @@
+[global]
+# Prose isn't wrapped, so line length only adds noise.
+disable = ["MD013"]
+
+# ADRs carry their title in the frontmatter and in the heading.
+[MD025]
+front-matter-title = ""

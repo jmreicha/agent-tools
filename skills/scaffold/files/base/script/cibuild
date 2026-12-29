@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+# Everything CI must prove: the commit gate, then the tests.
+# Usage: script/cibuild
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+echo "Running the commit gate on every file..."
+mise exec prek -- prek run --all-files
+if [ -x script/test ]; then
+    echo "Running the tests..."
+    script/test
+fi

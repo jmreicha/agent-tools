@@ -1,0 +1,20 @@
+# What a repo gets from this folder when its own .common-repo.yaml points here.
+# No merge operators: a merge drops every comment, and puts back older pins than the ones Renovate bumped.
+
+---
+# Shared: copied whole on every apply, and drift fails `common-repo diff`.
+- include: [".editorconfig"]
+
+# Seeded: added when missing, then the repo owns them.
+- include:
+    - ".github/workflows/**"
+    - ".gitignore"
+    - ".pre-commit-config.yaml"
+    - ".rumdl.toml"
+    - "AGENTS.md"
+    - "adrs.toml"
+    - "cog.toml"
+    - "mise.toml"
+    - "renovate.json"
+    - "script/**"
+  if-exists: preserve

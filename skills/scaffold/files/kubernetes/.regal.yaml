@@ -1,0 +1,9 @@
+# Style rules that don't suit conftest, which reads one flat policies/ folder. The rest stay on.
+
+---
+rules:
+  idiomatic:
+    directory-package-mismatch:
+      level: ignore
+    no-defined-entrypoint:
+      level: ignore

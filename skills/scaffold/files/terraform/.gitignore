@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.rumdl_cache/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Terraform. Modules don't commit the lock file; a repo that applies Terraform does, so drop its line there.
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*

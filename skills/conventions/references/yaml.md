@@ -12,6 +12,32 @@ Give each block of a YAML file room, so a reader can scan it. This covers every 
 - Leave no blank line between a comment and its key. The comment covers every key down to the next blank line.
 - When a block needs several comments, break it up, so each comment sits above its own small group with a blank line before it. Inside a nested map, the first key needs no blank line.
 
+## Headings
+
+A file too long to see on one screen can carry headings. Write each one as `###` and a short title in sentence case:
+
+```yaml
+### Cluster
+
+# Must match the file name, without .yaml.
+clusterName: lab
+kubernetesVersion: "1.34"
+
+### Components
+
+# Each one listed gets installed.
+components:
+  cilium: {}
+```
+
+- Put a blank line above and below, so the heading doesn't read as a comment on the next key. Right under a parent key, such as `repos:`, leave out the one above, because `oxfmt` removes it.
+- Indent it like the keys it covers. In a file with one root key, such as `repos:` or `jobs:`, that's one level in.
+- Use one heading level per file. For a group inside a group, put both in the title, such as `### Core: storage`.
+- Keep detail out of the title. It goes in a comment below the heading.
+- Use no dashes, boxes, or rows of `#`. `# -- Cluster --` also reads as a value's description to `helm-docs`, which can then print it in the chart's docs.
+- A short file needs no headings, and neither does one whose keys already name its parts. When a file needs two levels of them, split it.
+- Keep the markers a tool reads, such as Bitnami's `## @section`.
+
 ## Examples
 
 A file with one document:

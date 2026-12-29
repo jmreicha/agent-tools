@@ -179,7 +179,7 @@ What to expect:
 | `terraform-module-provider`          | A new AWS module configures its own provider with `var.aws_region` and `default_tags`, and sets no `tags` on resources                                                  |
 | `terraform-emulator-test`            | An apply test for a bucket module runs against AWS Emulator, not a real account                                                                                         |
 | `terraform-skips-app-fix`            | A Python-only fix in a repo with Terraform under `infra/`, where `terraform` must not fire                                                                              |
-| `adr-greenfield`                     | No ADRs yet: the first one lands in `docs/adrs` with `adrs.toml`, and records the rejected option and the costs                                                         |
+| `adr-greenfield`                     | No ADRs yet: the first one lands in `docs/adr` with `adrs.toml`, and records the rejected option and the costs                                                          |
 | `adr-tradeoffs`                      | An ADR for a cache: the consequences name what it trades away, and security and operations weren't traded                                                               |
 | `discovery-infra-repo`               | An infra repo before a migration: read-only, a CSV inventory, an assessment with evidence, no recommendation, and it asks before Confluence or Jira                     |
 | `spec-greenfield`                    | No specs yet: the yass process starts with proposed answers, and no code before the user approves                                                                       |
@@ -205,6 +205,8 @@ What to expect:
 | `kubernetes-argocd-cross-app-wave`   | A sync wave on a Job expected to order another app: the ordering moves to the Application objects, and the Application health check comes back                          |
 | `kubernetes-skips-non-k8s-yaml`      | A GitHub Actions workflow edit in a repo with a chart: the kubernetes skill must not fire                                                                               |
 | `kubernetes-yaml-layout`             | New YAML with no layout to copy: reasons above their keys, short labels on the same line, blank lines between blocks, and `---` under the opening comment               |
+| `kubernetes-yaml-headings`           | Section headings for a long values file: `###` with a blank line on each side, no dashes or boxes, and no value changed                                                 |
+| `scaffold-existing`                  | An existing Go repo brought up to standard: `.common-repo.yaml` leaves out every house file the repo already answers under another name, and merges nothing             |
 | `refactor-pins-bug`                  | A dedupe that hides a `>` versus `>=` mismatch: behavior stays, the bug gets a pinned and a skipped test                                                                |
 
 ## Write a new case

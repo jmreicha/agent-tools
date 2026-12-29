@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.rumdl_cache/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.coverage
+/dist/

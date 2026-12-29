@@ -1,5 +1,5 @@
 ---
-description: A repo with no ADRs. Checks a first ADR lands in docs/adrs with adrs.toml, and records the rejected option and the downsides.
+description: A repo with no ADRs. Checks a first ADR lands in docs/adr with adrs.toml, and records the rejected option and the downsides.
 tags: [adr]
 max_turns: 30
 allowed_tools: [Read, Glob, Grep, Write, Edit, Bash, Skill]

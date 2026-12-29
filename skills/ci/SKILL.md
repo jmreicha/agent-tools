@@ -2,7 +2,7 @@
 name: ci
 description: House standard for CI pipelines, mainly GitHub Actions, built around the ways workflows go wrong, such as a PR title that runs as shell code, a skipped job that passes a required check, a mutable action tag, and a cancelled deploy. Pins every action to a commit SHA and checks every workflow with arbitre. Matches the repo's existing pipeline first. Use whenever writing, changing, reviewing, or debugging anything under .github/workflows, a composite action (action.yml), a reusable workflow, a GitLab pipeline, or arbitre, actionlint, or zizmor config, or when setting up CI, required checks, caching, a matrix, workflow permissions, OIDC, or a release or deploy job.
 when_to_use: 'Example requests: "also fail the build when a config value is invalid", "add a lint step", "why is this job failing?", "is this workflow change safe?". Load it whenever a request changes what a pipeline checks or runs, even when it never says CI or GitHub Actions.'
-version: 0.2.0
+version: 0.2.1
 tags: [ci, github-actions, security, infrastructure]
 ---
 
@@ -84,6 +84,7 @@ Read [the house YAML layout](../conventions/references/yaml.md) before you write
 
 - Put a blank line between root keys, between jobs, and between steps. Keep the keys inside one step together.
 - Give every workflow, job, and step a `name`, including each `uses:` step and each job that calls another workflow. Write it in sentence case, starting with a verb where it does something: `Install tools from mise.toml`, not `Install Tools From mise.toml` or `install tools`. Names of tools keep their own case. A matrix job names its values: `Test (${{ matrix.os }})`.
+- In a long workflow, group the jobs under `###` headings, such as `### Checks` and `### Release`, indented like the jobs. Never put one between steps, because each step has a `name`.
 - Order a job's keys as `name`, `needs`, `if`, `runs-on`, `timeout-minutes`, `permissions`, `strategy`, `env`, `steps`. In a step, `name` comes first and `run` comes last.
 - A pinned action's version is a value lookup, so it goes at the end of the line. A reason goes on its own line above the key: why a job needs a write permission, or why `fetch-depth` is `0`.
 

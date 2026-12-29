@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+# Check a PR's title and description.
+# Usage: TITLE=<title> BODY=<body> script/check-pr
+
+set -euo pipefail
+
+title=${TITLE:?set TITLE}
+body=${BODY:-}
+# A repo with no template has nothing to compare.
+template=$(cat .github/pull_request_template.md 2>/dev/null || true)
+
+squash() { tr -d '[:space:]' <<<"$1"; }
+
+fail() {
+    echo "::error title=$1::$2"
+    exit 1
+}
+
+echo "==> Checking the title"
+cog verify "$title" || fail "PR title" "Use a Conventional Commit, such as 'fix(api): retry on 502'."
+
+echo "==> Checking the description"
+[[ -n $(squash "$body") ]] || fail "PR description" "Say what changes and why."
+[[ $(squash "$body") != "$(squash "$template")" ]] || fail "PR description" "Fill in the template."
