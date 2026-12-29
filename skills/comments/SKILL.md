@@ -1,7 +1,8 @@
 ---
 name: comments
 description: House rules for comments in code and scripts, and a sweep that cleans slop comments out of a repo or path. Use whenever writing or editing a script, function, or module, when reviewing comments, when asked to clean up, strip, or fix comments, or when invoked as /comments.
-version: 1.2.0
+when_to_use: 'Example requests: "write a script that rotates the logs", "add a helper that parses dates", "clean up the comments in this file". Load it before you write any new script, function, or module, even when the request never mentions comments.'
+version: 1.3.0
 tags: [comments, quality, refactoring]
 ---
 

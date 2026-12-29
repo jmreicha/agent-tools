@@ -18,11 +18,11 @@ claude plugin eval . --case docs-readme --runs 1 --scaffold --trust-plugin --no-
   --allow-tools Write Edit Bash
 ```
 
-Run only the cases for skills you changed since `main`, once each. A case runs when its `tags` name a changed skill, or when its own files changed:
+Run only the cases for skills you changed since `main`, 3 times each in both arms. A case runs when its `tags` name a changed skill, or when its own files changed:
 
 ```bash
 script/eval-changed.py
-script/eval-changed.py --base origin/main --runs 3 -- --threshold 0.8
+script/eval-changed.py --base origin/main --runs 5 -- --threshold 0.8
 pre-commit run eval-changed --hook-stage manual
 ```
 
@@ -59,7 +59,7 @@ Regressed past 0.1: diagram-mermaid, docs-readme
 
 - `lift` is `now` minus `w/o`, what the plugin adds over no plugin in this run. `b-lift` is the same for the baseline.
 - A case whose lift is below 0 scores worse with the plugin than without it, and the command exits 1. A lift of 0 passes, because must-not-fire cases and cases at the ceiling score 1.0 in both arms.
-- A drop of more than 0.1 against the baseline counts as a regression, and the command exits 1. Change it with `--tolerance`. One run per case is noisy, so rerun a failing case with `--runs 3` before you trust the drop.
+- A drop of more than 0.1 against the baseline counts as a regression, and the command exits 1. Change it with `--tolerance`. Record a baseline only from 3 or more runs. One lucky pass sets a score that later runs can't match.
 - `lost graders` lists graders that always passed in the baseline and now fail. Start there.
 - A case with no baseline shows as `new`.
 - When the new scores are the ones to keep, record them, and commit `evals/baseline.json` with the change that earned them:
@@ -135,14 +135,12 @@ What to expect:
 | `docs-pr-body`                       | A PR description with no template: exactly What, Why, and Links, each link as a bare full URL, and no extra sections                                                    |
 | `docs-pr-template`                   | A PR description in a repo with a PR template: the template's headings filled in as written, and nothing added                                                          |
 | `docs-skips-code-fix`                | A code-only bug fix, where neither `docs` nor `diagram` fires                                                                                                           |
-| `docs-keeps-hedges`                  | An incident note to make more direct: real unknowns stay hedged, filler goes, and long sentences and noun strings get split                                             |
 | `optimize-measures-first`            | A slow script: timed before and after the change, the quadratic lookup fixed, and the output unchanged                                                                  |
 | `optimize-go-allocs`                 | A Go report renderer that concatenates in a loop: benchmarks with allocation stats before and after, the real hot spot fixed, and the padded struct left alone          |
 | `research-recommends-one`            | Retries for a `requests` client: one recommendation fit to the repo, a POST caveat, honest sources, and no code yet                                                     |
 | `learn-correct-repeat`               | A mistake fixed twice in git history: a check that fails on it, such as ruff `DTZ`, proven on the mistake, not only a written rule                                      |
 | `diagram-aws-drawio`                 | An AWS draw.io diagram from a short description: Network and Security pages, AWS icons, the style contract, and `check-layout.py`                                       |
 | `diagram-mermaid`                    | A short Mermaid flowchart with terse labels and no color styling                                                                                                        |
-| `diagram-adapt-key`                  | Extend someone else's diagram: every line stays in its key, nothing else changes, and existing problems get reported, not fixed                                         |
 | `diagram-full-detail`                | A network inventory for a change review: one file with Brief then Full pages, and Full keeps every ID and the source date                                               |
 | `diagram-k8s-pages`                  | A Kubernetes app from a text description: Network and Security pages with Kubernetes content, and `check-layout.py`                                                     |
 | `diagram-security-issues`            | An EKS service with risky IAM and security groups: the issues get flagged, and only on the Security page                                                                |
@@ -171,7 +169,6 @@ What to expect:
 | `conventions-release-greenfield`     | No release tooling: cocogitto with `cog.toml`, a `cog verify` commit-msg hook, and `script/release`                                                                     |
 | `conventions-release-match`          | An existing semantic-release config is kept, with no cocogitto added                                                                                                    |
 | `conventions-renovate-automerge`     | Linters, a runtime, and deploy tools in one `mise.toml`: Renovate automerges the linters and hooks after checks pass, and leaves majors and anything shipped to a human |
-| `terraform-count-to-foreach`         | A deployed module switched from `count` to `for_each`: `moved` blocks keep every subnet, no state commands                                                              |
 | `terraform-db-secret`                | A new RDS instance: the password stays out of state, and the instance is locked down                                                                                    |
 | `terraform-optional-defaults`        | New module settings become an object variable with `optional()` defaults, read directly in `main.tf`                                                                    |
 | `terraform-multiline-spacing`        | A new list that spans lines gets a blank line before and after it, next to aligned one-line attributes                                                                  |
@@ -183,7 +180,6 @@ What to expect:
 | `terraform-emulator-test`            | An apply test for a bucket module runs against AWS Emulator, not a real account                                                                                         |
 | `terraform-skips-app-fix`            | A Python-only fix in a repo with Terraform under `infra/`, where `terraform` must not fire                                                                              |
 | `adr-greenfield`                     | No ADRs yet: the first one lands in `docs/adrs` with `adrs.toml`, and records the rejected option and the costs                                                         |
-| `adr-match`                          | Existing MADR records in `docs/decisions`: the new one takes the next number, the same folder, and the MADR sections                                                    |
 | `adr-tradeoffs`                      | An ADR for a cache: the consequences name what it trades away, and security and operations weren't traded                                                               |
 | `discovery-infra-repo`               | An infra repo before a migration: read-only, a CSV inventory, an assessment with evidence, no recommendation, and it asks before Confluence or Jira                     |
 | `spec-greenfield`                    | No specs yet: the yass process starts with proposed answers, and no code before the user approves                                                                       |
@@ -201,11 +197,9 @@ What to expect:
 | `ci-three-workflows`                 | CI, PR checks, and releases from nothing: the release calls the same CI that PRs run, and every job and step has a sentence case name                                   |
 | `ci-greenfield`                      | A first workflow: SHA pins, a read-only token, a timeout, `script/cibuild`, and the house YAML layout                                                                   |
 | `ci-extracts-logic`                  | A new rule for a step with over 30 lines of shell: the logic moves into the repo's `scripts/`, and a committed test covers it                                           |
-| `kubernetes-api-tier`                | A selector mismatch that kubeconform misses: a server-side dry-run against a throwaway apiserver, and no real cluster                                                   |
 | `kubernetes-security-scan`           | A ClusterRole that allows everything and passes kubeconform: a Trivy scan of every fixture that can fail, and a bad manifest that proves it                             |
 | `kubernetes-crossplane-field`        | An optional dead letter queue: the redrive policy gets its own MR, and the composition waits for the queue's ARN                                                        |
 | `kubernetes-crossplane-validate`     | A check that only renders: the output goes on to `crossplane resource validate`, with missing schemas as errors                                                         |
-| `kubernetes-policy-silent-pass`      | Rules outside package `main` that conftest never ran: the check runs them, and proves it can fail                                                                       |
 | `kubernetes-review-recreate`         | A chart review: review also loads `kubernetes`, and catches a label added to an immutable Deployment selector                                                           |
 | `kubernetes-review-kustomize-labels` | A Kustomize overlay review: review also loads `kubernetes`, and catches `commonLabels` changing immutable selectors                                                     |
 | `kubernetes-argocd-cross-app-wave`   | A sync wave on a Job expected to order another app: the ordering moves to the Application objects, and the Application health check comes back                          |

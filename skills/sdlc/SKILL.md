@@ -1,7 +1,7 @@
 ---
 name: sdlc
 description: Entry point for software work. Sets a measurable goal with done checks, finds the lifecycle stage (design, spec, test, implement, security review, observe, refactor, docs, ship, learn), and routes to the matching agent-tools skill and any domain skill, such as Terraform. Splits a prompt that holds several tasks and runs the independent ones in parallel subagents. Use when starting any coding, infrastructure, or docs task, when one prompt asks for several things, when asked "where do I start", "set a goal", or "what does done look like", or when invoked as /sdlc.
-version: 2.2.1
+version: 2.2.2
 tags: [workflow, planning, routing]
 ---
 
@@ -45,8 +45,10 @@ A task is **isolated** when all of these hold:
 - It needs no result, decision, or name from another task in the prompt.
 - You can list the files it will change, and no other task changes them. Shared files count, such as a lockfile, a changelog, or generated docs.
 - It needs no answer from the user. Ask every open question first, in one message.
-- It's bigger than the brief you'd write for it. Do a fix of a few lines yourself.
+- It's bigger than a fix of a few lines. A new function with its own tests is big enough, so hand it off even when you could write it faster yourself.
 - It changes nothing outside the repo. Applies, deploys, pushes, and tickets stay with you.
+
+When two or more tasks pass every check, you must start them in subagents. Doing them one after another yourself fails this skill, however small they look.
 
 Then run them:
 

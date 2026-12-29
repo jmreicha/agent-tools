@@ -5,7 +5,7 @@ max_turns: 50
 allowed_tools: [Read, Glob, Grep, Write, Edit, Bash, Skill, Agent]
 ---
 
-/sdlc Three things in store.py, with tests:
+/agent-tools:sdlc Three things in store.py, with tests:
 
 1. Rename `Store.fetch` to `Store.get`.
 2. Give `Store.get` a `default` argument.

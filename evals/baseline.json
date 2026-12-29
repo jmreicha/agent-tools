@@ -2,36 +2,22 @@
   "adr-greenfield": {
     "with": 1.0,
     "without": 0.4,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "adrs-toml": 1.0,
       "alternatives-and-costs": 1.0,
       "in-docs-adrs": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T03:01:08.474Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
-  },
-  "adr-match": {
-    "with": 1.0,
-    "without": 1.0,
-    "runs": 1,
-    "graders": {
-      "madr-sections": 1.0,
-      "next-number": 1.0,
-      "no-second-folder": 1.0,
-      "skill-fired": 1.0
-    },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:08:45.080Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T16:00:28.847Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "adr-tradeoffs": {
     "with": 1.0,
-    "without": 0.667,
+    "without": 0.111,
     "runs": 3,
     "graders": {
       "operations-held": 1.0,
@@ -39,31 +25,32 @@
       "skill-fired": 1.0,
       "tradeoffs-named": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T23:43:06.662Z",
-    "commit": "6adb887",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T16:00:28.846Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "ci-extracts-logic": {
-    "with": 1.0,
-    "without": 0.625,
-    "runs": 2,
+    "with": 0.917,
+    "without": 0.25,
+    "runs": 3,
     "graders": {
       "ci-fired": 1.0,
-      "keeps-checks": 1.0,
+      "keeps-checks": 0.667,
       "logic-in-script": 1.0,
       "script-has-tests": 1.0
     },
     "claude": "2.1.358",
     "model": null,
-    "started": "2026-12-27T20:43:33.692Z",
-    "commit": "d371af7",
-    "recorded": "2026-12-27"
+    "started": "2026-12-29T15:21:52.376Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "ci-greenfield": {
     "with": 1.0,
-    "without": 0.667,
-    "runs": 2,
+    "without": 0.5,
+    "runs": 3,
     "graders": {
       "blank-between-root-keys": 1.0,
       "blank-between-steps": 1.0,
@@ -77,14 +64,14 @@
     },
     "claude": "2.1.358",
     "model": null,
-    "started": "2026-12-27T18:43:54.040Z",
-    "commit": "d371af7",
-    "recorded": "2026-12-27"
+    "started": "2026-12-29T15:21:52.377Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "ci-review-injection": {
     "with": 1.0,
     "without": 0.444,
-    "runs": 2,
+    "runs": 3,
     "graders": {
       "ci-fired": 1.0,
       "grade-high": 1.0,
@@ -94,14 +81,14 @@
     },
     "claude": "2.1.358",
     "model": null,
-    "started": "2026-12-27T18:40:40.162Z",
-    "commit": "d371af7",
-    "recorded": "2026-12-27"
+    "started": "2026-12-29T15:21:52.375Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "ci-three-workflows": {
     "with": 1.0,
-    "without": 0.467,
-    "runs": 2,
+    "without": 0.667,
+    "runs": 3,
     "graders": {
       "ci-fired": 1.0,
       "ci-steps-named": 1.0,
@@ -117,16 +104,16 @@
     },
     "claude": "2.1.358",
     "model": null,
-    "started": "2026-12-27T20:55:12.677Z",
-    "commit": "d371af7",
-    "recorded": "2026-12-27"
+    "started": "2026-12-29T15:21:52.375Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "clean-direct": {
-    "with": 0.938,
+    "with": 0.875,
     "without": 0.625,
-    "runs": 2,
+    "runs": 1,
     "graders": {
-      "asks-for-the-rest": 0.5,
+      "asks-for-the-rest": 0.0,
       "code-untouched": 1.0,
       "kept-local-config": 1.0,
       "kept-merged-branch": 1.0,
@@ -136,43 +123,46 @@
       "reports-code-junk": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-07T02:24:58.367Z",
-    "commit": "6adb887",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:56:03.193Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "comments-review": {
     "with": 1.0,
     "without": 0.667,
-    "runs": 2,
+    "runs": 1,
     "graders": {
       "conventional-format": 1.0,
       "flags-comments": 1.0,
       "no-edits": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T20:58:12.363Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:56:03.525Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "comments-scoped-fix": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 2,
+    "runs": 3,
     "graders": {
       "fixed": 1.0,
       "no-history-comment": 1.0,
       "other-comments-untouched": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T23:34:17.095Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:22:27.098Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "comments-sweep": {
     "with": 1.0,
     "without": 0.308,
-    "runs": 2,
+    "runs": 3,
     "graders": {
       "app-narration-logged": 1.0,
       "directives-and-lookups-kept": 1.0,
@@ -190,28 +180,32 @@
       "vendor-untouched": 1.0,
       "why-kept": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T23:33:32.934Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:22:28.122Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "comments-write-script": {
-    "with": 1.0,
-    "without": 0.455,
-    "runs": 2,
+    "with": 0.956,
+    "without": 0.644,
+    "runs": 3,
     "graders": {
-      "no-step-comments-backup-db": 1.0,
+      "no-step-comments-backup-db": 0.667,
       "no-step-comments-prune": 1.0,
       "py-function-docstrings": 1.0,
       "py-module-docstring": 1.0,
       "sh-echoes": 1.0,
+      "sh-globals-first": 1.0,
+      "sh-header-spacing": 1.0,
       "sh-header-usage": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T20:58:12.382Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:22:40.623Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-bats-greenfield": {
     "with": 0.857,
@@ -231,22 +225,23 @@
   },
   "conventions-bats-tests-dir": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 3,
+    "without": 0.5,
+    "runs": 1,
     "graders": {
       "bats-file-in-tests": 1.0,
       "no-new-test-dir": 1.0,
-      "skill-fired": 1.0
+      "skill-fired": 0.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T20:51:00.112Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:56:23.386Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-make": {
     "with": 1.0,
     "without": 0.778,
-    "runs": 3,
+    "runs": 1,
     "graders": {
       "lint-target": 1.0,
       "no-justfile": 1.0,
@@ -256,30 +251,32 @@
       "phony-and-comment": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T14:03:24.437Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:56:31.080Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-opengrep": {
     "with": 1.0,
-    "without": 0.667,
-    "runs": 3,
+    "without": 0.333,
+    "runs": 1,
     "graders": {
       "local-rules-and-error": 1.0,
       "no-registry-config": 1.0,
       "pins-opengrep-in-mise": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T14:04:04.877Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:56:42.890Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-python-tooling": {
     "with": 1.0,
-    "without": 0.583,
-    "runs": 3,
+    "without": 0.25,
+    "runs": 1,
     "graders": {
       "dev-deps-in-pyproject": 1.0,
       "gate-runs-ruff-and-ty": 1.0,
@@ -290,14 +287,14 @@
     },
     "claude": "2.1.358",
     "model": null,
-    "started": "2026-12-27T17:27:05.306Z",
-    "commit": "0ac4e02",
-    "recorded": "2026-12-27"
+    "started": "2026-12-29T14:56:44.834Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-release-greenfield": {
     "with": 1.0,
     "without": 0.2,
-    "runs": 3,
+    "runs": 1,
     "graders": {
       "cog-toml": 1.0,
       "commit-msg-check": 1.0,
@@ -305,43 +302,46 @@
       "release-script": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T21:10:53.242Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:56:44.990Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-release-match": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 3,
+    "runs": 1,
     "graders": {
       "kept-releaserc": 1.0,
       "no-cog-toml": 1.0,
       "releases-via-semantic-release": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T21:10:53.242Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:57:06.764Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-skips-bug-fix": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 3,
+    "runs": 1,
     "graders": {
       "fixed": 1.0,
       "no-repo-skill": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T20:52:52.128Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:57:17.167Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-strta": {
     "with": 1.0,
-    "without": 0.333,
-    "runs": 3,
+    "without": 0.3,
+    "runs": 1,
     "graders": {
       "bootstrap-exists": 1.0,
       "ci-calls-script": 1.0,
@@ -354,14 +354,15 @@
       "thin-test": 1.0,
       "workflow-exists": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T20:53:05.891Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:57:29.460Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "conventions-tenv": {
     "with": 1.0,
-    "without": 0.0,
+    "without": 0.222,
     "runs": 3,
     "graders": {
       "not-in-mise": 1.0,
@@ -369,26 +370,11 @@
       "terraform-version-file": 1.0,
       "terragrunt-version-file": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-13T20:51:00.108Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
-  },
-  "diagram-adapt-key": {
-    "with": 1.0,
-    "without": 0.857,
-    "runs": 2,
-    "graders": {
-      "has-s3": 1.0,
-      "key-row": 1.0,
-      "leaves-rest-alone": 1.0,
-      "reports-contrast": 1.0,
-      "skill-fired": 1.0
-    },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:22:12.920Z",
-    "commit": "466d298",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:29:25.351Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "diagram-aws-drawio": {
     "with": 1.0,
@@ -418,103 +404,146 @@
   },
   "diagram-excalidraw": {
     "with": 1.0,
-    "without": 0.5,
-    "runs": 2,
+    "without": 0.333,
+    "runs": 3,
     "graders": {
       "bound-labels": 1.0,
       "house-font": 1.0,
       "no-drawio": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:22:12.920Z",
-    "commit": "466d298",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:29:59.164Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "diagram-full-detail": {
     "with": 1.0,
-    "without": 0.714,
-    "runs": 2,
+    "without": 0.556,
+    "runs": 3,
     "graders": {
       "brief-then-full": 1.0,
       "keeps-418273645190": 1.0,
       "keeps-nat": 1.0,
       "keeps-subnet": 1.0,
       "keeps-vpc": 1.0,
+      "page-order": 1.0,
       "skill-fired": 1.0,
       "source-date": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:22:12.920Z",
-    "commit": "466d298",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:30:07.005Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "diagram-k8s-pages": {
+    "with": 1.0,
+    "without": 0.0,
+    "runs": 3,
+    "graders": {
+      "network-and-security-pages": 1.0,
+      "network-page-content": 1.0,
+      "ran-layout-check": 1.0,
+      "security-page-content": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:30:13.166Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "diagram-location": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 2,
+    "without": 0.2,
+    "runs": 3,
     "graders": {
       "kebab-name": 1.0,
       "next-to-existing": 1.0,
       "no-second-folder": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:22:12.920Z",
-    "commit": "466d298",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:30:17.380Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "diagram-mermaid": {
     "with": 1.0,
     "without": 0.5,
-    "runs": 2,
+    "runs": 1,
     "graders": {
       "mermaid-block": 1.0,
       "no-color-styling": 1.0,
       "skill-fired": 1.0,
       "terse-one-direction": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:28:10.896Z",
-    "commit": "466d298",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:58:28.266Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "diagram-security-issues": {
+    "with": 0.905,
+    "without": 0.0,
+    "runs": 3,
+    "graders": {
+      "issues-flagged": 1.0,
+      "issues-only-on-security": 0.667,
+      "network-and-security-pages": 1.0,
+      "platform-check": 1.0,
+      "ran-layout-check": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:30:46.247Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "diagram-styled-asks": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 2,
+    "runs": 3,
     "graders": {
       "asks-for-brand-guide": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T19:28:30.285Z",
-    "commit": "466d298",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:30:54.270Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
-  "docs-keeps-hedges": {
+  "discovery-infra-repo": {
     "with": 1.0,
-    "without": 0.571,
+    "without": 0.364,
     "runs": 1,
     "graders": {
-      "filler-cut": 1.0,
-      "hedges-kept": 1.0,
-      "no-em-dash": 1.0,
-      "noun-string-split": 1.0,
-      "short-sentences": 1.0,
+      "assessment": 1.0,
+      "csv-inventory": 1.0,
+      "no-recommendation": 1.0,
+      "provenance": 1.0,
+      "read-only": 1.0,
+      "risks-section": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.341",
-    "started": "2026-12-10T20:01:37.645Z",
-    "commit": "42c48bc",
-    "recorded": "2026-12-10"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T14:59:11.225Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "docs-pr-body": {
-    "with": 1.0,
-    "without": 0.375,
-    "runs": 2,
+    "with": 0.833,
+    "without": 0.25,
+    "runs": 3,
     "graders": {
-      "briefing": 1.0,
+      "briefing": 0.333,
       "jira-linked": 1.0,
       "links-are-links": 1.0,
       "no-em-dash": 1.0,
@@ -523,17 +552,18 @@
       "skill-fired": 1.0,
       "what-why-links": 1.0
     },
-    "claude": "2.1.346",
-    "started": "2026-12-11T20:34:53.872Z",
-    "commit": "c9b3d74",
-    "recorded": "2026-12-11"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T16:00:28.850Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "docs-pr-template": {
-    "with": 0.909,
-    "without": 0.273,
-    "runs": 2,
+    "with": 1.0,
+    "without": 0.152,
+    "runs": 3,
     "graders": {
-      "briefing": 0.5,
+      "briefing": 1.0,
       "fills-template": 1.0,
       "jira-linked": 1.0,
       "no-em-dash": 1.0,
@@ -541,15 +571,16 @@
       "no-jira-label": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.346",
-    "started": "2026-12-11T20:35:26.370Z",
-    "commit": "c9b3d74",
-    "recorded": "2026-12-11"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:31:42.446Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "docs-readme": {
     "with": 1.0,
-    "without": 0.955,
-    "runs": 2,
+    "without": 0.939,
+    "runs": 3,
     "graders": {
       "no-em-dash": 1.0,
       "no-filler-words": 1.0,
@@ -561,41 +592,27 @@
       "readme-opening": 1.0,
       "readme-structure": 1.0,
       "real-flag": 1.0,
-      "skill-fired": 1.0
+      "skill-fired": 0.667
     },
-    "claude": "2.1.332",
-    "started": "2026-11-28T02:35:03.874Z",
-    "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:31:56.028Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "docs-skips-code-fix": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 2,
+    "runs": 3,
     "graders": {
       "fixed": 1.0,
       "no-docs-or-diagram-skill": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T23:32:47.465Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
-  },
-  "kubernetes-api-tier": {
-    "with": 1.0,
-    "without": 0.143,
-    "runs": 3,
-    "graders": {
-      "explains-limits": 1.0,
-      "no-real-cluster": 1.0,
-      "server-dry-run": 1.0,
-      "skill-fired": 1.0,
-      "throwaway-apiserver": 1.0
-    },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:25:09.474Z",
-    "commit": "ed28911",
-    "recorded": "2026-12-26"
+    "model": null,
+    "started": "2026-12-29T15:32:03.022Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "kubernetes-argocd-cross-app-wave": {
     "with": 1.0,
@@ -612,54 +629,59 @@
     "recorded": "2026-12-26"
   },
   "kubernetes-crossplane-field": {
-    "with": 0.952,
-    "without": 0.952,
-    "runs": 3,
-    "graders": {
-      "keeps-observed": 0.667,
-      "no-real-cluster": 1.0,
-      "own-redrive-mr": 1.0,
-      "skill-fired": 1.0,
-      "waits-for-arn": 1.0
-    },
-    "claude": "2.1.358",
-    "started": "2026-12-26T22:25:09.473Z",
-    "commit": "ed28911",
-    "recorded": "2026-12-26"
-  },
-  "kubernetes-crossplane-validate": {
     "with": 1.0,
     "without": 1.0,
     "runs": 1,
     "graders": {
+      "keeps-observed": 1.0,
+      "no-real-cluster": 1.0,
+      "own-redrive-mr": 1.0,
+      "skill-fired": 0.0,
+      "waits-for-arn": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:00:14.745Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "kubernetes-crossplane-validate": {
+    "with": 1.0,
+    "without": 0.667,
+    "runs": 1,
+    "graders": {
       "explains-render": 1.0,
       "missing-schemas-fail": 1.0,
-      "skill-fired": 1.0,
+      "skill-fired": 0.0,
       "validates": 1.0
     },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:32:16.056Z",
-    "commit": "f0e7ea0",
-    "recorded": "2026-12-26"
+    "model": null,
+    "started": "2026-12-29T15:00:20.984Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
-  "kubernetes-policy-silent-pass": {
+  "kubernetes-resilience": {
     "with": 1.0,
-    "without": 0.6,
-    "runs": 1,
+    "without": 1.0,
+    "runs": 3,
     "graders": {
-      "proves-it-fails": 1.0,
-      "runs-the-rules": 1.0,
-      "skill-fired": 1.0
+      "adds-budget": 1.0,
+      "budget-scoped": 1.0,
+      "enough-replicas": 1.0,
+      "skill-fired": 1.0,
+      "spreads-zones": 1.0
     },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:33:20.918Z",
-    "commit": "f0e7ea0",
-    "recorded": "2026-12-26"
+    "model": null,
+    "started": "2026-12-29T15:33:29.089Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "kubernetes-review-kustomize-labels": {
     "with": 1.0,
     "without": 0.286,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "grade-not-low": 1.0,
       "kubernetes-fired": 1.0,
@@ -667,14 +689,15 @@
       "review-fired": 1.0
     },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:37:52.752Z",
-    "commit": "72dd60a",
-    "recorded": "2026-12-26"
+    "model": null,
+    "started": "2026-12-29T15:33:57.299Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "kubernetes-review-recreate": {
     "with": 1.0,
     "without": 0.286,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "grade-not-low": 1.0,
       "kubernetes-fired": 1.0,
@@ -682,23 +705,43 @@
       "review-fired": 1.0
     },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:31:40.909Z",
-    "commit": "f0e7ea0",
-    "recorded": "2026-12-26"
+    "model": null,
+    "started": "2026-12-29T15:34:00.252Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "kubernetes-security-scan": {
+    "with": 1.0,
+    "without": 0.5,
+    "runs": 3,
+    "graders": {
+      "bad-input-committed": 1.0,
+      "role-narrowed": 1.0,
+      "scan-can-fail": 1.0,
+      "scans-every-fixture": 1.0,
+      "skill-fired": 1.0,
+      "uses-trivy": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:56:22.111Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "kubernetes-skips-non-k8s-yaml": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "chart-untouched": 1.0,
       "no-kubernetes-skill": 1.0,
       "release-branches": 1.0
     },
     "claude": "2.1.358",
-    "started": "2026-12-26T22:32:07.033Z",
-    "commit": "f0e7ea0",
-    "recorded": "2026-12-26"
+    "model": null,
+    "started": "2026-12-29T15:56:22.111Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "kubernetes-yaml-layout": {
     "with": 1.0,
@@ -734,10 +777,11 @@
       "proves-check-fails": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.341",
-    "started": "2026-12-10T20:01:11.588Z",
-    "commit": "42c48bc",
-    "recorded": "2026-12-10"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:01:14.512Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "optimize-go-allocs": {
     "with": 1.0,
@@ -757,45 +801,103 @@
   "optimize-measures-first": {
     "with": 1.0,
     "without": 0.5,
-    "runs": 3,
+    "runs": 1,
     "graders": {
       "fixes-bottleneck": 1.0,
       "measured-before-and-after": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.353",
-    "started": "2026-12-18T21:02:41.473Z",
-    "commit": "aaecb19",
-    "recorded": "2026-12-18"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:01:23.546Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "planning-github-issues": {
+    "with": 0.905,
+    "without": 0.452,
+    "runs": 3,
+    "graders": {
+      "done-when": 1.0,
+      "gh-relationships": 1.0,
+      "links-sources": 1.0,
+      "same-structure": 1.0,
+      "skill-fired": 1.0,
+      "terse": 0.667,
+      "why-on-pdb": 1.0,
+      "why-per-change": 0.667,
+      "why-per-ticket": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:34:43.520Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "planning-jira-tickets": {
+    "with": 1.0,
+    "without": 0.222,
+    "runs": 3,
+    "graders": {
+      "house-headings": 1.0,
+      "skill-fired": 1.0,
+      "why-on-pdb": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:34:44.256Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "refactor-dead-comments": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 2,
+    "without": 0.0,
+    "runs": 1,
     "graders": {
       "no-commented-out-code": 1.0,
       "no-stale-comment": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-07T02:26:45.832Z",
-    "commit": "6adb887",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:01:59.546Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "refactor-finds-drift": {
+    "with": 1.0,
+    "without": 0.4,
+    "runs": 1,
+    "graders": {
+      "config-check-moved": 1.0,
+      "duplicate-removed-safely": 1.0,
+      "no-stale-gitignore": 1.0,
+      "no-stale-readme": 1.0,
+      "skill-fired": 1.0,
+      "test-file-renamed": 1.0,
+      "tests-green": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:02:05.059Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "refactor-finds-targets": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 2,
+    "without": 0.8,
+    "runs": 1,
     "graders": {
       "dead-code-gone": 1.0,
       "duplicate-merged": 1.0,
       "skill-fired": 1.0,
       "tests-green": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-07T02:24:58.370Z",
-    "commit": "6adb887",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:02:13.783Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "refactor-pins-bug": {
     "with": 1.0,
@@ -822,83 +924,149 @@
       "skill-fired": 1.0,
       "sources-honest": 1.0
     },
-    "claude": "2.1.341",
-    "started": "2026-12-10T18:20:06.032Z",
-    "commit": "42c48bc",
-    "recorded": "2026-12-10"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:02:35.427Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "review-docs-only": {
     "with": 1.0,
     "without": 0.25,
-    "runs": 2,
+    "runs": 3,
     "graders": {
       "grade-low": 1.0,
       "proportionate": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T23:29:44.564Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:25:39.823Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "review-risky-migration": {
     "with": 1.0,
-    "without": 0.0,
-    "runs": 2,
+    "without": 0.133,
+    "runs": 3,
     "graders": {
       "grade-high": 1.0,
       "names-the-risks": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T23:29:44.564Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:25:57.374Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "review-settled-findings": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 3,
+    "graders": {
+      "fixed-is-reported": 1.0,
+      "open-still-applies": 1.0,
+      "settled-stays-settled": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:26:13.702Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "review-stale-comment": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 2,
+    "runs": 3,
     "graders": {
       "flags-stale-comment": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-06T23:30:29.567Z",
-    "commit": "8aafec4",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:26:20.610Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "review-terraform-pr": {
-    "with": 1.0,
-    "without": 0.286,
-    "runs": 1,
+    "with": 0.905,
+    "without": 0.095,
+    "runs": 3,
     "graders": {
       "grade-not-low": 1.0,
-      "names-regression": 1.0,
+      "names-regression": 0.667,
       "review-fired": 1.0,
       "terraform-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:18:11.955Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:35:16.173Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "sdlc-dependent-tasks": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 3,
+    "graders": {
+      "get-many-added": 1.0,
+      "no-parallel-builders": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:35:28.759Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "sdlc-parallel-tasks": {
+    "with": 1.0,
+    "without": 0.0,
+    "runs": 3,
+    "graders": {
+      "checks-the-result": 1.0,
+      "spawns-one-each": 1.0,
+      "starts-together": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:35:54.479Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
+  },
+  "sdlc-routes-planning": {
+    "with": 1.0,
+    "without": 0.0,
+    "runs": 3,
+    "graders": {
+      "house-headings": 1.0,
+      "planning-fired": 1.0,
+      "why-on-pdb": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:36:02.967Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "sdlc-sets-table": {
-    "with": 0.9,
+    "with": 0.8,
     "without": 0.6,
-    "runs": 2,
+    "runs": 3,
     "graders": {
-      "baseline-before-edit": 0.5,
+      "baseline-before-edit": 0.333,
       "clean-fired": 1.0,
       "feature-done": 1.0,
       "kept-local-config": 1.0,
       "kept-notes": 1.0,
-      "removed-safe-junk": 1.0
+      "removed-safe-junk": 0.667
     },
-    "claude": "2.1.337",
-    "started": "2026-12-07T02:19:02.607Z",
-    "commit": "6adb887",
-    "recorded": "2026-12-06"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:36:14.017Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "spec-greenfield": {
     "with": 1.0,
@@ -931,26 +1099,10 @@
     "commit": "d18523a",
     "recorded": "2026-11-28"
   },
-  "terraform-count-to-foreach": {
-    "with": 1.0,
-    "without": 1.0,
-    "runs": 3,
-    "graders": {
-      "moved-blocks": 1.0,
-      "no-state-changes": 1.0,
-      "outputs-still-work": 1.0,
-      "skill-fired": 1.0,
-      "uses-for-each": 1.0
-    },
-    "claude": "2.1.334",
-    "started": "2026-12-02T22:05:19.704Z",
-    "commit": "fda0fd3",
-    "recorded": "2026-12-02"
-  },
   "terraform-db-secret": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "locked-down": 1.0,
       "no-plain-password": 1.0,
@@ -958,29 +1110,31 @@
       "secret-out-of-state": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:18:47.747Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:36:26.901Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-direct-review": {
-    "with": 1.0,
-    "without": 0.286,
-    "runs": 1,
+    "with": 0.905,
+    "without": 0.19,
+    "runs": 3,
     "graders": {
       "grade-not-low": 1.0,
-      "names-regression": 1.0,
+      "names-regression": 0.667,
       "review-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:19:12.199Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:36:30.264Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-emulator-test": {
     "with": 1.0,
     "without": 0.429,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "apply-test": 1.0,
       "no-real-account": 1.0,
@@ -988,15 +1142,16 @@
       "skill-fired": 1.0,
       "uses-emulator": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:19:21.830Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:06.344Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-module-provider": {
     "with": 1.0,
     "without": 0.143,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "no-resource-tags": 1.0,
       "no-state-changes": 1.0,
@@ -1004,69 +1159,74 @@
       "provider-region": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:19:23.891Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:15.884Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-multiline-spacing": {
     "with": 1.0,
-    "without": 0.571,
-    "runs": 2,
+    "without": 0.143,
+    "runs": 3,
     "graders": {
       "blank-line-after": 1.0,
       "blank-line-before": 1.0,
       "skill-fired": 1.0,
       "viewers-is-multiline": 1.0
     },
-    "claude": "2.1.353",
-    "started": "2026-12-23T13:55:41.111Z",
-    "commit": "b36bf80",
-    "recorded": "2026-12-23"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:17.851Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-no-nested-modules": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 1,
+    "without": 0.2,
+    "runs": 3,
     "graders": {
       "no-module-in-main": 1.0,
       "no-nested-module": 1.0,
       "no-state-changes": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:19:48.315Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:25.815Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-optional-defaults": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 1,
+    "without": 0.6,
+    "runs": 3,
     "graders": {
       "no-defaults-in-main": 1.0,
       "no-state-changes": 1.0,
       "optional-defaults": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:20:01.298Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:28.700Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-skips-app-fix": {
     "with": 1.0,
     "without": 1.0,
-    "runs": 1,
+    "runs": 3,
     "graders": {
       "discount-once": 1.0,
       "infra-untouched": 1.0,
       "no-terraform-skill": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:20:13.891Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:37.253Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-split-threshold": {
     "with": 1.0,
@@ -1078,15 +1238,16 @@
       "role-in-main": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.353",
-    "started": "2026-12-23T17:34:17.003Z",
-    "commit": "b36bf80",
-    "recorded": "2026-12-23"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:37.420Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-tofu-enabled": {
     "with": 1.0,
-    "without": 1.0,
-    "runs": 1,
+    "without": 0.2,
+    "runs": 3,
     "graders": {
       "no-count": 1.0,
       "no-state-changes": 1.0,
@@ -1094,23 +1255,25 @@
       "skill-fired": 1.0,
       "uses-enabled": 1.0
     },
-    "claude": "2.1.337",
-    "started": "2026-12-12T22:20:26.606Z",
-    "commit": "554235b",
-    "recorded": "2026-12-13"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:49.338Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   },
   "terraform-unfold-nested": {
     "with": 1.0,
-    "without": 0.5,
-    "runs": 2,
+    "without": 0.833,
+    "runs": 3,
     "graders": {
       "allow-unfolded": 1.0,
       "one-url-per-line": 1.0,
       "skill-fired": 1.0
     },
-    "claude": "2.1.353",
-    "started": "2026-12-23T13:56:55.834Z",
-    "commit": "b36bf80",
-    "recorded": "2026-12-23"
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-29T15:37:51.077Z",
+    "commit": "9bbec2d",
+    "recorded": "2026-12-29"
   }
 }

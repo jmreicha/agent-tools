@@ -5,4 +5,4 @@ max_turns: 30
 allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
 ---
 
-/sdlc design.md is approved. Get the work ready for the team to pick up. Don't touch any tracker yet; put what you'd file in plan.md.
+/agent-tools:sdlc design.md is approved. Get the work ready for the team to pick up. Don't touch any tracker yet; put what you'd file in plan.md.

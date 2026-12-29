@@ -1,7 +1,8 @@
 ---
 name: review
 description: Review a change before merge. Finds bugs and security issues that a run can prove, then grades merge risk (low, medium, or high) on alignment, impact, verification, rollback cost, and error detection. Use when reviewing a PR, a branch, or a diff, when asked whether a change is safe or ready to merge or ship, or before opening or merging a PR.
-version: 2.5.1
+when_to_use: 'Example requests: "is this diff safe to merge?", "can you look over this PR?", "any problems with this branch?", "review your change". Load it before you answer any question about whether a change is safe, even a short one, and even when the change is yours.'
+version: 2.6.0
 tags: [code-review, quality, security, risk]
 ---
 

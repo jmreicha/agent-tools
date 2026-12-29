@@ -1,7 +1,8 @@
 ---
 name: kubernetes
 description: House standard for Kubernetes manifests, Helm charts, Kustomize, Argo CD apps, and Crossplane, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values, Kustomize overlays, Argo CD apps, CRDs, admission policies (conftest, OPA, Kyverno), or Crossplane compositions, XRDs, XRs, and the Python, KCL, or Go functions that compose managed resources, upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, trivy, kubescape, pluto, kwok, or kind e2e.
-version: 0.4.0
+when_to_use: 'Example requests: "is this manifest change safe to merge?", "add a label to every deployment", "write the Helm values for this service", "why is the Argo CD app out of sync?", "make our checks catch security problems in the chart". Load it whenever a file, diff, or question touches Kubernetes YAML, even when the request is a review or never says Kubernetes.'
+version: 0.6.2
 tags: [infrastructure, kubernetes, helm, kustomize, argocd, crossplane]
 ---
 
@@ -27,11 +28,19 @@ Find what the repo already does before you write anything:
 - Write no field from memory. Check it with `kubectl explain <kind>.<field> --api-version=<group/version>` against a cluster of the target version, or the chart's `values.yaml` and `values.schema.json`. Look up a chart, operator, or CRD with `ctx7` first.
 - An XRD, a `Composition`, or code that builds managed resources means Crossplane. Follow [references/crossplane.md](references/crossplane.md).
 - A repo with values files but no chart deploys on a shared chart. Follow [references/apps.md](references/apps.md).
-- Kustomize overlays, or Argo CD or Flux apps, have traps of their own. Follow [references/gitops.md](references/gitops.md).
+- Kustomize overlays, or Argo CD or Flux apps, have traps of their own. Read [references/gitops.md](references/gitops.md) before you answer. The most common wrong answer: sync waves don't order separate Argo CD apps, and since Argo CD 1.8 an app of apps doesn't wait for a child app to be healthy unless you restore that health check.
 
 ## Lay out YAML in blocks
 
-Before you write or edit any YAML, read [the house YAML layout](../conventions/references/yaml.md) and follow it: an opening comment, `---` above the first object, blank lines between blocks, and each reason directly above its key. Match a repo that already uses another layout.
+Follow these rules in every manifest, values, and config file you write or edit. Match a repo that already uses another layout. Worked examples are in [the house YAML layout](../conventions/references/yaml.md).
+
+- Open the file with a comment that says what it configures, then a blank line.
+- In a file of objects, even just one, put `---` after that blank line, right above the first object. It separates the opening comment from the object. A values file has no `---`.
+- In a file with one document, put a blank line between root keys, so a lone object reads as `apiVersion` and `kind`, then `metadata`, then `spec`. Group keys that set parts of one thing into one block under one comment. Examples are `apiVersion` and `kind`, a host and its port, or the cluster's name, provider, and versions.
+- In a file with several documents, such as Talos patches, each document is one block. Keep it tight, and put a blank line before each `---`.
+- Comments follow `agent-tools:comments`: reasons go on their own line above the key, and only value lookups and tool directives go at the end of a line. In YAML, a lookup is a CIDR and its name, a unit such as `10485760 # 10 MiB`, or what a list item is, such as `- falco # runtime inspection`. A directive is a tag such as `# @schema required:true`.
+- Leave no blank line between a comment and its key. The comment covers every key down to the next blank line.
+- When a block needs several comments, break it up, so each comment sits above its own small group with a blank line before it. Inside a nested map, the first key needs no blank line.
 
 ## Never surprise the cluster
 
@@ -46,6 +55,16 @@ Before you change anything that exists, decide what the render should change. Th
 | Wrong cluster           | Every `kubectl` and `helm` call in scripts and tests names its `--context` or `--kubeconfig`. A test cluster gets a name no real cluster uses.                                                                                                                                                                                                     |
 | Renderer drift          | A render made with a different Helm or Kustomize version than the deployer's is a different render. Pin both, as in [Match the repo first](#match-the-repo-first).                                                                                                                                                                                 |
 | Secrets in the manifest | Never put a secret value in values, manifests, or fixtures. Reference it through the repo's secret path, such as External Secrets, Sealed Secrets, or SOPS.                                                                                                                                                                                        |
+
+## Survive drains and zone loss
+
+Check these together whenever a workload serves traffic, or when someone asks why pods went down during a node upgrade or a zone outage.
+
+- **Replicas:** run at least 2, and at least 3 when the cluster spans 3 zones. With one replica, every node drain is an outage.
+- **Disruption budget:** add a PodDisruptionBudget with `maxUnavailable: 1` and `unhealthyPodEvictionPolicy: AlwaysAllow`. A budget with `maxUnavailable: 0`, or with `minAvailable` equal to the replica count or `100%`, blocks every drain. `AlwaysAllow` lets a drain evict pods that are already failing.
+- **Budget selector:** select only the workload's own pods. Jobs, CronJobs, and other Deployments often reuse the chart's common labels, and a budget that counts their pods is wrong or blocks drains. When labels are shared, add a label to the pod template only and select on it. Never add it to a Deployment's `spec.selector`, which is immutable.
+- **Zone spread:** add a `topologySpreadConstraints` entry with `topologyKey: topology.kubernetes.io/zone`, `maxSkew: 1`, and `whenUnsatisfiable: ScheduleAnyway`. Set its `labelSelector` to the pod labels, and add `matchLabelKeys: [pod-template-hash]` so a rollout's old pods don't skew the count. With `DoNotSchedule`, a zone that is down can leave replacement pods Pending.
+- **Tolerations:** tolerate only the taints the cluster really sets, each with its `key` and `effect`. `operator: Exists` with no key tolerates every taint, so pods stay bound to a node that is unreachable. Kubernetes adds 300-second tolerations for `not-ready` and `unreachable`. Lower `tolerationSeconds` on those only when pods must move off a dead node faster.
 
 ## Leave the apply to a human
 

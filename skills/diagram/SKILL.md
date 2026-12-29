@@ -1,7 +1,7 @@
 ---
 name: diagram
 description: Use whenever the answer includes any diagram, including a short Mermaid flowchart or sequence diagram for a README or chat reply. Covers drawing, sketching, or visualizing architecture, infrastructure, network and traffic paths, request flows, pipelines, and systems as draw.io (.drawio), Excalidraw, or Mermaid, exporting a diagram to PNG, SVG, or PDF, and spotting when an existing doc would read better with a diagram.
-version: 1.2.1
+version: 1.2.2
 tags: [diagrams, drawio, excalidraw, architecture]
 ---
 
@@ -69,7 +69,7 @@ Wabi-sabi lets a diagram be imperfect. Feng shui keeps it calm. Busy diagrams, a
   - Before editing, read its styles: colors, line types, fonts, sizes, shapes, icon set, spacing, and key.
   - A new element copies the style of its closest existing sibling (same kind of node, same kind of line). A new line type gets a key row in the existing key's format.
   - Don't restyle, recolor, respace, or move anything you weren't asked to change, even where this skill would do it differently.
-  - Fix only real defects in the parts you touch: overlaps, edges that end in mid-air, lines through labels. Report check-layout's other findings (contrast, centering, padding) to the user instead of fixing them.
+  - Fix only real defects in the parts you touch: overlaps, edges that end in mid-air, lines through labels. Report check-layout's other findings (contrast, centering, padding) to the user instead of fixing them. When check-layout can't run, check text contrast against each fill yourself, and report what you left unchanged.
   - Switch to Technical only when the user asks for a redraw or a conversion to this style.
   - If a request like "clean this up" could mean either, ask once: "Keep its current style, or redraw it in ours?"
 

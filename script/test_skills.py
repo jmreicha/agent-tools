@@ -40,6 +40,15 @@ def test_description_fits():
         assert 20 <= len(desc) <= 1024, f"{f}: description is {len(desc)} chars"
 
 
+def test_listing_text_fits():
+    for f in skill_files():
+        meta = FRONTMATTER.match(f.read_text()).group(1)
+        extra = re.search(r"^when_to_use:\s*(.+)", meta, re.M)
+        total = len(field(f, "description")) + (len(extra.group(1)) if extra else 0)
+        # The skill listing cuts description plus when_to_use at 1,536 characters.
+        assert total <= 1536, f"{f}: description and when_to_use are {total} chars"
+
+
 def test_skill_references_resolve():
     names = {f.parent.name for f in skill_files()}
     for f in SKILLS.rglob("*.md"):
@@ -57,9 +66,28 @@ def test_local_links_resolve():
             assert (f.parent / target).exists(), f"{f}: broken link {target}"
 
 
+def test_kubernetes_yaml_rules_match_the_shared_copy():
+    rules = (SKILLS / "conventions/references/yaml.md").read_text().split("## Rules")[1].split("\n## ")[0]
+    k8s = (SKILLS / "kubernetes/SKILL.md").read_text()
+    # Inline so the agent can't skip them; this test keeps the two copies identical.
+    for line in (l for l in rules.splitlines() if l.startswith("- ")):
+        assert line in k8s, f"kubernetes/SKILL.md is missing the YAML rule: {line[:60]}"
+
+
+def test_eval_prompts_call_skills_by_plugin_name():
+    names = {f.parent.name for f in skill_files()}
+    for f in sorted((SKILLS.parent / "evals").glob("*/prompt.md")):
+        for word in re.findall(r"^/([a-z0-9-]+)\b", f.read_text(), re.M):
+            # A bare /sdlc doesn't resolve in an eval run, so the skill never loads.
+            assert word not in names, f"{f}: /{word} must be /agent-tools:{word}"
+
+
 if __name__ == "__main__":
     test_name_is_one_word_matching_folder()
     test_description_fits()
+    test_listing_text_fits()
     test_skill_references_resolve()
     test_local_links_resolve()
+    test_kubernetes_yaml_rules_match_the_shared_copy()
+    test_eval_prompts_call_skills_by_plugin_name()
     print("ok")

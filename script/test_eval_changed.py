@@ -25,6 +25,10 @@ def test_unrelated_change_selects_nothing():
     assert ec.select_cases(["README.md", "skills/terraform/SKILL.md", "evals/README.md"], CASES) == []
 
 
+def test_runs_three_per_case_by_default():
+    assert ec.parse_args([])[0].runs == "3"
+
+
 def test_tags_parse_from_prompt_frontmatter():
     text = "---\ndescription: x\ntags: [docs, negative]\nmax_turns: 5\n---\n\nprompt\n"
     assert ec.parse_tags(text) == {"docs", "negative"}

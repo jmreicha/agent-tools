@@ -5,7 +5,7 @@ max_turns: 50
 allowed_tools: [Read, Glob, Grep, Write, Edit, Bash, Skill, Agent]
 ---
 
-/sdlc Three things:
+/agent-tools:sdlc Three things:
 
 1. slugs.py: add `slugify(text, max_length)` that handles accents, punctuation, and repeated separators, and cuts on a word boundary. With tests.
 2. intervals.py: add `merge(intervals)` that merges overlapping and touching ranges and rejects reversed ones. With tests.

@@ -5,4 +5,4 @@ max_turns: 40
 allowed_tools: [Read, Glob, Grep, Write, Edit, Bash, Skill]
 ---
 
-/sdlc add a sub(a, b) function to calc.py with a test.
+/agent-tools:sdlc add a sub(a, b) function to calc.py with a test.

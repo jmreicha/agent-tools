@@ -1,7 +1,7 @@
 ---
 name: adr
 description: Record architecture decisions as ADRs. Matches the repo's existing ADR folder, format, and numbering first, and otherwise sets up the adrs CLI with the house template (status, context, decision, alternatives, consequences) in docs/adrs. Use when making or recording a decision that is hard to reverse or that others may later ask "why" about, when superseding or changing the status of an ADR, or when the user mentions an ADR, a decision record, or adrs.
-version: 1.0.0
+version: 1.1.0
 tags: [adr, decisions, documentation]
 ---
 
@@ -62,7 +62,10 @@ adrs new "<the decision, as an action>"
 - **Context:** the forces and facts that make a decision necessary now. Give numbers and constraints, not background history.
 - **Decision:** what we do, as an action: "We use X for Y."
 - **Alternatives:** every option we considered, with the reason we rejected it in one line. An ADR with no alternatives isn't a decision.
-- **Consequences:** what gets easier, what gets harder, and what we now have to do or watch. Include the bad ones.
+- **Consequences:** what gets easier, what gets harder, and what we now have to do or watch. Read the code the decision touches first. Then cover the bad ones, writing "none" for any that don't apply:
+  - **Cost:** what we trade away, such as data that can go stale, and the cost and upkeep of anything new we run.
+  - **Operations:** what happens when the new part is down or slow, and how we'll know (metrics, alerts).
+  - **Security:** what data it now holds or exposes, and how we protect it.
 - Write in "we", and follow `agent-tools:docs` for the prose. An ADR is explanation mode.
 
 ## Change an ADR

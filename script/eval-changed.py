@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the eval cases for skills changed since a base ref.
 
-Usage: script/eval-changed.py [--base main] [--runs 1] [--max-cost-usd 5] [--jobs 2] [--concurrency 2] [--judge-model sonnet] [--model M] [--dry-run] [-- extra eval flags]
+Usage: script/eval-changed.py [--base main] [--runs 3] [--max-cost-usd 10] [--jobs 2] [--concurrency 2] [--judge-model sonnet] [--model M] [--dry-run] [-- extra eval flags]
 
 Each case writes evals/results/<case>.json, and the run ends with a comparison against
 evals/baseline.json. Accept the new scores with script/eval-baseline.py record.
@@ -80,18 +80,23 @@ def eval_env(home):
     return {**os.environ, "HOME": str(home)}
 
 
-def main():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default="main", help="Git ref to compare against (default: main)")
-    ap.add_argument("--runs", default="1", help="Runs per case and arm (default: 1)")
-    ap.add_argument("--max-cost-usd", default="5", help="Cost ceiling per case (default: 5)")
+    # One run is noisy: a lucky pass became a baseline that later runs could never match.
+    ap.add_argument("--runs", default="3", help="Runs per case and arm (default: 3)")
+    ap.add_argument("--max-cost-usd", default="10", help="Cost ceiling per case, across all its runs (default: 10)")
     ap.add_argument("--jobs", type=int, default=2, help="Cases to run at once (default: 2)")
     ap.add_argument("--concurrency", default="2", help="Agent runs at once within a case, so both arms run together (default: 2)")
     ap.add_argument("--judge-model", help=f"Model for LLM graders (default: --model, else {JUDGE_MODEL})")
     ap.add_argument("--model", default=os.environ.get("EVAL_MODEL"), help="Model to run, and to judge with unless --judge-model is set (default: $EVAL_MODEL, else Claude)")
     ap.add_argument("--dry-run", action="store_true", help="Print the commands, run nothing")
-    args, extra = ap.parse_known_args()
-    extra = [a for a in extra if a != "--"]
+    args, extra = ap.parse_known_args(argv)
+    return args, [a for a in extra if a != "--"]
+
+
+def main():
+    args, extra = parse_args()
 
     cases = select_cases(changed_paths(args.base), load_cases())
     if not cases:

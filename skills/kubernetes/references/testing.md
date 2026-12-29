@@ -30,7 +30,6 @@ House rules, such as required limits, labels, or allowed registries, live in reg
 
 - Every `deny` rule has a `_test.rego` beside it, with one input the rule denies and one it allows. Run them with `conftest verify`.
 - Every `deny` message names the object and the field, so a failure says what to fix.
-- Pass `--all-namespaces` when rules live in packages other than `main`. Without it, conftest runs none of those rules, and passes.
 - Merge the base and overlay values into one document with `yq` before the check. `--combine` doesn't merge. It hands the rules an array of files, so a rule on `input.<key>` matches nothing, and passes.
 - Keep one real values file that breaks every rule. Fail unless the number of denies equals the number of `deny` rules. A renamed values key then can't silently turn a rule off. A `_test.rego` with its own input misses that, because its input doesn't change with the values.
 - Lint rego with [regal](https://github.com/StyraInc/regal) when the repo pins it.

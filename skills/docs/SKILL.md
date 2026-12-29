@@ -1,7 +1,8 @@
 ---
 name: docs
 description: Use whenever you write, edit, tighten, rewrite, or review prose that people read, such as READMEs, docs pages and sites, tutorials, how-tos, reference, troubleshooting, runbooks, ADRs, RFCs, design docs, changelogs, PR descriptions, commit messages, issue bodies, incident notes, and status updates. Covers Diátaxis page types, Google developer style, STE and Global English rules, and lint checks for Markdown and prose.
-version: 3.4.1
+when_to_use: 'Example requests: "tighten this note", "make this more direct", "rewrite the README", "write the PR description", "clean up the status page update". Load it before you edit any Markdown or prose, even when the reply is just the rewritten text.'
+version: 3.6.0
 tags: [documentation, writing, style]
 ---
 
@@ -27,7 +28,7 @@ Skip this section when you're writing anything else. A PR body is a briefing tha
 2. Pick the headings:
    - **The repo has a template:** start with its first heading, and use its exact headings in order, with nothing added.
    - **No template:** use exactly `## What`, `## Why`, and `## Links`.
-3. Say what the change does and why, at the level of behavior, and name the tests that cover it in one sentence. The diff shows the rest.
+3. Say what the change does and why, at the level of behavior, and name the tests that cover it in one sentence. Take the behavior from the code, not its comments, because a comment can be stale. The diff shows the rest.
 4. Put each ticket or PR link on its own bullet holding only the full URL, such as `- https://<site>.atlassian.net/browse/DBS-2948`, with no `Jira:` label, description, or `[text](url)` wrapper.
 5. Leave out follow up, next steps, and notes sections, "Note:" lines, review findings, and first person lines like "I haven't run it". Tell the user those in your reply.
 6. Use periods, not em dashes.
@@ -39,7 +40,6 @@ The full rules are in the PR outline in [references/page-types.md](references/pa
 - Read the repo first: existing docs, their folder layout, frontmatter, and naming. Match them.
 - Ask the user for the real specifics: commands, UI labels, endpoints, and expected output. Never invent product behavior.
 - State only behavior you read in the code or saw in a run. Before you write an exit code, error, or limit, trace the code path that produces it, including errors that nothing catches. Name a tested platform only when the user or CI tested it, not your own sandbox.
-- When you edit, keep each hedge at its strength. Don't turn "may have failed" into "failed", and don't add a cause the source didn't give. A hedge records how sure the author was.
 - If the page already exists, don't overwrite it. Review it against this skill and suggest edits.
 
 ## Vary the rhythm
@@ -152,7 +152,7 @@ Readers land on one section from search, and agents retrieve one chunk at a time
 
 Run these steps in order on the prose files you changed. Skip a step whose skill or tool isn't installed, and don't install it yourself.
 
-1. Run the **humanizer** skill. It owns the AI-slop catalog: AI vocabulary, filler, hedging, and formatting tells. Cut stacked filler hedges, but keep a hedge that marks a real unknown.
+1. Run the **humanizer** skill. It owns the AI-slop catalog: AI vocabulary, filler, hedging, and formatting tells.
 2. Run `oxfmt <files>` to format Markdown, YAML, and JSON. Use the repo's `oxfmt` config when there is one. Skip this step when the repo formats with another tool, such as Prettier, so the two don't fight over the same files.
 3. Run `rumdl check <files>` for Markdown structure: heading levels, code block languages, bare URLs, and `$` prompts. Use the repo's `rumdl` or `markdownlint` config when there is one. Without one, add `--disable MD013`, because prose isn't wrapped at 80 characters.
 4. Run `vale <files>`. Treat each alert as advice. Fix the clear errors, and leave a sentence alone when the fix makes it worse. The `Docs*` styles in [vale/](vale/) check the rules in this skill.

@@ -1,7 +1,7 @@
 ---
 name: terraform
 description: House standard for Terraform, OpenTofu, and Terragrunt, built around the ways IaC changes go wrong in production, such as recreated resources, secrets in state, oversize blast radius, and unreviewed applies. Matches the repo's existing layout, tool, and module style first. Use whenever writing, changing, reviewing, refactoring, testing, or debugging .tf, .tftest.hcl, Terragrunt files (terragrunt.hcl, root.hcl), creating modules, moving resources between addresses or state, upgrading providers, or setting up IaC checks and pipelines. Load it before you edit or test any .tf file, even when the request names only the resource, such as a NAT gateway or a bucket, and never says Terraform. That includes small edits, such as adding a local, a list entry, or a map key in main.tf.
-version: 2.2.1
+version: 2.2.2
 tags: [infrastructure, terraform, opentofu, terragrunt, iac]
 ---
 
@@ -100,6 +100,8 @@ A reviewer has to predict the plan from the code. Clever HCL hides what gets cre
 | Misconfigurations                               | `trivy config .`                                             |
 | Variable validation, conditionals, output shape | `terraform test` with `command = plan` and mocks             |
 | AWS behavior, computed values, computed sets    | `terraform test` with `command = apply` against AWS Emulator |
+
+When the ask is that AWS really creates or returns something, write a test with `command = apply` against the emulator, such as `tests/integration.tftest.hcl`, even when the emulator isn't running here. Say how to start the emulator and run the test, instead of stopping at a mocked plan.
 
 Write the failing test first with `agent-tools:testing`. For AWS, run apply tests against [AWS Emulator](https://github.com/aws/aws-emulator). It returns what AWS would, and creates nothing real. Test against a real account only when the user names a sandbox account. [references/testing.md](references/testing.md) has the test file shape, mocks, set-type assertions, and assertions that can't fail. Start new test files from `templates/`, named `tests/unit.tftest.hcl` and `tests/integration.tftest.hcl`.
 
