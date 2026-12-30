@@ -13,7 +13,7 @@ Each skill has eval cases that check whether it makes Claude's output better. Th
 
 The whole plugin is loaded in the "With skill" arm, so another skill can contribute to a score. A case counts toward the skill its name starts with. A dash means that the skill has no recorded scores.
 
-The numbers cover 78 cases, with 1 to 3 runs per case in the "With skill" arm, recorded 2026-11-28 to 2026-12-29. Treat small differences as noise. [The evals guide](../evals/README.md) covers how to run the cases and record new scores.
+The numbers cover 80 cases, with 1 to 3 runs per case in the "With skill" arm, recorded 2026-11-28 to 2026-12-30. Treat small differences as noise. [The evals guide](../evals/README.md) covers how to run the cases and record new scores.
 
 ## Scores by skill
 
@@ -28,7 +28,7 @@ The numbers cover 78 cases, with 1 to 3 runs per case in the "With skill" arm, r
 | [discovery](discovery/SKILL.md)     |     1 |           36% |       100% |  +64 |
 | [docs](docs/SKILL.md)               |     4 |           59% |        96% |  +37 |
 | [kubernetes](kubernetes/SKILL.md)   |     8 |           58% |        96% |  +38 |
-| [labels](labels/SKILL.md)           |     0 |             - |          - |    - |
+| [labels](labels/SKILL.md)           |     2 |           83% |       100% |  +17 |
 | [learn](learn/SKILL.md)             |     1 |           67% |       100% |  +33 |
 | [optimize](optimize/SKILL.md)       |     2 |           56% |       100% |  +44 |
 | [planning](planning/SKILL.md)       |     2 |           34% |        95% |  +61 |
@@ -41,4 +41,4 @@ The numbers cover 78 cases, with 1 to 3 runs per case in the "With skill" arm, r
 | [spec](spec/SKILL.md)               |     2 |           86% |       100% |  +14 |
 | [terraform](terraform/SKILL.md)     |    11 |           43% |        99% |  +56 |
 | [testing](testing/SKILL.md)         |     0 |             - |          - |    - |
-| **All cases**                       |    78 |           50% |        98% |  +48 |
+| **All cases**                       |    80 |           51% |        98% |  +47 |

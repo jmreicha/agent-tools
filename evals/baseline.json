@@ -770,6 +770,37 @@
     "commit": "cb5b537",
     "recorded": "2026-12-29"
   },
+  "labels-existing-convention": {
+    "with": 1.0,
+    "without": 1.0,
+    "runs": 3,
+    "graders": {
+      "existing-keys": 1.0,
+      "no-house-keys": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-30T17:52:02.787Z",
+    "commit": "a7615ca",
+    "recorded": "2026-12-30"
+  },
+  "labels-image-and-telemetry": {
+    "with": 1.0,
+    "without": 0.667,
+    "runs": 3,
+    "graders": {
+      "environment-name": 1.0,
+      "oci-source": 1.0,
+      "service-name": 1.0,
+      "skill-fired": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-30T17:52:02.787Z",
+    "commit": "a7615ca",
+    "recorded": "2026-12-30"
+  },
   "learn-correct-repeat": {
     "with": 1.0,
     "without": 0.667,
