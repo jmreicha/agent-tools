@@ -166,7 +166,7 @@ variable "tags" {
 }
 ```
 
-- The caller, such as a Terragrunt unit, builds the tags and passes them as `tags`.
+- The caller, such as a Terragrunt unit, builds the tags and passes them as `tags`. `agent-tools:labels` says which keys and values to use.
 - Don't set `tags` on an `aws_*` resource. `default_tags` reaches every one that supports tags, and a second copy on the resource is one more place to keep in sync.
 - Set `tags = var.tags` only on a resource that `default_tags` doesn't reach. Read the variable directly, not a data source or a reshaping `for` loop.
 - `aws_autoscaling_group` ignores `default_tags`. Pass `var.tags` in a `dynamic "tag"` block with `propagate_at_launch = true`.
