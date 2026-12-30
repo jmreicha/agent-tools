@@ -68,6 +68,7 @@ Regressed past 0.1: diagram-mermaid, docs-readme
 script/eval-baseline.py record evals/results/<case>.json
 ```
 
+- The pre-commit hook rebuilds the score table in [skills/README.md](../skills/README.md) from this file. When the table changes, the commit stops so you can stage it and commit again.
 - Rerun a case and record it again after you change its graders, prompt, or scaffold. Its old score no longer measures the same thing.
 - `script/eval-changed.py` saves each case to `evals/results/<case>.json` and ends with this comparison.
 - `script/eval-changed.py` runs two cases at once, and each case runs its with-plugin and without-plugin arms at the same time. Change that with `--jobs` and `--concurrency`. Every run shares one account rate limit, so raise them only a little.

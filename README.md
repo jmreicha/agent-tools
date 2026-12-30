@@ -21,7 +21,7 @@ claude plugin install agent-tools@agent-tools
 
 ## Skills
 
-Skills live in `skills/<skill-name>/SKILL.md` and are invoked as `/agent-tools:<skill-name>`.
+Skills live in `skills/<skill-name>/SKILL.md` and are invoked as `/agent-tools:<skill-name>`. [Skill scores](skills/README.md) shows how much each one helps, measured with and without it.
 
 <!-- skills-table-start -->
 

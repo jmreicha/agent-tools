@@ -13,6 +13,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: gen-skills-scores
+        name: generate skill scores table
+        entry: python3 script/gen-skills-scores.py
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: test-skills
         name: check skill names, descriptions, and links
         entry: python3 script/test_skills.py
