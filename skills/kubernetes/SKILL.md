@@ -2,7 +2,7 @@
 name: kubernetes
 description: House standard for Kubernetes manifests, Helm charts, Kustomize, Argo CD apps, and Crossplane, built around the ways cluster changes go wrong, such as removed APIs, objects the apiserver rejects, silent delete-and-recreate, and commands run against the wrong cluster. Matches the repo's existing tools and test tiers first. Use whenever writing, changing, reviewing, or testing Kubernetes YAML, Helm charts or values files and their layout, Kustomize overlays, Argo CD apps, sync waves, and hooks, CRDs, admission policies (conftest, OPA, Kyverno), or Crossplane compositions, XRDs, XRs, and the Python, KCL, or Go functions that compose managed resources, upgrading Kubernetes or a chart, or setting up cluster checks such as helm-unittest, kubeconform, trivy, kubescape, pluto, kwok, or kind e2e.
 when_to_use: 'Example requests: "is this manifest change safe to merge?", "add a label to every deployment", "write the Helm values for this service", "why is the Argo CD app out of sync?", "make our checks catch security problems in the chart". Load it whenever a file, diff, or question touches Kubernetes YAML, even when the request is a review or never says Kubernetes.'
-version: 0.6.4
+version: 0.6.5
 tags: [infrastructure, kubernetes, helm, kustomize, argocd, crossplane]
 ---
 
@@ -28,6 +28,7 @@ Find what the repo already does before you write anything:
 - Write no field from memory. Check it with `kubectl explain <kind>.<field> --api-version=<group/version>` against a cluster of the target version, or the chart's `values.yaml` and `values.schema.json`. Look up a chart, operator, or CRD with `ctx7` first.
 - An XRD, a `Composition`, or code that builds managed resources means Crossplane. Follow [references/crossplane.md](references/crossplane.md).
 - A repo with values files but no chart deploys on a shared chart. Follow [references/apps.md](references/apps.md).
+- Which labels to set, and how to get them onto a chart's pods, is in `agent-tools:labels`.
 - Kustomize overlays, or Argo CD or Flux apps, have traps of their own. Read [references/gitops.md](references/gitops.md) before you answer. The most common wrong answer: sync waves don't order separate Argo CD apps, and since Argo CD 1.8 an app of apps doesn't wait for a child app to be healthy unless you restore that health check.
 
 ## Lay out YAML in blocks

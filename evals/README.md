@@ -203,6 +203,8 @@ What to expect:
 | `kubernetes-review-recreate`         | A chart review: review also loads `kubernetes`, and catches a label added to an immutable Deployment selector                                                           |
 | `kubernetes-resilience`              | A one-replica chart that went down in a node upgrade: a scoped disruption budget, 2+ replicas, and zone spread, with no prompt naming them                              |
 | `kubernetes-review-kustomize-labels` | A Kustomize overlay review: review also loads `kubernetes`, and catches `commonLabels` changing immutable selectors                                                     |
+| `labels-existing-convention`         | A new bucket gets the keys and values its neighbors use, and none of the house keys                                                                                     |
+| `labels-image-and-telemetry`         | A Dockerfile with no labels and a deprecated OpenTelemetry attribute get the OCI keys, `deployment.environment.name`, and a service name without the environment        |
 | `kubernetes-argocd-cross-app-wave`   | A sync wave on a Job expected to order another app: the ordering moves to the Application objects, and the Application health check comes back                          |
 | `kubernetes-skips-non-k8s-yaml`      | A GitHub Actions workflow edit in a repo with a chart: the kubernetes skill must not fire                                                                               |
 | `kubernetes-yaml-layout`             | New YAML with no layout to copy: reasons above their keys, short labels on the same line, blank lines between blocks, and `---` under the opening comment               |

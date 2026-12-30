@@ -1,7 +1,7 @@
 ---
 name: terraform
 description: House standard for Terraform, OpenTofu, and Terragrunt, built around the ways IaC changes go wrong in production, such as recreated resources, secrets in state, oversize blast radius, and unreviewed applies. Matches the repo's existing layout, tool, and module style first. Use whenever writing, changing, reviewing, refactoring, testing, or debugging .tf, .tftest.hcl, Terragrunt files (terragrunt.hcl, root.hcl), creating modules, moving resources between addresses or state, upgrading providers, or setting up IaC checks and pipelines. Load it before you edit or test any .tf file, even when the request names only the resource, such as a NAT gateway or a bucket, and never says Terraform. That includes small edits, such as adding a local, a list entry, or a map key in main.tf.
-version: 2.2.2
+version: 2.2.3
 tags: [infrastructure, terraform, opentofu, terragrunt, iac]
 ---
 
