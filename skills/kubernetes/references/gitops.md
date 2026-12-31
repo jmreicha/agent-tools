@@ -19,6 +19,8 @@ A GitOps controller, such as Argo CD or Flux, applies whatever Git renders, on e
 
 - Sync waves order resources within one app's sync. They don't order separate apps. To order apps, put the waves on the `Application` objects in an app of apps.
 - Since Argo CD 1.8, an `Application` has no health check of its own, so an app of apps moves to the next wave without waiting for the child apps. Restore the check with the `resource.customizations.health.argoproj.io_Application` entry in `argocd-cm`, per the [health docs](https://argo-cd.readthedocs.io/en/stable/operator-manual/health/).
+- An ApplicationSet overwrites an existing Application that has the same name in its namespace. Generate apps into a namespace of their own, as in [the house layout](gitops-layout.md#deploy-the-apps-with-one-applicationset).
+- Two generated apps with one name stop the ApplicationSet from updating any app. Name apps from something unique, such as a flat folder.
 - Hooks run again on every sync. Write each hook so a second run does no harm, such as a migration that skips steps already applied.
 - Keep each `ignoreDifferences` entry to one field on one kind. A broad entry hides the drift that sync exists to fix.
 
