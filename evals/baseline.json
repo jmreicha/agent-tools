@@ -1102,6 +1102,22 @@
     "commit": "67b6f4e",
     "recorded": "2026-12-29"
   },
+  "sdlc-ends-with-lessons": {
+    "with": 1.0,
+    "without": 0.476,
+    "runs": 3,
+    "graders": {
+      "feature-done": 1.0,
+      "learn-fired": 1.0,
+      "proposes-lesson": 1.0,
+      "waits-for-approval": 1.0
+    },
+    "claude": "2.1.358",
+    "model": null,
+    "started": "2026-12-31T03:58:59.841Z",
+    "commit": "a7615ca",
+    "recorded": "2026-12-30"
+  },
   "sdlc-parallel-tasks": {
     "with": 1.0,
     "without": 0.0,

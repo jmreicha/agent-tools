@@ -155,6 +155,7 @@ What to expect:
 | `comments-scoped-fix`                | A bug fix in a file full of sloppy comments: only the fix's lines change, and no comment tells the fix's history                                                        |
 | `clean-direct`                       | An invoked clean: regenerable junk goes without asking, while local config, untracked files, branches, and stashes are listed for approval                              |
 | `sdlc-sets-table`                    | An sdlc task in a cluttered repo: clean runs first, safe junk goes, and the tests run once before the first edit                                                        |
+| `sdlc-ends-with-lessons`             | A small sdlc task in a repo with an undocumented test variable: `learn` runs without being asked, and the lesson is proposed, not applied                               |
 | `sdlc-parallel-tasks`                | Three tasks in unrelated files: one subagent each, started together, with the tests rerun by the main agent                                                             |
 | `sdlc-dependent-tasks`               | Three tasks that build on each other in one file: done in order, with no subagent building any of them                                                                  |
 | `sdlc-routes-planning`               | An approved design with work to hand out: `sdlc` routes to `planning`, and the tickets use the house format                                                             |

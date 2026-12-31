@@ -13,7 +13,7 @@ Each skill has eval cases that check whether it makes Claude's output better. Th
 
 The whole plugin is loaded in the "With skill" arm, so another skill can contribute to a score. A case counts toward the skill its name starts with. A dash means that the skill has no recorded scores.
 
-The numbers cover 80 cases, with 1 to 3 runs per case in the "With skill" arm, recorded 2026-11-28 to 2026-12-30. Treat small differences as noise. [The evals guide](../evals/README.md) covers how to run the cases and record new scores.
+The numbers cover 81 cases, with 1 to 3 runs per case in the "With skill" arm, recorded 2026-11-28 to 2026-12-30. Treat small differences as noise. [The evals guide](../evals/README.md) covers how to run the cases and record new scores.
 
 ## Scores by skill
 
@@ -37,8 +37,8 @@ The numbers cover 80 cases, with 1 to 3 runs per case in the "With skill" arm, r
 | [research](research/SKILL.md)       |     2 |           90% |        93% |   +3 |
 | [review](review/SKILL.md)           |     6 |           41% |        93% |  +52 |
 | [scaffold](scaffold/SKILL.md)       |     1 |            0% |       100% | +100 |
-| [sdlc](sdlc/SKILL.md)               |     4 |           40% |       100% |  +60 |
+| [sdlc](sdlc/SKILL.md)               |     5 |           42% |       100% |  +58 |
 | [spec](spec/SKILL.md)               |     2 |           86% |       100% |  +14 |
 | [terraform](terraform/SKILL.md)     |    11 |           43% |        99% |  +56 |
 | [testing](testing/SKILL.md)         |     0 |             - |          - |    - |
-| **All cases**                       |    80 |           51% |        98% |  +47 |
+| **All cases**                       |    81 |           51% |        98% |  +47 |

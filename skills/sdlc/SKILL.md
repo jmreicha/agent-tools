@@ -12,7 +12,7 @@ Set the goal, find the stage, and hand off to the skill that owns it. Every skil
 ## Size the task first
 
 - Trivial (a typo, a fix of one line, a question): skip this skill. Answer or do it, and apply any domain skill that matches.
-- Small (one file, one behavior): write the goal in one line, then go straight to the stage.
+- Small (one file, one behavior): write the goal in one line, then go straight to the stage. It still ends with the [lessons pass](#end-with-the-lessons-pass).
 - Larger: write the full goal contract, then walk the stages in order. Skip a stage only when it doesn't apply, and say which one you skipped and why.
 
 ## Write the goal contract
@@ -77,7 +77,7 @@ The lifecycle runs in this order. Most tasks enter partway through.
 | Refactor           | `agent-tools:refactor`, then the `/simplify` command                                                                                                                                                                                            | The pinned tests still pass, and any bug found is reported with a skipped test                     |
 | Docs and diagrams  | `agent-tools:docs`, `agent-tools:diagram`                                                                                                                                                                                                       | The prose checks in the docs skill pass                                                            |
 | Ship               | `agent-tools:clean` for agent leftovers, then `agent-tools:pr`                                                                                                                                                                                  | CI is green                                                                                        |
-| Learn              | `agent-tools:learn`                                                                                                                                                                                                                             | Accepted lessons are in a skill, rule, or check                                                    |
+| Learn              | `agent-tools:learn`                                                                                                                                                                                                                             | The quick pass ran, and each approved lesson is in a skill, rule, or check                         |
 
 ## Add the domain skill
 
@@ -100,6 +100,12 @@ For anything else, check the full skill list and use the one whose description m
 
 Right before any outward write, such as a PR, issue, ticket, or commit message, load the skill that owns it, even late in a session. Routing done at the start of a long session doesn't carry that far.
 
+## End with the lessons pass
+
+Every small or larger task ends here, whether the done checks passed or you stopped. Once the work is finished and before you write the report, invoke `agent-tools:learn` for a quick pass over this session. This is the user's standing request for it, so don't ask first. The pass is silent unless something went wrong that a skill, rule, or check should prevent. Subagents skip it, because the main agent sees the whole session.
+
+If you already ran the pass in this session, cover only what happened since.
+
 ## Report
 
-End with the goal contract, each done check with its real output, the stages you skipped and why, and what's left. For several tasks, give one line per task with its check, including any that failed or stopped.
+End with the goal contract, each done check with its real output, the stages you skipped and why, and what's left. Add the lesson line only when the lessons pass produced one. For several tasks, give one line per task with its check, including any that failed or stopped.
