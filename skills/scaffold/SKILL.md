@@ -30,18 +30,18 @@ Never use common-repo's merge operators (`yaml`, `toml`, `json`) on a file peopl
 
 2. **Find the equivalents.** For each file in [files/](files/), check whether the repo already answers that need under another name:
 
-   | House file                                   | Also counts                                                                   |
-   | -------------------------------------------- | ----------------------------------------------------------------------------- |
-   | `renovate.json`                              | `.github/renovate.json`, `renovate.json5`, `.github/dependabot.yml`           |
-   | `script/test`, `script/cibuild`              | A Taskfile, `Makefile`, `justfile`, or mise task that does the same           |
-   | `cog.toml`, `script/release`, `release.yaml` | semantic-release, release-please, changesets, or GoReleaser releasing from CI |
-   | `script/check-pr`, `pr.yaml`                 | Another check of PR titles or commit messages                                 |
-   | `.github/workflows/ci.yaml`                  | Any workflow that runs on pull requests, `.gitlab-ci.yml`                     |
-   | `mise.toml`                                  | `.mise.toml`, `.tool-versions`                                                |
-   | `AGENTS.md`                                  | `CLAUDE.md`                                                                   |
-   | `adrs.toml`                                  | An `.adr-dir` file, or a folder of ADRs in another place or format            |
-   | A linter config                              | The same tool's config under another name                                     |
-   | `.rumdl.toml`                                | A `markdownlint` config, or Prettier on Markdown                              |
+   | House file                                   | Also counts                                                                                                                                         |
+   | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `renovate.json`                              | `.github/renovate.json`, `renovate.json5`, `.github/dependabot.yml`                                                                                 |
+   | `script/test`, `script/cibuild`              | A Taskfile, `Makefile`, `justfile`, or mise task that does the same                                                                                 |
+   | `cog.toml`, `script/release`, `release.yaml` | semantic-release, release-please, changesets, or GoReleaser releasing from CI                                                                       |
+   | `script/check-pr`, `pr.yaml`                 | Another check of PR titles or commit messages that runs in CI. A commitlint or commitizen hook alone is a gap, because it runs only at `commit-msg` |
+   | `.github/workflows/ci.yaml`                  | Any workflow that runs on pull requests, `.gitlab-ci.yml`                                                                                           |
+   | `mise.toml`                                  | `.mise.toml`, `.tool-versions`                                                                                                                      |
+   | `AGENTS.md`                                  | `CLAUDE.md`                                                                                                                                         |
+   | `adrs.toml`                                  | An `.adr-dir` file, or a folder of ADRs in another place or format                                                                                  |
+   | A linter config                              | The same tool's config under another name                                                                                                           |
+   | `.rumdl.toml`                                | A `markdownlint` config, or Prettier on Markdown                                                                                                    |
 
    When `.common-repo.yaml` already pulls from the `common-repo` org (`semantic-release`, `conventional-commits`, `pre-commit`, `mise`, `renovate`, or `scripts-to-rule-them-all`), those repos own the files they write. Keep them, and exclude the house files that do the same job. With `script/.harness`, `script/bootstrap` and `script/setup` are already there, so new steps go in as drop-ins, such as `script/.bootstrap/20-go.sh`.
 
@@ -109,4 +109,4 @@ common-repo apply && script/setup && git add --all && script/cibuild
 
 ## Report
 
-The files added, replaced, and left out with the reason, the gaps the user declined, the check output, and what a human must set, such as installing the Renovate app, requiring the **Checks** and **Description** jobs on `main`, and allowing only squash merges, which make the PR title the commit cocogitto reads.
+The files added, replaced, and left out with the reason, the gaps the user declined, the check output, and what a human must set, such as installing the Renovate app, requiring the **Checks** and **Description** jobs on `main`, and the merge settings: only squash merges, with the PR title as the commit message. Give them the `gh repo edit` command from [releases.md](../conventions/references/releases.md#enforce).

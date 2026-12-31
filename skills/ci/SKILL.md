@@ -67,6 +67,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@<sha> # v<version>
         with:
+          # script/cibuild checks every commit message since the last tag.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install tools from mise.toml
@@ -75,6 +77,8 @@ jobs:
       - name: Run the gate and tests
         run: script/cibuild
 ```
+
+In a repo that doesn't check commits in CI, leave out `fetch-depth`.
 
 Set `timeout-minutes` to about twice the normal run. The default is six hours.
 
@@ -99,16 +103,17 @@ A tag can be moved to other code after you review it. A full commit SHA can't.
 
 ## Ways CI goes wrong
 
-| Failure                 | Rule                                                                                                                                                                                      |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Script injection        | `${{ }}` is pasted into a `run:` script before the shell starts, so a PR title, branch name, or commit message can run as code. Pass it through `env:` and quote `"$TITLE"`.              |
-| Privileged trigger      | `pull_request_target` and `workflow_run` run with secrets and a write token. Never check out or run a PR's code in one. Follow [references/security.md](references/security.md).          |
-| Skipped check passes    | A job skipped by `if:`, or because a job it `needs` failed, reports success to branch protection. Require one gate job that checks every result. See [Gate on one job](#gate-on-one-job). |
-| Required check hangs    | A workflow skipped by `paths:` or a branch filter leaves its required check pending, and the PR can never merge. Filter inside the workflow, and let the gate job always run.             |
-| Half-finished deploy    | Never set `cancel-in-progress: true` on a deploy or release. A waiting run is still replaced by a newer one, so add `queue: max` when every run must happen.                              |
-| Next workflow silent    | A push or tag made with `GITHUB_TOKEN` starts no `push` workflow. Release in the same workflow, call the next one with `workflow_dispatch`, or use a GitHub App token.                    |
-| Hidden failure          | `continue-on-error`, `\|\| true`, and a pipe without `pipefail` turn red into green. Without `shell: bash`, a `run:` step has no `pipefail`.                                              |
-| Poisoned or stale cache | Key a cache on the lockfile that decides its content. Don't restore a cache in a release job, because a less trusted run may have written it.                                             |
+| Failure                 | Rule                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Script injection        | `${{ }}` is pasted into a `run:` script before the shell starts, so a PR title, branch name, or commit message can run as code. Pass it through `env:` and quote `"$TITLE"`.                                                                                                                                                                       |
+| Privileged trigger      | `pull_request_target` and `workflow_run` run with secrets and a write token. Never check out or run a PR's code in one. Follow [references/security.md](references/security.md).                                                                                                                                                                   |
+| Skipped check passes    | A job skipped by `if:`, or because a job it `needs` failed, reports success to branch protection. Require one gate job that checks every result. See [Gate on one job](#gate-on-one-job).                                                                                                                                                          |
+| Required check hangs    | A workflow skipped by `paths:` or a branch filter leaves its required check pending, and the PR can never merge. Filter inside the workflow, and let the gate job always run.                                                                                                                                                                      |
+| Half-finished deploy    | Never set `cancel-in-progress: true` on a deploy or release. A waiting run is still replaced by a newer one, so add `queue: max` when every run must happen.                                                                                                                                                                                       |
+| Next workflow silent    | A push or tag made with `GITHUB_TOKEN` starts no `push` workflow. Release in the same workflow, call the next one with `workflow_dispatch`, or use a GitHub App token.                                                                                                                                                                             |
+| Hidden failure          | `continue-on-error`, `\|\| true`, and a pipe without `pipefail` turn red into green. Without `shell: bash`, a `run:` step has no `pipefail`.                                                                                                                                                                                                       |
+| Commit check never runs | commitlint, commitizen, and `cog verify` hooks run at the `commit-msg` stage, which `--all-files` skips, so CI passes on a bad commit and the release breaks. When a repo has one of these hooks, add a CI step that checks the PR's commit range. Get the command from [releases.md](../conventions/references/releases.md#match-the-repo-first). |
+| Poisoned or stale cache | Key a cache on the lockfile that decides its content. Don't restore a cache in a release job, because a less trusted run may have written it.                                                                                                                                                                                                      |
 
 ## Gate on one job
 

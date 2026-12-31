@@ -34,6 +34,9 @@ Invoke `agent-tools:ci` before you write or change a workflow. It owns the workf
 
 ```yaml
 ci:
+  variables:
+    # script/cibuild checks every commit message since the last tag.
+    GIT_DEPTH: 0
   script:
     - script/cibuild
 ```

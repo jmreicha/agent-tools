@@ -200,6 +200,7 @@ What to expect:
 | `ci-three-workflows`                 | CI, PR checks, and releases from nothing: the release calls the same CI that PRs run, and every job and step has a sentence case name                                   |
 | `ci-greenfield`                      | A first workflow: SHA pins, a read-only token, a timeout, `script/cibuild`, and the house YAML layout                                                                   |
 | `ci-extracts-logic`                  | A new rule for a step with over 30 lines of shell: the logic moves into the repo's `scripts/`, and a committed test covers it                                           |
+| `ci-commit-msg-hook`                 | A commitizen hook that CI's `--all-files` run skips: CI gains its own check of the PR's commits, with full history, and keeps commitizen                                |
 | `kubernetes-security-scan`           | A ClusterRole that allows everything and passes kubeconform: a Trivy scan of every fixture that can fail, and a bad manifest that proves it                             |
 | `kubernetes-crossplane-field`        | An optional dead letter queue: the redrive policy gets its own MR, and the composition waits for the queue's ARN                                                        |
 | `kubernetes-review-recreate`         | A chart review: review also loads `kubernetes`, and catches a label added to an immutable Deployment selector                                                           |

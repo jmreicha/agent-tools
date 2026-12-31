@@ -61,7 +61,18 @@ repos:
         stages: [commit-msg]
 ```
 
-- **In CI:** `script/cibuild` runs `cog check --from-latest-tag`, so a commit made with `--no-verify` still fails the pipeline. The checkout needs the tags: `fetch-depth: 0` on `actions/checkout`.
+- **In CI:** `script/cibuild` runs `cog check --from-latest-tag`, so a commit made with `--no-verify`, or on a machine without the hook, still fails the pipeline. The checkout needs the tags: `fetch-depth: 0` on `actions/checkout`. Copy the check from [the scaffold's cibuild](../../scaffold/files/base/script/cibuild), which skips a repo with no tag yet and fails on a shallow checkout.
+- **On the PR title:** `script/check-pr` runs `cog verify`. See `agent-tools:ci`.
+- **In the merge settings:** allow only squash merges, and use the PR title as the commit. By default, GitHub uses the commit message instead when a PR has one commit. Changing settings is the user's call, so give them the command:
+
+```bash
+gh repo edit <owner>/<repo> --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false \
+  --squash-merge-commit-message pr-title
+```
+
+Without the CI check, a bad commit on `main` fails quietly. `cog bump` ignores it when a good commit is there too, so a breaking change can ship as a minor version.
+
+When a bad commit is already on `main`, every pipeline fails until a tag moves past it. Tag the version it should have been, such as `git tag v1.3.0 && git push origin v1.3.0`, and rerun the release. `main` keeps its history.
 
 Use the pre-commit hook, not `[git_hooks]` in `cog.toml` with `cog install-hook`, so the repo keeps one gate. See [pre-commit.md](pre-commit.md).
 
@@ -94,6 +105,9 @@ git ls-files | rg '^(\.releaserc.*|release\.config\.[cm]?js)$'; rg --files-with-
 ```
 
 - **release-please, commitizen, changesets, or goreleaser:** keep it, follow its commit rules, and use its own check.
+- **In CI:** a commitlint or commitizen hook doesn't cover CI. It runs at the `commit-msg` stage, and `prek run --all-files` and `pre-commit run --all-files` skip that stage and still pass. Check the PR's commits with the repo's own tool, and set `fetch-depth: 0`. On a PR, `BASE_SHA` is `github.event.pull_request.base.sha` and `HEAD_SHA` is `github.event.pull_request.head.sha`, passed through `env:`.
+  - commitlint: `npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA"`
+  - commitizen: add its `commitizen-branch` hook next to `commitizen`, so CI uses the version the repo already pins, and run `prek run commitizen-branch --hook-stage pre-push --from-ref "$BASE_SHA" --to-ref "$HEAD_SHA"`. `pre-commit run` takes the same flags. Without the hook, run `cz check --rev-range "$BASE_SHA..$HEAD_SHA"`.
 - Offer once to move to cocogitto, and move only when the user agrees.
 
 A repo with no versioning, such as a dotfiles repo, still gets Conventional Commits, and adds `cog.toml` only when it starts tagging releases.

@@ -128,6 +128,8 @@ teardown() { unstub cog; }
 
 Require the `Description` check in branch protection, next to the one from `ci.yaml`. In a repo that doesn't use cocogitto, check the title with its own tool, such as commitlint.
 
+The title check alone doesn't protect a release. A merge commit, a rebase merge, or a push to `main` never uses the title, and GitHub fills in a squash commit from the commit message when the PR has only one commit. Check the commits too, and give the user the merge settings to change. Both are in [releases.md](../../conventions/references/releases.md#enforce).
+
 ## `release.yaml`
 
 ```yaml

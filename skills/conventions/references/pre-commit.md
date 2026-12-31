@@ -17,7 +17,7 @@ State the tiers in a comment at the top of the config, and give every hook its t
 | 20       | Fast tests                                        | unit suites for the changed files          |
 | 30+      | Slow checks, `stages: [manual]`                   | renders, integration, anything with Docker |
 
-CI runs the manual tiers. Locally, `prek run --hook-stage manual --all-files`.
+CI runs the manual tiers. `--all-files` skips every `commit-msg` hook, so CI needs its own check of the commit messages. See [releases.md](releases.md#enforce). Locally, `prek run --hook-stage manual --all-files`.
 
 ## Rules
 

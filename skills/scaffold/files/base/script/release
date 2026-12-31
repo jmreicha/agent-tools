@@ -22,8 +22,11 @@ if [ -n "$tagged" ]; then
     exit 0
 fi
 
-# The dry run prints only the next tag when there's something to release.
-next=$(mise exec cocogitto -- cog bump --auto --dry-run 2>/dev/null | tail -n1) || true
+# The dry run prints only the next tag when there's something to release, and fails when it can't read any commit.
+if ! next=$(mise exec cocogitto -- cog bump --auto --dry-run | tail -n1); then
+    echo "::error title=Release::cog couldn't work out the next version. Fix the commit messages, or tag the version by hand."
+    exit 1
+fi
 if [[ ! $next =~ $version ]]; then
     echo "Nothing to release."
     exit 0

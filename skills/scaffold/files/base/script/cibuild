@@ -1,12 +1,33 @@
 #!/usr/bin/env bash
 
-# Everything CI must prove: the commit gate, then the tests.
+# Everything CI must prove: the commit messages, the commit gate, then the tests.
 # Usage: script/cibuild
 
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+# The local hook can be skipped, and a commit cog can't read breaks the next version.
+if [ -f cog.toml ]; then
+    echo "Checking the commit messages since the last tag..."
+    if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+        echo "::error title=Commit messages::This checkout has no history to check. Set fetch-depth: 0 on actions/checkout."
+        exit 1
+    fi
+    version='^v[0-9]+\.[0-9]+\.[0-9]+$'
+    tags=$(git tag | grep -E "$version") || true
+    # On a tagged commit, cog checks that commit again, which would block the release a tag made by hand is for.
+    tagged=$(git tag --points-at HEAD | grep -E "$version") || true
+    if [ -z "$tags" ]; then
+        echo "No version tag yet, so the commit messages aren't checked."
+    elif [ -n "$tagged" ]; then
+        echo "No commits since the last tag."
+    elif ! mise exec cocogitto -- cog check --from-latest-tag; then
+        echo "::error title=Commit messages::Reword the commits above as Conventional Commits, such as 'fix(api): retry on 502'."
+        echo "On a branch, use git rebase --interactive. If one is already on main, tag the next version by hand and push the tag."
+        exit 1
+    fi
+fi
 echo "Running the commit gate on every file..."
 mise exec prek -- prek run --all-files
 if [ -x script/test ]; then
