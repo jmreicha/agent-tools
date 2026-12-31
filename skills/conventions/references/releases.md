@@ -19,7 +19,7 @@ Every commit on the main branch is a [Conventional Commit](https://www.conventio
 | `!` after the type, or a `BREAKING CHANGE:` footer          | Major   |
 | `docs`, `test`, `refactor`, `chore`, `ci`, `build`, `style` | None    |
 
-- Write the summary in the imperative, in lowercase, with no period: `fix(api): retry on 502`.
+- Write the summary in the imperative, in all lowercase, with no period: `fix(api): retry on 502`.
 - One change per commit. A commit that needs `and` in its summary is two commits.
 - With squash merges, the PR title becomes the commit, so the PR title follows the same format.
 
