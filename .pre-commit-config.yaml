@@ -27,6 +27,16 @@ repos:
         pass_filenames: false
         files: ^skills/
 
+      # Static only, with no key and no model calls. The security scan is left out, because it flags the skills' own examples of what not to do.
+      - id: skillevaluator
+        name: check that skills load (skillevaluator)
+        entry: skillevaluator validate skills --tiers 1 --type skill --checks schema,harness,unicode --continue-on-failure --report cli --output-dir evals/results/skillevaluator
+        language: python
+        language_version: "3.13"
+        additional_dependencies: [skillevaluator==1.5.0]
+        pass_filenames: false
+        files: ^skills/[^/]+/SKILL\.md$
+
       # Evals cost money and take minutes, so run them only on request:
       # pre-commit run eval-changed --hook-stage manual
       - id: eval-changed

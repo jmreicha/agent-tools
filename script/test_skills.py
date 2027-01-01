@@ -40,13 +40,39 @@ def test_description_fits():
         assert 20 <= len(desc) <= 1024, f"{f}: description is {len(desc)} chars"
 
 
+def listing_chars(f):
+    extra = re.search(r"^when_to_use:\s*(.+)", FRONTMATTER.match(f.read_text()).group(1), re.M)
+    return len(field(f, "description")) + (len(extra.group(1)) if extra else 0)
+
+
 def test_listing_text_fits():
     for f in skill_files():
-        meta = FRONTMATTER.match(f.read_text()).group(1)
-        extra = re.search(r"^when_to_use:\s*(.+)", meta, re.M)
-        total = len(field(f, "description")) + (len(extra.group(1)) if extra else 0)
+        total = listing_chars(f)
         # The skill listing cuts description plus when_to_use at 1,536 characters.
         assert total <= 1536, f"{f}: description and when_to_use are {total} chars"
+
+
+# Claude Code gives all skills about 8,000 characters on a 200k context, and drops the least used descriptions past that.
+# This holds today's total. Lower it with each trim until it reaches 8,000, and never raise it.
+LISTING_BUDGET = 13_200
+
+
+def over_budget(sizes, budget):
+    total = sum(sizes.values())
+    if total <= budget:
+        return None
+    longest = ", ".join(f"{name} ({size})" for name, size in sorted(sizes.items(), key=lambda s: -s[1])[:5])
+    return f"skill descriptions total {total} chars, {total - budget} over the budget of {budget}. Trim the longest: {longest}"
+
+
+def test_over_budget_names_the_longest_skills():
+    assert over_budget({"a": 5, "b": 5}, 10) is None
+    assert over_budget({"a": 5, "b": 7}, 10) == "skill descriptions total 12 chars, 2 over the budget of 10. Trim the longest: b (7), a (5)"
+
+
+def test_all_descriptions_fit_the_listing_budget():
+    problem = over_budget({f.parent.name: listing_chars(f) for f in skill_files()}, LISTING_BUDGET)
+    assert not problem, problem
 
 
 def test_skill_references_resolve():
@@ -96,12 +122,7 @@ def test_scaffold_types_extend_base():
 
 
 if __name__ == "__main__":
-    test_name_is_one_word_matching_folder()
-    test_description_fits()
-    test_listing_text_fits()
-    test_skill_references_resolve()
-    test_local_links_resolve()
-    test_kubernetes_yaml_rules_match_the_shared_copy()
-    test_eval_prompts_call_skills_by_plugin_name()
-    test_scaffold_types_extend_base()
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
     print("ok")
