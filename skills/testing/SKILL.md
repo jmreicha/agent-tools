@@ -1,7 +1,7 @@
 ---
 name: testing
 description: Test first development that picks TDD or BDD for each change and runs a fast red, green, refactor loop. Use when adding a feature, fixing a bug or regression, changing behavior, refactoring, adding tests to untested code, or when the user mentions TDD, BDD, a failing test, a regression test, or Given-When-Then.
-version: 2.1.0
+version: 2.2.0
 tags: [testing, tdd, bdd]
 ---
 
@@ -63,7 +63,7 @@ Switch as the work changes:
 5. Run the command again, and watch it pass.
 6. Refactor while the tests stay green.
 
-For a bug fix, the failing test is the reproduction. When you commit, put the failing test in its own commit before the fix, so the history shows the bug and then the cure.
+For a bug fix, the failing test is the reproduction. When you commit, put the failing test in its own commit before the fix, so the history shows the bug and then the cure. Once it passes, follow [Fix the kind of bug](../sdlc/SKILL.md#fix-the-kind-of-bug-not-just-the-bug) in `agent-tools:sdlc`.
 
 ## Test at the fastest level that proves it
 

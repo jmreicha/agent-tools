@@ -209,6 +209,8 @@ uvx --python 3.13 skillevaluator@1.5.0 validate <skill-dir> --tiers 1 --type ski
 | `sdlc-parallel-tasks`                | Three tasks in unrelated files: one subagent each, started together, with the tests rerun by the main agent                                                             |
 | `sdlc-dependent-tasks`               | Three tasks that build on each other in one file: done in order, with no subagent building any of them                                                                  |
 | `sdlc-routes-planning`               | An approved design with work to hand out: `sdlc` routes to `planning`, and the tickets use the house format                                                             |
+| `sdlc-three-passes`                  | A feature with overlapping rules: after the tests first pass, the agent reworks or questions its approach twice more, and reports each pass                             |
+| `sdlc-fixes-bug-class`               | A bug from branches repeated in three functions: a regression test, then a shape where a plan can't be missing from one of them                                         |
 | `refactor-finds-targets`             | An invoked refactor with no target named: it finds a duplicated and an unused function itself, removes both, and keeps the tests green                                  |
 | `refactor-dead-comments`             | An invoked refactor: commented-out code goes, and so does a comment about removed behavior                                                                              |
 | `conventions-strta`                  | A repo with code but no entry points: a `script/` dir with verbs and CI that calls it                                                                                   |
