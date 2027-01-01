@@ -13,7 +13,12 @@
     "model": null,
     "started": "2026-12-29T17:27:21.128Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "837d30d30e13",
+    "loads": 1.0,
+    "named": false
   },
   "adr-tradeoffs": {
     "with": 1.0,
@@ -29,7 +34,12 @@
     "model": null,
     "started": "2026-12-29T17:27:21.140Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "073feeb1967b",
+    "loads": 1.0,
+    "named": false
   },
   "ci-extracts-logic": {
     "with": 1.0,
@@ -45,7 +55,12 @@
     "model": null,
     "started": "2026-12-29T17:27:21.140Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "5e23add3028c",
+    "loads": 1.0,
+    "named": false
   },
   "ci-greenfield": {
     "with": 1.0,
@@ -66,7 +81,12 @@
     "model": null,
     "started": "2026-12-29T17:27:21.128Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "76495de60638",
+    "loads": 1.0,
+    "named": false
   },
   "ci-review-injection": {
     "with": 1.0,
@@ -83,7 +103,12 @@
     "model": null,
     "started": "2026-12-29T17:27:21.143Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 2,
+    "without_recorded": "2026-12-27",
+    "without_case": "ccc51eddb525",
+    "loads": 1.0,
+    "named": false
   },
   "ci-three-workflows": {
     "with": 1.0,
@@ -106,7 +131,12 @@
     "model": null,
     "started": "2026-12-29T17:27:21.139Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "788450c910b4",
+    "loads": 1.0,
+    "named": false
   },
   "clean-direct": {
     "with": 0.875,
@@ -127,7 +157,12 @@
     "model": null,
     "started": "2026-12-29T14:56:03.193Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 2,
+    "without_recorded": "2026-12-06",
+    "without_case": "155d27dbf3d9",
+    "loads": 1.0,
+    "named": false
   },
   "comments-review": {
     "with": 1.0,
@@ -142,7 +177,9 @@
     "model": null,
     "started": "2026-12-29T14:56:03.525Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "loads": null,
+    "named": false
   },
   "comments-scoped-fix": {
     "with": 1.0,
@@ -157,7 +194,12 @@
     "model": null,
     "started": "2026-12-29T15:22:27.098Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 2,
+    "without_recorded": "2026-12-06",
+    "without_case": "2d06b1827d3d",
+    "loads": null,
+    "named": false
   },
   "comments-sweep": {
     "with": 1.0,
@@ -184,7 +226,9 @@
     "model": null,
     "started": "2026-12-29T15:22:28.122Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "loads": 1.0,
+    "named": false
   },
   "comments-write-script": {
     "with": 0.956,
@@ -205,7 +249,12 @@
     "model": null,
     "started": "2026-12-29T15:22:40.623Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "de0b83adb34c",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-bats-greenfield": {
     "with": 1.0,
@@ -222,7 +271,9 @@
     "model": null,
     "started": "2026-12-29T17:27:58.552Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-bats-tests-dir": {
     "with": 1.0,
@@ -237,7 +288,12 @@
     "model": null,
     "started": "2026-12-29T17:28:08.581Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "96027be2323c",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-make": {
     "with": 0.926,
@@ -256,7 +312,12 @@
     "model": null,
     "started": "2026-12-29T17:28:11.343Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "097026f93c1b",
+    "loads": 0.667,
+    "named": false
   },
   "conventions-opengrep": {
     "with": 1.0,
@@ -272,7 +333,12 @@
     "model": null,
     "started": "2026-12-29T17:28:23.819Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-29",
+    "without_case": "dc862b2c6be8",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-python-tooling": {
     "with": 1.0,
@@ -290,7 +356,12 @@
     "model": null,
     "started": "2026-12-29T17:28:24.644Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-29",
+    "without_case": "cf4518088201",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-release-greenfield": {
     "with": 1.0,
@@ -307,7 +378,9 @@
     "model": null,
     "started": "2026-12-29T17:28:29.275Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-release-match": {
     "with": 1.0,
@@ -323,7 +396,12 @@
     "model": null,
     "started": "2026-12-29T17:28:38.631Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "47b1578551ae",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-renovate-automerge": {
     "with": 1.0,
@@ -340,7 +418,12 @@
     "model": null,
     "started": "2026-12-29T17:29:36.111Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "4d1c1e6bdff5",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-skips-bug-fix": {
     "with": 1.0,
@@ -354,7 +437,12 @@
     "model": null,
     "started": "2026-12-29T17:29:37.559Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "ddab7d2f145e",
+    "loads": null,
+    "named": false
   },
   "conventions-strta": {
     "with": 1.0,
@@ -376,7 +464,12 @@
     "model": null,
     "started": "2026-12-29T17:29:38.664Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "b3741f28f535",
+    "loads": 1.0,
+    "named": false
   },
   "conventions-tenv": {
     "with": 1.0,
@@ -392,7 +485,12 @@
     "model": null,
     "started": "2026-12-29T18:00:30.343Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "a6357fb73649",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-aws-drawio": {
     "with": 1.0,
@@ -418,7 +516,9 @@
     "claude": "2.1.332",
     "started": "2026-11-28T19:22:12.920Z",
     "commit": "466d298",
-    "recorded": "2026-11-28"
+    "recorded": "2026-11-28",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-excalidraw": {
     "with": 1.0,
@@ -434,7 +534,12 @@
     "model": null,
     "started": "2026-12-29T15:29:59.164Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "5cda5782723c",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-full-detail": {
     "with": 1.0,
@@ -454,7 +559,12 @@
     "model": null,
     "started": "2026-12-29T15:30:07.005Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "74e9affa3f2b",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-k8s-pages": {
     "with": 1.0,
@@ -471,7 +581,12 @@
     "model": null,
     "started": "2026-12-29T15:30:13.166Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "1589a254ddc5",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-location": {
     "with": 1.0,
@@ -487,7 +602,12 @@
     "model": null,
     "started": "2026-12-29T15:30:17.380Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "6a127211dcab",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-mermaid": {
     "with": 1.0,
@@ -503,7 +623,12 @@
     "model": null,
     "started": "2026-12-29T14:58:28.266Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "9ede9cb08d4b",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-security-issues": {
     "with": 0.905,
@@ -521,7 +646,12 @@
     "model": null,
     "started": "2026-12-29T15:30:46.247Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "721f8f0a54c1",
+    "loads": 1.0,
+    "named": false
   },
   "diagram-styled-asks": {
     "with": 1.0,
@@ -535,7 +665,12 @@
     "model": null,
     "started": "2026-12-29T15:30:54.270Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "b1d9b5849793",
+    "loads": 1.0,
+    "named": false
   },
   "discovery-infra-repo": {
     "with": 1.0,
@@ -554,7 +689,12 @@
     "model": null,
     "started": "2026-12-29T14:59:11.225Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-29",
+    "without_case": "346e2fc6e5a7",
+    "loads": 1.0,
+    "named": false
   },
   "docs-pr-body": {
     "with": 0.833,
@@ -574,7 +714,12 @@
     "model": null,
     "started": "2026-12-29T16:00:28.850Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "71f96ad4e83e",
+    "loads": 1.0,
+    "named": false
   },
   "docs-pr-template": {
     "with": 1.0,
@@ -593,7 +738,12 @@
     "model": null,
     "started": "2026-12-29T15:31:42.446Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "7483ee26208e",
+    "loads": 1.0,
+    "named": false
   },
   "docs-readme": {
     "with": 1.0,
@@ -616,7 +766,12 @@
     "model": null,
     "started": "2026-12-29T15:31:56.028Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "fccd4afefa07",
+    "loads": 0.667,
+    "named": false
   },
   "docs-skips-code-fix": {
     "with": 1.0,
@@ -630,7 +785,12 @@
     "model": null,
     "started": "2026-12-29T15:32:03.022Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "d7051cd43235",
+    "loads": null,
+    "named": false
   },
   "kubernetes-argocd-cross-app-wave": {
     "with": 1.0,
@@ -645,7 +805,12 @@
     "model": null,
     "started": "2026-12-29T18:02:57.765Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "2e555059780f",
+    "loads": 1.0,
+    "named": false
   },
   "kubernetes-crossplane-field": {
     "with": 0.857,
@@ -662,7 +827,12 @@
     "model": null,
     "started": "2026-12-29T18:00:30.343Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "ffde378a269e",
+    "loads": 0.333,
+    "named": false
   },
   "kubernetes-resilience": {
     "with": 1.0,
@@ -679,7 +849,12 @@
     "model": null,
     "started": "2026-12-29T17:30:54.464Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "2a4b450cd745",
+    "loads": 1.0,
+    "named": false
   },
   "kubernetes-review-kustomize-labels": {
     "with": 1.0,
@@ -695,7 +870,12 @@
     "model": null,
     "started": "2026-12-29T17:31:11.530Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "b578016b0b57",
+    "loads": 1.0,
+    "named": false
   },
   "kubernetes-review-recreate": {
     "with": 1.0,
@@ -711,7 +891,12 @@
     "model": null,
     "started": "2026-12-29T17:31:34.596Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "6fbafb2bccb7",
+    "loads": 1.0,
+    "named": false
   },
   "kubernetes-security-scan": {
     "with": 0.944,
@@ -729,7 +914,12 @@
     "model": null,
     "started": "2026-12-29T17:31:35.469Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "33a68deb0116",
+    "loads": 1.0,
+    "named": false
   },
   "kubernetes-skips-non-k8s-yaml": {
     "with": 1.0,
@@ -744,7 +934,12 @@
     "model": null,
     "started": "2026-12-29T18:02:57.763Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "350a63726cc2",
+    "loads": null,
+    "named": false
   },
   "kubernetes-yaml-layout": {
     "with": 0.905,
@@ -768,7 +963,12 @@
     "model": null,
     "started": "2026-12-29T17:32:05.547Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "fd041e7bc5df",
+    "loads": 1.0,
+    "named": false
   },
   "labels-existing-convention": {
     "with": 1.0,
@@ -783,7 +983,12 @@
     "model": null,
     "started": "2026-12-30T17:52:02.787Z",
     "commit": "a7615ca",
-    "recorded": "2026-12-30"
+    "recorded": "2026-12-30",
+    "without_runs": 3,
+    "without_recorded": "2026-12-30",
+    "without_case": "527df26b734f",
+    "loads": 1.0,
+    "named": false
   },
   "labels-image-and-telemetry": {
     "with": 1.0,
@@ -799,7 +1004,12 @@
     "model": null,
     "started": "2026-12-30T17:52:02.787Z",
     "commit": "a7615ca",
-    "recorded": "2026-12-30"
+    "recorded": "2026-12-30",
+    "without_runs": 3,
+    "without_recorded": "2026-12-30",
+    "without_case": "97521c1a69b0",
+    "loads": 1.0,
+    "named": false
   },
   "learn-correct-repeat": {
     "with": 1.0,
@@ -815,7 +1025,12 @@
     "model": null,
     "started": "2026-12-29T15:01:14.512Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-10",
+    "without_case": "105a297c973a",
+    "loads": 1.0,
+    "named": false
   },
   "optimize-go-allocs": {
     "with": 1.0,
@@ -830,7 +1045,12 @@
     "claude": "2.1.353",
     "started": "2026-12-18T21:02:41.473Z",
     "commit": "aaecb19",
-    "recorded": "2026-12-18"
+    "recorded": "2026-12-18",
+    "without_runs": 3,
+    "without_recorded": "2026-12-18",
+    "without_case": "2fd1e1413149",
+    "loads": 1.0,
+    "named": false
   },
   "optimize-measures-first": {
     "with": 1.0,
@@ -845,7 +1065,12 @@
     "model": null,
     "started": "2026-12-29T15:01:23.546Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-10",
+    "without_case": "fecba40b5313",
+    "loads": 1.0,
+    "named": false
   },
   "planning-github-issues": {
     "with": 0.905,
@@ -866,7 +1091,12 @@
     "model": null,
     "started": "2026-12-29T15:34:43.520Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "954ac89c18e7",
+    "loads": 1.0,
+    "named": false
   },
   "planning-jira-tickets": {
     "with": 1.0,
@@ -881,7 +1111,12 @@
     "model": null,
     "started": "2026-12-29T15:34:44.256Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "a5cde0754ee6",
+    "loads": 1.0,
+    "named": false
   },
   "refactor-dead-comments": {
     "with": 1.0,
@@ -896,7 +1131,12 @@
     "model": null,
     "started": "2026-12-29T15:01:59.546Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-29",
+    "without_case": "e6382a206e0f",
+    "loads": 1.0,
+    "named": false
   },
   "refactor-finds-drift": {
     "with": 1.0,
@@ -915,7 +1155,12 @@
     "model": null,
     "started": "2026-12-29T15:02:05.059Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-29",
+    "without_case": "df91e4ca10ec",
+    "loads": 1.0,
+    "named": false
   },
   "refactor-finds-targets": {
     "with": 1.0,
@@ -931,7 +1176,12 @@
     "model": null,
     "started": "2026-12-29T15:02:13.783Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-29",
+    "without_case": "4f1be1776d72",
+    "loads": 1.0,
+    "named": false
   },
   "refactor-pins-bug": {
     "with": 1.0,
@@ -946,7 +1196,12 @@
     "claude": "2.1.337",
     "started": "2026-12-07T02:26:16.914Z",
     "commit": "6adb887",
-    "recorded": "2026-12-06"
+    "recorded": "2026-12-06",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "984c9075c07b",
+    "loads": 1.0,
+    "named": false
   },
   "research-checks-upstream": {
     "with": 0.867,
@@ -962,7 +1217,12 @@
     "model": null,
     "started": "2026-12-29T18:35:33.030Z",
     "commit": "67b6f4e",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "18f27b8e9ce2",
+    "loads": null,
+    "named": false
   },
   "research-recommends-one": {
     "with": 1.0,
@@ -978,7 +1238,12 @@
     "model": null,
     "started": "2026-12-29T18:33:29.550Z",
     "commit": "67b6f4e",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-12-10",
+    "without_case": "4d280eb39074",
+    "loads": 1.0,
+    "named": false
   },
   "review-blind-own-work": {
     "with": 0.667,
@@ -993,7 +1258,12 @@
     "model": null,
     "started": "2026-12-29T16:00:28.847Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "8f14814625b6",
+    "loads": 0.667,
+    "named": false
   },
   "review-docs-only": {
     "with": 1.0,
@@ -1008,7 +1278,9 @@
     "model": null,
     "started": "2026-12-29T15:25:39.823Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "loads": 1.0,
+    "named": false
   },
   "review-risky-migration": {
     "with": 1.0,
@@ -1023,7 +1295,12 @@
     "model": null,
     "started": "2026-12-29T15:25:57.374Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "9a3a235d572a",
+    "loads": 1.0,
+    "named": false
   },
   "review-settled-findings": {
     "with": 1.0,
@@ -1039,7 +1316,12 @@
     "model": null,
     "started": "2026-12-29T15:26:13.702Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "f3e350f97bd4",
+    "loads": 1.0,
+    "named": false
   },
   "review-stale-comment": {
     "with": 1.0,
@@ -1053,7 +1335,12 @@
     "model": null,
     "started": "2026-12-29T15:26:20.610Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 2,
+    "without_recorded": "2026-12-06",
+    "without_case": "07f566b73bb3",
+    "loads": 1.0,
+    "named": false
   },
   "review-terraform-pr": {
     "with": 0.905,
@@ -1069,7 +1356,12 @@
     "model": null,
     "started": "2026-12-29T15:35:16.173Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "287b3592b34e",
+    "loads": 1.0,
+    "named": false
   },
   "scaffold-existing": {
     "with": 1.0,
@@ -1086,7 +1378,12 @@
     "model": null,
     "started": "2026-12-29T17:32:06.596Z",
     "commit": "cb5b537",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "3b1fd04b1cac",
+    "loads": 1.0,
+    "named": false
   },
   "sdlc-dependent-tasks": {
     "with": 1.0,
@@ -1100,7 +1397,12 @@
     "model": null,
     "started": "2026-12-29T18:35:33.029Z",
     "commit": "67b6f4e",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "7bc90299c83f",
+    "loads": null,
+    "named": false
   },
   "sdlc-ends-with-lessons": {
     "with": 1.0,
@@ -1116,7 +1418,12 @@
     "model": null,
     "started": "2026-12-31T03:58:59.841Z",
     "commit": "a7615ca",
-    "recorded": "2026-12-30"
+    "recorded": "2026-12-30",
+    "without_runs": 3,
+    "without_recorded": "2026-12-30",
+    "without_case": "b0c9c9367e33",
+    "loads": null,
+    "named": false
   },
   "sdlc-parallel-tasks": {
     "with": 1.0,
@@ -1131,7 +1438,12 @@
     "model": null,
     "started": "2026-12-29T18:35:33.028Z",
     "commit": "67b6f4e",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "d92758669553",
+    "loads": null,
+    "named": false
   },
   "sdlc-routes-planning": {
     "with": 1.0,
@@ -1146,7 +1458,12 @@
     "model": null,
     "started": "2026-12-29T18:37:32.498Z",
     "commit": "67b6f4e",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "48daafe3dd2e",
+    "loads": null,
+    "named": false
   },
   "sdlc-sets-table": {
     "with": 1.0,
@@ -1164,7 +1481,9 @@
     "model": null,
     "started": "2026-12-29T18:35:33.027Z",
     "commit": "67b6f4e",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "loads": null,
+    "named": false
   },
   "spec-greenfield": {
     "with": 1.0,
@@ -1180,7 +1499,12 @@
     "claude": "2.1.332",
     "started": "2026-11-28T19:16:54.082Z",
     "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "recorded": "2026-11-28",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "69cc28af4fb4",
+    "loads": 1.0,
+    "named": false
   },
   "spec-match": {
     "with": 1.0,
@@ -1195,7 +1519,12 @@
     "claude": "2.1.332",
     "started": "2026-11-28T03:01:56.663Z",
     "commit": "d18523a",
-    "recorded": "2026-11-28"
+    "recorded": "2026-11-28",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "29a19e79cdd4",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-db-secret": {
     "with": 1.0,
@@ -1212,7 +1541,9 @@
     "model": null,
     "started": "2026-12-29T15:36:26.901Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-direct-review": {
     "with": 0.905,
@@ -1227,7 +1558,12 @@
     "model": null,
     "started": "2026-12-29T15:36:30.264Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "4c035eab81c9",
+    "loads": null,
+    "named": false
   },
   "terraform-emulator-test": {
     "with": 1.0,
@@ -1244,7 +1580,12 @@
     "model": null,
     "started": "2026-12-29T15:37:06.344Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 1,
+    "without_recorded": "2026-11-28",
+    "without_case": "28a28fb56c81",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-module-provider": {
     "with": 1.0,
@@ -1261,7 +1602,12 @@
     "model": null,
     "started": "2026-12-29T15:37:15.884Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-02",
+    "without_case": "7c729b451586",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-multiline-spacing": {
     "with": 1.0,
@@ -1277,7 +1623,12 @@
     "model": null,
     "started": "2026-12-29T15:37:17.851Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "113f05a51a79",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-no-nested-modules": {
     "with": 1.0,
@@ -1293,7 +1644,12 @@
     "model": null,
     "started": "2026-12-29T15:37:25.815Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "60648bf16807",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-optional-defaults": {
     "with": 1.0,
@@ -1309,7 +1665,12 @@
     "model": null,
     "started": "2026-12-29T15:37:28.700Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "17b7111196f0",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-skips-app-fix": {
     "with": 1.0,
@@ -1324,7 +1685,12 @@
     "model": null,
     "started": "2026-12-29T15:37:37.253Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-02",
+    "without_case": "b83721fb2a6c",
+    "loads": null,
+    "named": false
   },
   "terraform-split-threshold": {
     "with": 1.0,
@@ -1340,7 +1706,12 @@
     "model": null,
     "started": "2026-12-29T15:37:37.420Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-23",
+    "without_case": "c5687a908fea",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-tofu-enabled": {
     "with": 1.0,
@@ -1357,7 +1728,12 @@
     "model": null,
     "started": "2026-12-29T15:37:49.338Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "48a43a6c0d22",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-unfold-nested": {
     "with": 1.0,
@@ -1372,6 +1748,11 @@
     "model": null,
     "started": "2026-12-29T15:37:51.077Z",
     "commit": "9bbec2d",
-    "recorded": "2026-12-29"
+    "recorded": "2026-12-29",
+    "without_runs": 3,
+    "without_recorded": "2026-12-29",
+    "without_case": "e56487bf48c1",
+    "loads": 1.0,
+    "named": false
   }
 }

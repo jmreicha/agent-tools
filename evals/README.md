@@ -26,9 +26,13 @@ script/eval-changed.py --base origin/main --runs 5 -- --threshold 0.8
 pre-commit run eval-changed --hook-stage manual
 ```
 
+The without-plugin score only moves when the case or the model does, so a case skips those runs while its recorded score still stands. A score stands for 30 days, as long as the case's files haven't changed and it came from at least as many runs as you ask for. `--fresh` runs both arms anyway.
+
+The first line of output gives the number of agent sessions. Check it with `--dry-run` first, because every session counts against your account's usage.
+
 Add `--dry-run` to print the commands without running them. Flags after `--` go straight to `claude plugin eval`. The script exits 1 when a case scores below the threshold, which defaults to 1.0.
 
-Results and the HTML report go to `evals/results/`, which git ignores. Each run is a full Claude session on your account, so the cost is cases × runs × 2 arms. In December 2026, one run of one case with both arms cost $0.30 to $2.40 in list-price usage, and cases that spawn subagents cost the most.
+Results and the HTML report go to `evals/results/`, which git ignores. Each run is a full Claude session on your account, so the cost is cases × runs × 2 arms, or 1 arm where the recorded score is reused. In December 2026, one run of one case with both arms cost $0.30 to $2.40 in list-price usage, and cases that spawn subagents cost the most.
 
 ### Bash runs refused on machines with aws-vault
 
@@ -118,6 +122,42 @@ The same cases, graders, and scripts can test a non-Claude model, such as glm-5.
    script/eval-gateway zai-coder/glm-5.3 script/eval-baseline.py record evals/results/glm-review.json
    ```
 
+`skills/README.md` shows each model's scores in its own table.
+
+### Loading a skill and following it are two measures
+
+A skill helps only when the model loads it, so the score table has a column for each:
+
+- **Loads on its own** is how often the model picked the right skill from a prompt that doesn't name it.
+- **Without skill and With skill** show how much the skill helps.
+
+When a model rarely loads skills, its "With skill" score says little about the skill. Run it with `--name-skill`, which starts each prompt with `/agent-tools:<skill>`:
+
+```bash
+script/eval-gateway <model> script/eval-changed.py --name-skill --runs 3
+```
+
+Run the cases without the flag first, because only those runs give a load rate and a no-skill score. `record` keeps both when you record a named run, and marks the case so the score table says the prompt named the skill. Record the named run only for cases where the model didn't load the skill every time. `compare` gives no delta between a named run and a normal one. Cases where no skill should load, and cases whose own prompt already names one, are skipped.
+
+Nemotron 3 Ultra needs this. It sees the skills and can name the right one when asked, but usually starts on the task without loading one. A line in `CLAUDE.md` telling it to load every matching skill first got 1 of 5 sessions to load the right skill.
+
+### NVIDIA's free models
+
+NVIDIA Build serves open models on a free key, such as `moonshotai/kimi-k3.1-pro` and `nvidia/nemotron-3-ultra-550b-a55b`. Its API speaks the OpenAI format for these models, and Claude Code needs the Anthropic one, so add it to Bifrost as a custom provider:
+
+```json
+"nvidia": {
+  "keys": [{ "name": "nvidia-key", "value": "env.NVIDIA_API_KEY", "models": ["*"], "weight": 1.0 }],
+  "network_config": { "base_url": "https://integrate.api.nvidia.com", "default_request_timeout_in_seconds": 300 },
+  "custom_provider_config": {
+    "base_provider_type": "openai",
+    "allowed_requests": { "chat_completion": true, "chat_completion_stream": true }
+  }
+}
+```
+
+The virtual key must allow the `nvidia` provider. Put the provider name in front of the full model name, so Nemotron models have `nvidia/` twice: `script/eval-gateway nvidia/nvidia/nemotron-3-ultra-550b-a55b ...`. Tested on 2027-01-01 with Bifrost 2.10.0: both Nemotron 3.5 Lightning and Nemotron 3 Ultra answered and called tools, and Ultra finished one eval case in 32 seconds. Kimi, GLM, MiniMax, and Step timed out after 50 seconds, and Qwen was overloaded. Users report a limit of 40 requests a minute, so start with `--jobs 1 --concurrency 1`.
+
 What to expect:
 
 - The model under test is also the judge for LLM graders, because the gateway can't serve Claude. Its LLM-grader scores are softer than Sonnet's, so don't compare its numbers with `evals/baseline.json`. The question each model's baseline answers is whether the skill helps that model.
@@ -127,6 +167,16 @@ What to expect:
 - On Linux, runs that grant Bash need `bubblewrap` and `socat` for the sandbox. Without them, every run is refused and scores 0.
 - glm-5.3 is slower than Claude, so long cases can hit their 300s timeout; slow cases set `timeout_seconds: 600`. A run that times out or runs out of turns scores 0, even when its files pass the graders.
 - The 3-run glm-5.3 pass over the docs and review tags used about 1M tokens per case.
+
+## Check skills without an eval
+
+The `skillevaluator` pre-commit hook runs the static checks from [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) when a `SKILL.md` changes. It calls no model. It fails on frontmatter that an agent can't parse and on hidden Unicode characters, and it takes about 10 seconds.
+
+Its security scan isn't in the hook, because it flags the skills' own examples of what not to do. Run it by hand on a skill you didn't write:
+
+```bash
+uvx --python 3.13 skillevaluator@1.5.0 validate <skill-dir> --tiers 1 --type skill --checks security,code-integrity --report cli
+```
 
 ## Cases
 

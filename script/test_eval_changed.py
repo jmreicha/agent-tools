@@ -83,6 +83,42 @@ def test_an_explicit_judge_wins_over_the_model_under_test():
     assert cmd[cmd.index("--judge-model") + 1] == "sonnet"
 
 
+def test_reused_cases_skip_the_no_plugin_arm_and_the_rest_run_both():
+    plan = ec.plan_arms(["a", "b"], {"a": {}, "b": {}}, 3, extra=[], reusable=lambda e, case, runs: case == "a")
+    assert plan == {"a": ["--ablation", "none"], "b": []}
+
+
+def test_fresh_or_an_explicit_ablation_turns_reuse_off():
+    always = lambda e, case, runs: True
+    assert ec.plan_arms(["a"], {"a": {}}, 3, extra=[], fresh=True, reusable=always) == {"a": []}
+    assert ec.plan_arms(["a"], {"a": {}}, 3, extra=["--ablation", "with-without"], reusable=always) == {"a": []}
+    assert ec.plan_arms(["a"], {"a": {}}, 3, extra=["--ablation=none"], reusable=always) == {"a": []}
+
+
+def test_session_count_covers_runs_and_arms():
+    assert ec.session_count({"a": ["--ablation", "none"], "b": []}, 3) == 9
+
+
+def test_naming_the_skill_puts_its_command_in_front_of_the_prompt():
+    text = "---\ntags: [terraform]\n---\n\nPin the version.\n"
+    assert ec.name_skill(text, "terraform") == "---\ntags: [terraform]\n---\n\n/agent-tools:terraform Pin the version.\n"
+
+
+def test_only_cases_that_expect_a_skill_can_have_it_named():
+    prompts = {"docs-a": "---\ntags: [docs]\n---\n\nhi", "docs-skips": "---\ntags: [docs, negative]\n---\n\nhi", "sdlc-a": "---\ntags: [sdlc]\n---\n\n/agent-tools:sdlc hi", "odd": "---\ntags: [docs]\n---\n\nhi"}
+    assert ec.nameable(prompts, ["docs", "sdlc"]) == {"docs-a": "docs"}
+
+
+def test_a_named_copy_drops_the_graders_a_slash_command_can_never_pass():
+    with tempfile.TemporaryDirectory() as d:
+        plugin = ec.named_plugin(Path(d) / "p", {"docs-pr-body": "docs"})
+        case = plugin / "evals" / "docs-pr-body"
+        assert "\n/agent-tools:docs " in (case / "prompt.md").read_text()
+        left = {f.stem for f in (case / "graders").glob("*.md")}
+    everything = {f.stem for f in (ec.EVALS / "docs-pr-body" / "graders").glob("*.md")}
+    assert everything - left == {"skill-fired"}
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

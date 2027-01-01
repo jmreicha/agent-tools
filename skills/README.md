@@ -8,6 +8,7 @@ Each skill has eval cases that check whether it makes Claude's output better. Th
 
 - **Case:** a realistic prompt, usually with fixture files. Claude Code runs it with this plugin loaded, and again with no plugin.
 - **Score:** each run is checked by graders, such as a regex, a file check, or an LLM judge. The score is the weighted share of graders that passed, averaged over the runs. A run that hits its time or turn limit scores 0.
+- **Loads on its own:** how often Claude loaded the skill from a normal prompt that doesn't name it. Cases that name the skill, and cases where no skill should load, don't count. A skill that isn't loaded can't help, so read this number first.
 - **Without skill and With skill:** the average score of the skill's cases in each arm. Every case counts the same.
 - **Lift:** the score with the skill minus the score without it, in percentage points. Some cases check that a skill stays out of the way, so a lift of 0 is the goal there.
 
@@ -17,28 +18,75 @@ The numbers cover 81 cases, with 1 to 3 runs per case in the "With skill" arm, r
 
 ## Scores by skill
 
-| Skill                               | Cases | Without skill | With skill | Lift |
-| ----------------------------------- | ----: | ------------: | ---------: | ---: |
-| [adr](adr/SKILL.md)                 |     2 |           38% |       100% |  +62 |
-| [ci](ci/SKILL.md)                   |     4 |           48% |       100% |  +52 |
-| [clean](clean/SKILL.md)             |     1 |           63% |        88% |  +25 |
-| [comments](comments/SKILL.md)       |     4 |           65% |        99% |  +34 |
-| [conventions](conventions/SKILL.md) |    11 |           54% |        99% |  +45 |
-| [diagram](diagram/SKILL.md)         |     8 |           42% |        99% |  +57 |
-| [discovery](discovery/SKILL.md)     |     1 |           36% |       100% |  +64 |
-| [docs](docs/SKILL.md)               |     4 |           59% |        96% |  +37 |
-| [kubernetes](kubernetes/SKILL.md)   |     8 |           58% |        96% |  +38 |
-| [labels](labels/SKILL.md)           |     2 |           83% |       100% |  +17 |
-| [learn](learn/SKILL.md)             |     1 |           67% |       100% |  +33 |
-| [optimize](optimize/SKILL.md)       |     2 |           56% |       100% |  +44 |
-| [planning](planning/SKILL.md)       |     2 |           34% |        95% |  +61 |
-| [pr](pr/SKILL.md)                   |     0 |             - |          - |    - |
-| [refactor](refactor/SKILL.md)       |     4 |           48% |       100% |  +52 |
-| [research](research/SKILL.md)       |     2 |           90% |        93% |   +3 |
-| [review](review/SKILL.md)           |     6 |           41% |        93% |  +52 |
-| [scaffold](scaffold/SKILL.md)       |     1 |            0% |       100% | +100 |
-| [sdlc](sdlc/SKILL.md)               |     5 |           42% |       100% |  +58 |
-| [spec](spec/SKILL.md)               |     2 |           86% |       100% |  +14 |
-| [terraform](terraform/SKILL.md)     |    11 |           43% |        99% |  +56 |
-| [testing](testing/SKILL.md)         |     0 |             - |          - |    - |
-| **All cases**                       |    81 |           51% |        98% |  +47 |
+| Skill                               | Cases | Loads on its own | Without skill | With skill | Lift |
+| ----------------------------------- | ----: | ---------------: | ------------: | ---------: | ---: |
+| [adr](adr/SKILL.md)                 |     2 |             100% |           38% |       100% |  +62 |
+| [ci](ci/SKILL.md)                   |     4 |             100% |           48% |       100% |  +52 |
+| [clean](clean/SKILL.md)             |     1 |             100% |           63% |        88% |  +25 |
+| [comments](comments/SKILL.md)       |     4 |             100% |           65% |        99% |  +34 |
+| [conventions](conventions/SKILL.md) |    11 |              97% |           54% |        99% |  +45 |
+| [diagram](diagram/SKILL.md)         |     8 |             100% |           42% |        99% |  +57 |
+| [discovery](discovery/SKILL.md)     |     1 |             100% |           36% |       100% |  +64 |
+| [docs](docs/SKILL.md)               |     4 |              89% |           59% |        96% |  +37 |
+| [kubernetes](kubernetes/SKILL.md)   |     8 |              90% |           58% |        96% |  +38 |
+| [labels](labels/SKILL.md)           |     2 |             100% |           83% |       100% |  +17 |
+| [learn](learn/SKILL.md)             |     1 |             100% |           67% |       100% |  +33 |
+| [optimize](optimize/SKILL.md)       |     2 |             100% |           56% |       100% |  +44 |
+| [planning](planning/SKILL.md)       |     2 |             100% |           34% |        95% |  +61 |
+| [pr](pr/SKILL.md)                   |     0 |                - |             - |          - |    - |
+| [refactor](refactor/SKILL.md)       |     4 |             100% |           48% |       100% |  +52 |
+| [research](research/SKILL.md)       |     2 |             100% |           90% |        93% |   +3 |
+| [review](review/SKILL.md)           |     6 |              94% |           41% |        93% |  +52 |
+| [scaffold](scaffold/SKILL.md)       |     1 |             100% |            0% |       100% | +100 |
+| [sdlc](sdlc/SKILL.md)               |     5 |                - |           42% |       100% |  +58 |
+| [spec](spec/SKILL.md)               |     2 |             100% |           86% |       100% |  +14 |
+| [terraform](terraform/SKILL.md)     |    11 |             100% |           43% |        99% |  +56 |
+| [testing](testing/SKILL.md)         |     0 |                - |             - |          - |    - |
+| **All cases**                       |    81 |              98% |           51% |        98% |  +47 |
+
+## Other models
+
+The same cases, run by Claude Code on another model. That model also judges its own output, so compare its two scores with each other, not with the table for Claude.
+
+### `nvidia/nvidia/nemotron-3-ultra-550b-a55b`
+
+The numbers cover 83 cases, with 1 to 3 runs per case in the "With skill" arm, recorded 2027-01-01.
+
+**This model has to be told which skill to use.** On its own, it loaded the right one 46% of the time. In 39 of 83 cases, the "With skill" prompt named the skill, as in `/agent-tools:<skill>`, so that score shows how well the model follows the skill once it's loaded.
+
+| Skill                               | Cases | Loads on its own | Without skill | With skill | Lift |
+| ----------------------------------- | ----: | ---------------: | ------------: | ---------: | ---: |
+| [adr](adr/SKILL.md)                 |     2 |             100% |           33% |        97% |  +64 |
+| [ci](ci/SKILL.md)                   |     5 |              10% |           33% |        78% |  +45 |
+| [clean](clean/SKILL.md)             |     1 |             100% |           63% |         0% |  -63 |
+| [comments](comments/SKILL.md)       |     4 |              50% |           59% |        87% |  +28 |
+| [conventions](conventions/SKILL.md) |    11 |              40% |           43% |        36% |   -7 |
+| [diagram](diagram/SKILL.md)         |     8 |             100% |           33% |        37% |   +4 |
+| [discovery](discovery/SKILL.md)     |     1 |             100% |           18% |        46% |  +28 |
+| [docs](docs/SKILL.md)               |     4 |              33% |           55% |        89% |  +34 |
+| [kubernetes](kubernetes/SKILL.md)   |     9 |              13% |           28% |        72% |  +44 |
+| [labels](labels/SKILL.md)           |     2 |              50% |           83% |       100% |  +17 |
+| [learn](learn/SKILL.md)             |     1 |               0% |           17% |       100% |  +83 |
+| [optimize](optimize/SKILL.md)       |     2 |               0% |           56% |        56% |    0 |
+| [planning](planning/SKILL.md)       |     2 |              50% |           30% |        93% |  +63 |
+| [refactor](refactor/SKILL.md)       |     4 |              75% |           40% |        43% |   +3 |
+| [research](research/SKILL.md)       |     2 |             100% |            8% |        33% |  +25 |
+| [review](review/SKILL.md)           |     6 |              33% |           26% |        57% |  +31 |
+| [scaffold](scaffold/SKILL.md)       |     1 |             100% |            0% |         0% |    0 |
+| [sdlc](sdlc/SKILL.md)               |     5 |                - |           42% |        60% |  +18 |
+| [spec](spec/SKILL.md)               |     2 |             100% |           69% |        83% |  +14 |
+| [terraform](terraform/SKILL.md)     |    11 |              22% |           50% |        45% |   -5 |
+| **All cases**                       |    83 |              46% |           40% |        58% |  +18 |
+
+### `zai-coder/glm-5.3`
+
+The numbers cover 22 cases, with 1 to 3 runs per case in the "With skill" arm, recorded 2026-12-25 to 2026-12-26.
+
+| Skill                           | Cases | Loads on its own | Without skill | With skill | Lift |
+| ------------------------------- | ----: | ---------------: | ------------: | ---------: | ---: |
+| [comments](comments/SKILL.md)   |     1 |                - |           56% |       100% |  +44 |
+| [docs](docs/SKILL.md)           |     4 |              89% |           73% |        93% |  +20 |
+| [planning](planning/SKILL.md)   |     2 |             100% |           40% |        95% |  +55 |
+| [review](review/SKILL.md)       |     4 |              58% |           57% |        90% |  +33 |
+| [terraform](terraform/SKILL.md) |    11 |             100% |           52% |        96% |  +44 |
+| **All cases**                   |    22 |              89% |           56% |        94% |  +38 |

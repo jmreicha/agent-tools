@@ -12,7 +12,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "without_runs": 3,
+    "without_recorded": "2026-12-25",
+    "without_case": "26c27f4caffe",
+    "loads": null,
+    "named": false
   },
   "docs-pr-body": {
     "with": 0.833,
@@ -32,7 +37,9 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "loads": 1.0,
+    "named": false
   },
   "docs-pr-template": {
     "with": 1.0,
@@ -51,7 +58,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T13:29:26.580Z",
     "commit": "1ac890b",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 3,
+    "without_recorded": "2026-12-26",
+    "without_case": "7483ee26208e",
+    "loads": 1.0,
+    "named": false
   },
   "docs-readme": {
     "with": 0.879,
@@ -74,7 +86,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "without_runs": 3,
+    "without_recorded": "2026-12-25",
+    "without_case": "fccd4afefa07",
+    "loads": 0.667,
+    "named": false
   },
   "docs-skips-code-fix": {
     "with": 1.0,
@@ -88,7 +105,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "without_runs": 3,
+    "without_recorded": "2026-12-25",
+    "without_case": "d7051cd43235",
+    "loads": null,
+    "named": false
   },
   "planning-github-issues": {
     "with": 0.893,
@@ -109,7 +131,9 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "loads": 1.0,
+    "named": false
   },
   "planning-jira-tickets": {
     "with": 1.0,
@@ -124,7 +148,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "without_runs": 3,
+    "without_recorded": "2026-12-25",
+    "without_case": "a5cde0754ee6",
+    "loads": 1.0,
+    "named": false
   },
   "review-docs-only": {
     "with": 0.733,
@@ -139,7 +168,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T13:24:00.552Z",
     "commit": "1ac890b",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 3,
+    "without_recorded": "2026-12-26",
+    "without_case": "33c070c851bd",
+    "loads": 0.667,
+    "named": false
   },
   "review-risky-migration": {
     "with": 0.867,
@@ -154,7 +188,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "without_runs": 3,
+    "without_recorded": "2026-12-25",
+    "without_case": "9a3a235d572a",
+    "loads": 0.667,
+    "named": false
   },
   "review-settled-findings": {
     "with": 1.0,
@@ -170,7 +209,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "without_runs": 3,
+    "without_recorded": "2026-12-25",
+    "without_case": "f3e350f97bd4",
+    "loads": 0.0,
+    "named": false
   },
   "review-stale-comment": {
     "with": 1.0,
@@ -184,7 +228,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T03:09:17.576Z",
     "commit": "ba13091",
-    "recorded": "2026-12-25"
+    "recorded": "2026-12-25",
+    "without_runs": 2,
+    "without_recorded": "2026-12-25",
+    "without_case": "07f566b73bb3",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-db-secret": {
     "with": 1.0,
@@ -201,7 +250,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T22:47:09.191Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "91b48e479618",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-direct-review": {
     "with": 1.0,
@@ -216,7 +270,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T23:04:14.249Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "4c035eab81c9",
+    "loads": null,
+    "named": false
   },
   "terraform-emulator-test": {
     "with": 1.0,
@@ -233,7 +292,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T22:47:09.191Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "28a28fb56c81",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-module-provider": {
     "with": 1.0,
@@ -250,7 +314,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T22:47:09.191Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "7c729b451586",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-multiline-spacing": {
     "with": 1.0,
@@ -266,7 +335,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T22:47:09.191Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "113f05a51a79",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-no-nested-modules": {
     "with": 1.0,
@@ -282,7 +356,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T23:04:14.217Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "60648bf16807",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-optional-defaults": {
     "with": 1.0,
@@ -298,7 +377,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T23:04:14.225Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "17b7111196f0",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-skips-app-fix": {
     "with": 1.0,
@@ -313,7 +397,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T22:47:09.191Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "b83721fb2a6c",
+    "loads": null,
+    "named": false
   },
   "terraform-split-threshold": {
     "with": 1.0,
@@ -329,7 +418,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T22:47:09.191Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "c5687a908fea",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-tofu-enabled": {
     "with": 1.0,
@@ -346,7 +440,12 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T22:47:09.191Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "48a43a6c0d22",
+    "loads": 1.0,
+    "named": false
   },
   "terraform-unfold-nested": {
     "with": 0.571,
@@ -361,6 +460,11 @@
     "model": "zai-coder/glm-5.3",
     "started": "2026-12-26T23:04:14.215Z",
     "commit": "903efc5",
-    "recorded": "2026-12-26"
+    "recorded": "2026-12-26",
+    "without_runs": 1,
+    "without_recorded": "2026-12-26",
+    "without_case": "e56487bf48c1",
+    "loads": 1.0,
+    "named": false
   }
 }

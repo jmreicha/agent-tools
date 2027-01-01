@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """Run the eval cases for skills changed since a base ref.
 
-Usage: script/eval-changed.py [--base main] [--runs 3] [--max-cost-usd 10] [--jobs 2] [--concurrency 2] [--judge-model sonnet] [--model M] [--dry-run] [-- extra eval flags]
+Usage: script/eval-changed.py [--base main] [--runs 3] [--max-cost-usd 10] [--jobs 2] [--concurrency 2] [--judge-model sonnet] [--model M] [--fresh] [--name-skill] [--dry-run] [-- extra eval flags]
 
 Each case writes evals/results/<case>.json, and the run ends with a comparison against
 evals/baseline.json. Accept the new scores with script/eval-baseline.py record.
+
+A case skips its no-plugin runs while the recorded no-plugin score still stands. --fresh runs them anyway.
+--name-skill starts each prompt with the skill's command, to test a skill on a model that rarely loads one by itself.
 """
 
 import argparse
+import importlib.util
+import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -18,6 +24,11 @@ from pathlib import Path
 
 REPO = Path(__file__).parent.parent
 EVALS = REPO / "evals"
+
+_spec = importlib.util.spec_from_file_location("eval_baseline", Path(__file__).parent / "eval-baseline.py")
+assert _spec and _spec.loader
+eb = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(eb)
 
 # The eval sandbox refuses Bash runs when ~/.aws holds a credential_process (aws-vault), so runs
 # get a home with only the Claude login: config, keychain, and git identity.
@@ -72,6 +83,47 @@ def build_cmd(case, runs, max_cost, concurrency, out, extra, judge_model=None, m
     ]
 
 
+def plan_arms(cases, baseline, runs, extra, fresh=False, reusable=eb.reusable):
+    """Extra flags per case: skip the no-plugin arm wherever its recorded score still stands."""
+    both = fresh or any(a.split("=")[0] == "--ablation" for a in extra)
+    return {c: ["--ablation", "none"] if not both and reusable(baseline.get(c), c, runs) else [] for c in cases}
+
+
+def owner(case, skills):
+    return max((s for s in skills if case.startswith(f"{s}-")), key=len, default=None)
+
+
+def name_skill(text, skill):
+    front = re.match(r"^---\n.*?\n---\n\s*", text, re.DOTALL)
+    at = front.end() if front else 0
+    return f"{text[:at]}/agent-tools:{skill} {text[at:]}"
+
+
+def nameable(prompts, skills):
+    """The skill to name per case. Must-not-fire cases, and prompts that already name one, are left out."""
+    return {
+        case: skill
+        for case, text in prompts.items()
+        if (skill := owner(case, skills)) and "negative" not in parse_tags(text) and not re.search(r"^/agent-tools:", text, re.M)
+    }
+
+
+def named_plugin(target, named):
+    """A copy of the plugin whose prompts name the skill, so the real cases stay as they are."""
+    shutil.copytree(REPO, target, ignore=shutil.ignore_patterns(".git", "results", ".*_cache", "__pycache__"))
+    for case, skill in named.items():
+        prompt = target / "evals" / case / "prompt.md"
+        prompt.write_text(name_skill(prompt.read_text(), skill))
+        # A slash command loads the skill without a Skill call, so these would fail every run.
+        for grader in eb.fired_graders(case, target / "evals"):
+            (prompt.parent / "graders" / f"{grader}.md").unlink()
+    return target
+
+
+def session_count(plan, runs):
+    return sum(runs * (1 if flags else 2) for flags in plan.values())
+
+
 def eval_home(real_home, home):
     for name in HOME_LINKS:
         if (real_home / name).exists():
@@ -93,6 +145,8 @@ def parse_args(argv=None):
     ap.add_argument("--concurrency", default="2", help="Agent runs at once within a case, so both arms run together (default: 2)")
     ap.add_argument("--judge-model", help=f"Model for LLM graders (default: --model, else {JUDGE_MODEL})")
     ap.add_argument("--model", default=os.environ.get("EVAL_MODEL"), help="Model to run, and to judge with unless --judge-model is set (default: $EVAL_MODEL, else Claude)")
+    ap.add_argument("--fresh", action="store_true", help=f"Run the no-plugin arm for every case, even where the recorded score is under {eb.MAX_AGE_DAYS} days old and the case hasn't changed")
+    ap.add_argument("--name-skill", action="store_true", help="Start each prompt with /agent-tools:<skill>, and skip the no-plugin arm, which has no such command")
     ap.add_argument("--dry-run", action="store_true", help="Print the commands, run nothing")
     args, extra = ap.parse_known_args(argv)
     return args, [a for a in extra if a != "--"]
@@ -106,17 +160,30 @@ def main():
         print(f"No eval cases cover the changes since {args.base}.")
         return 0
 
+    named = {}
+    if args.name_skill:
+        skills = [p.parent.name for p in (REPO / "skills").glob("*/SKILL.md")]
+        named = nameable({c: (EVALS / c / "prompt.md").read_text() for c in cases}, skills)
+        cases = sorted(named)
+
+    recorded = eb.baseline_path(args.model)
+    plan = {c: ["--ablation", "none"] for c in cases} if args.name_skill else plan_arms(cases, json.loads(recorded.read_text()) if recorded.exists() else {}, int(args.runs), extra, args.fresh)
+    reused = sum(bool(flags) for flags in plan.values())
+    print(f"{len(cases)} cases, up to {session_count(plan, int(args.runs))} agent sessions. {reused} skip the no-plugin arm.", flush=True)
+
     # Only symlinks live here, so cleanup never touches the real files.
     home_dir = tempfile.TemporaryDirectory(prefix="eval-home-")
     env = eval_env(eval_home(Path.home(), Path(home_dir.name)))
+    plugin_dir = tempfile.TemporaryDirectory(prefix="eval-plugin-")
+    plugin = named_plugin(Path(plugin_dir.name) / "agent-tools", named) if named and not args.dry_run else REPO
 
     def run(case):
         out = EVALS / "results" / f"{case}.json"
-        cmd = build_cmd(case, args.runs, args.max_cost_usd, args.concurrency, out, extra, args.judge_model, args.model)
+        cmd = build_cmd(case, args.runs, args.max_cost_usd, args.concurrency, out, [*plan[case], *extra], args.judge_model, args.model)
         if args.dry_run:
             return case, "+ " + " ".join(cmd), True, None
         # Capture output so parallel cases don't interleave their logs.
-        proc = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True)
+        proc = subprocess.run(cmd, cwd=plugin, env=env, capture_output=True, text=True)
         return case, "+ " + " ".join(cmd) + "\n" + proc.stdout + proc.stderr, proc.returncode == 0, out if out.exists() else None
 
     # Every run shares one account rate limit, so keep jobs x concurrency modest.

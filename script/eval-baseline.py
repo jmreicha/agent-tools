@@ -14,15 +14,20 @@ EVAL_MODEL from script/eval-gateway) use evals/baselines/<model>.json instead.
 """
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
 REPO = Path(__file__).parent.parent
-BASELINE = REPO / "evals" / "baseline.json"
+CASES = REPO / "evals"
+BASELINE = CASES / "baseline.json"
+# The default model moves without notice, so a no-plugin score this old no longer describes it.
+MAX_AGE_DAYS = 30
 
 
 def baseline_path(model):
@@ -40,26 +45,95 @@ def unfinished(run):
     return any(m in (run.get("error") or "") for m in UNFINISHED)
 
 
-def _arm(runs):
+NAMES_SKILL = re.compile(r"\s*/agent-tools:[a-z0-9-]+\b")
+
+
+def own_prompt(case, cases=CASES):
+    f = cases / case / "prompt.md"
+    return re.sub(r"^---\n.*?\n---\n", "", f.read_text(), count=1, flags=re.DOTALL) if f.exists() else ""
+
+
+def grader_files(case, cases=CASES):
+    return {f.stem: f.read_text() for f in (cases / case / "graders").glob("*.md")}
+
+
+def _has(meta, field, value):
+    return bool(re.search(rf"^{field}:\s*{value}\s*$", meta, re.M))
+
+
+def fired_graders(case, cases=CASES):
+    """Graders that check that the model loaded a skill. A must-not-fire grader isn't one."""
+    return {name for name, meta in grader_files(case, cases).items() if _has(meta, "tool", "Skill") and not _has(meta, "max", "0")}
+
+
+def with_only_graders(case, cases=CASES):
+    """Graders that say whether a skill fired, which can't pass without the plugin."""
+    return {
+        name
+        for name, meta in grader_files(case, cases).items()
+        if (_has(meta, "tool", "Skill") and not _has(meta, "arm", "both")) or _has(meta, "arm", "with")
+    }
+
+
+def _as_loaded(run, fired):
+    # A slash command loads the skill without a Skill call, so these graders would fail on a skill that did load.
+    graders = [{**g, "passed": g["passed"] or g["name"] in fired} for g in run["graders"]]
+    scored = [g for g in graders if g.get("scored")]
+    total = sum(g.get("weight", 1) for g in scored)
+    score = sum(g.get("weight", 1) for g in scored if g["passed"]) / total if total else run["score"]
+    return {**run, "graders": graders, "score": score}
+
+
+def _score(run, skip):
+    scored = [g for g in run["graders"] if g.get("scored")]
+    kept = [g for g in scored if g["name"] not in skip]
+    if not kept or len(kept) == len(scored):
+        return run["score"]
+    return sum(g.get("weight", 1) for g in kept if g["passed"]) / sum(g.get("weight", 1) for g in kept)
+
+
+def _counted(runs):
     # Other errors measure the harness, not the skill, so those runs don't count.
-    good = [r for r in runs or [] if not r.get("error") or unfinished(r)]
+    return [r for r in runs or [] if not r.get("error") or unfinished(r)]
+
+
+def _load_rate(runs, fired):
+    # A run that ran out of turns scores 0, but it still shows whether the model loaded the skill.
+    checks = [g["passed"] for r in _counted(runs) for g in r["graders"] if g["name"] in fired]
+    return round(sum(checks) / len(checks), 3) if checks else None
+
+
+def _arm(runs, skip=frozenset()):
+    good = _counted(runs)
     if not good:
         return None, {}, 0
-    score = round(sum(0 if unfinished(r) else r["score"] for r in good) / len(good), 3)
+    score = round(sum(0 if unfinished(r) else _score(r, skip) for r in good) / len(good), 3)
     names = {g["name"] for r in good for g in r["graders"]}
     rates = {n: round(sum(g["passed"] and not unfinished(r) for r in good for g in r["graders"] if g["name"] == n) / len(good), 3) for n in sorted(names)}
     return score, rates, len(good)
 
 
-def summarize(result):
+def summarize(result, cases=CASES):
     out = {}
     for case in result["cases"]:
-        with_score, graders, runs = _arm(case["arms"].get("with"))
-        without_score, _, _ = _arm(case["arms"].get("without"))
+        without_score, _, without_runs = _arm(case["arms"].get("without"))
+        # With one arm, claude plugin eval counts the skill-fired graders too. Leave them out, so scores match two-arm runs.
+        skip = frozenset() if case["arms"].get("without") else with_only_graders(case["name"], cases)
+        with_runs, fired = case["arms"].get("with"), fired_graders(case["name"], cases)
+        case_names_skill = bool(NAMES_SKILL.match(own_prompt(case["name"], cases)))
+        named = not case_names_skill and bool(NAMES_SKILL.match(case.get("promptMarkdown") or ""))
+        if named:
+            with_runs = [_as_loaded(r, fired) for r in with_runs or []]
+        with_score, graders, runs = _arm(with_runs, skip)
+        if named:
+            graders = {name: rate for name, rate in graders.items() if name not in fired}
         out[case["name"]] = {
             "with": with_score,
             "without": without_score,
             "runs": runs,
+            "without_runs": without_runs,
+            "loads": None if named or case_names_skill else _load_rate(with_runs, fired),
+            "named": named,
             "graders": graders,
             "claude": result.get("claudeVersion"),
             "model": (result.get("suite") or {}).get("modelOverride"),
@@ -68,14 +142,43 @@ def summarize(result):
     return out
 
 
+def fingerprint(case, cases=CASES):
+    digest = hashlib.sha256()
+    for f in sorted(p for p in (cases / case).rglob("*") if p.is_file() and not p.name.startswith(".")):
+        digest.update(f.relative_to(cases).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+    return digest.hexdigest()[:12]
+
+
+def reusable(entry, case, runs, cases=CASES, today=None):
+    """Whether the recorded no-plugin score still stands, so a new run can skip that arm."""
+    if not entry or entry.get("without") is None or not entry.get("without_recorded"):
+        return False
+    age = (today or date.today()) - date.fromisoformat(entry["without_recorded"])
+    return age.days <= MAX_AGE_DAYS and entry.get("without_runs", 0) >= runs and entry.get("without_case") == fingerprint(case, cases)
+
+
+def fill_without(now, baseline, cases=CASES, today=None):
+    filled, reused = dict(now), []
+    for case, summary in now.items():
+        if summary["without"] is None and reusable(baseline.get(case), case, 1, cases, today):
+            filled[case] = {**summary, "without": baseline[case]["without"]}
+            reused.append(case)
+    return filled, reused
+
+
 def record(baseline, results, commit):
     # Newest run wins when several result files cover the same case.
     for result in sorted(results, key=lambda r: r.get("startedAt") or ""):
         for name, summary in summarize(result).items():
             if summary["with"] is not None:
-                # A/B runs skip the no-plugin arm, so keep the last no-plugin score we have.
-                if summary["without"] is None and name in baseline:
-                    summary["without"] = baseline[name].get("without")
+                if summary["without"] is not None:
+                    summary |= {"without_recorded": date.today().isoformat(), "without_case": fingerprint(name)}
+                elif name in baseline:
+                    # This run skipped the no-plugin arm, so keep the last score, with the date and case files that earned it.
+                    summary |= {k: v for k, v in baseline[name].items() if k.startswith("without")}
+                if summary["named"] and name in baseline:
+                    # Only a run that picks its own skill can measure this.
+                    summary["loads"] = baseline[name].get("loads")
                 baseline[name] = {**summary, "commit": commit, "recorded": date.today().isoformat()}
     return dict(sorted(baseline.items()))
 
@@ -97,7 +200,8 @@ def compare(baseline, now, tolerance):
     for name in sorted(now):
         cur, base = now[name], baseline.get(name)
         row = {"case": name, "with": cur["with"], "without": cur["without"], "lift": _lift(cur), "baseline": None, "base_lift": _lift(base), "delta": None, "lost": []}
-        if base and cur["with"] is not None:
+        # A run told which skill to use and one that had to pick it aren't comparable.
+        if base and cur["with"] is not None and bool(base.get("named")) == bool(cur.get("named")):
             row["baseline"] = base["with"]
             row["delta"] = round(cur["with"] - base["with"], 3)
             row["lost"] = sorted(g for g, rate in base["graders"].items() if rate == 1.0 and cur["graders"].get(g, 0) < 1.0)
@@ -141,6 +245,9 @@ def main():
     now = {}
     for result in sorted(results, key=lambda r: r.get("startedAt") or ""):
         now.update(summarize(result))
+    now, reused = fill_without(now, baseline)
+    if reused:
+        print(f"Reused the recorded no-plugin score for {len(reused)} of {len(now)} cases.")
     rows, regressed = compare(baseline, now, args.tolerance)
     hurts = negative_lift(now)
     print(f"{'case':34} {'w/o':>5} {'now':>5} {'lift':>6} {'base':>5} {'b-lift':>6} {'delta':>6}  lost graders")

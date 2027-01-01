@@ -24,7 +24,7 @@ def make_repo(root, skills, cases, baseline):
 
 def test_skill_row_averages_its_cases():
     rows = gen.score_rows(["docs"], {"docs-a": score(1.0, 0.5), "docs-b": score(0.8, 0.1)})
-    assert rows == [("[docs](docs/SKILL.md)", "2", "30%", "90%", "+60")]
+    assert rows == [("[docs](docs/SKILL.md)", "2", "-", "30%", "90%", "+60")]
 
 
 def test_case_goes_to_the_longest_matching_skill_name():
@@ -33,15 +33,15 @@ def test_case_goes_to_the_longest_matching_skill_name():
 
 
 def test_skill_without_scores_shows_dashes():
-    assert gen.score_rows(["labels"], {}) == [("[labels](labels/SKILL.md)", "0", "-", "-", "-")]
+    assert gen.score_rows(["labels"], {}) == [("[labels](labels/SKILL.md)", "0", "-", "-", "-", "-")]
 
 
 def test_half_points_round_up_in_both_arms():
-    assert gen.score_rows(["clean"], {"clean-a": score(0.875, 0.625)})[0][2:] == ("63%", "88%", "+25")
+    assert gen.score_rows(["clean"], {"clean-a": score(0.875, 0.625)})[0][3:] == ("63%", "88%", "+25")
 
 
 def test_worse_with_the_skill_shows_a_negative_lift():
-    assert gen.score_rows(["docs"], {"docs-a": score(0.5, 0.75)})[0][4] == "-25"
+    assert gen.score_rows(["docs"], {"docs-a": score(0.5, 0.75)})[0][5] == "-25"
 
 
 def test_render_skips_deleted_cases_and_cases_missing_an_arm():
@@ -54,13 +54,37 @@ def test_render_skips_deleted_cases_and_cases_missing_an_arm():
         }
         make_repo(root, ["docs"], ["docs-a", "docs-b"], baseline)
         out = gen.render(root)
-    assert "| [docs](docs/SKILL.md) |     1 |           50% |       100% |  +50 |" in out
+    assert "| [docs](docs/SKILL.md) |     1 |                - |           50% |       100% |  +50 |" in out
     assert "1 case," in out and "1 run " in out
 
 
 def test_header_reports_ranges_from_the_json():
     out = gen.describe({"a": score(1, 0, 1, "2026-01-02"), "b": score(1, 0, 3, "2026-03-04")})
     assert "2 cases" in out and "1 to 3 runs" in out and "2026-01-02 to 2026-03-04" in out
+
+
+def test_each_other_model_gets_its_own_table_with_only_its_skills():
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        make_repo(root, ["docs", "pr"], ["docs-a"], {"docs-a": score(1.0, 0.5)})
+        assert "Other models" not in gen.render(root)
+        (root / "evals" / "baselines").mkdir()
+        (root / "evals" / "baselines" / "acme-m1.json").write_text(json.dumps({"docs-a": {**score(0.9, 0.2), "model": "acme/m1"}}))
+        out = gen.render(root)
+    other = out.split("## Other models")[1]
+    assert "### `acme/m1`" in other and "+70" in other and "[pr]" not in other
+
+
+def test_loads_column_averages_only_cases_that_measure_it():
+    base = {"docs-a": {**score(1.0, 0.0), "loads": 0.5}, "docs-b": {**score(1.0, 0.0), "loads": 1.0}, "docs-c": {**score(1.0, 0.0), "loads": None}}
+    assert gen.score_rows(["docs"], base)[0][2] == "75%"
+
+
+def test_a_model_that_was_told_which_skill_to_use_says_so():
+    told = {"docs-a": {**score(0.9, 0.2), "named": True, "loads": 0.0}, "docs-b": {**score(0.9, 0.2), "loads": 1.0}}
+    note = gen.named_note(told)
+    assert "1 of 2 cases" in note and "50%" in note
+    assert gen.named_note({"docs-b": told["docs-b"]}) == ""
 
 
 if __name__ == "__main__":
